@@ -277,6 +277,40 @@ describe('/m/<mail>/<link>', () => {
     }
   })
 
+  it('sends the Forsikring waitlist mails (af1, af2: open, qr, header) to the store of the phone, counted as forsikringstjek-igen', async () => {
+    for (const mail of ['af1', 'af2']) {
+      for (const link of ['open', 'qr', 'header']) {
+        tracked.length = 0
+        const iphone = await get(mail, link, IPHONE)
+        expect(iphone.status).toBe(302)
+        expect(iphone.headers.get('x-altid-mail-link'), `${mail}/${link}`).toBe('valid')
+        expect(iphone.headers.get('location')).toBe(`${APP_STORE}?pt=129212732&ct=ah_1_mail_${mail}&mt=8`)
+        const android = await get(mail, link, ANDROID)
+        expect(android.headers.get('location')).toBe(
+          `${PLAY}&referrer=${encodeURIComponent(`utm_source=mail_${mail}&utm_medium=email&utm_campaign=ah_1_mail_${mail}&utm_content=${link}`)}`,
+        )
+        expect(tracked).toEqual([
+          {
+            event: 'Launch Mail Link Clicked',
+            props: { campaign: 'forsikringstjek-igen', mail, link, mail_link: `${mail}/${link}`, store: 'appstore', valid: true, env: 'production' },
+          },
+          {
+            event: 'Launch Mail Link Clicked',
+            props: { campaign: 'forsikringstjek-igen', mail, link, mail_link: `${mail}/${link}`, store: 'play', valid: true, env: 'production' },
+          },
+        ])
+      }
+    }
+  })
+
+  it('keeps af1 and af2 to their own links: no end button, and no af code on the hard launch campaign', async () => {
+    for (const mail of ['af1', 'af2']) {
+      const res = await get(mail, 'end', ANDROID)
+      expect(res.headers.get('x-altid-mail-link'), `${mail}/end`).toBe('invalid')
+    }
+    expect(tracked.map((t) => t.props.campaign)).toEqual(['forsikringstjek-igen', 'forsikringstjek-igen'])
+  })
+
   it('sends the welcome mail share button (m0/del) to /del with via=hjem-welcome on every phone, and counts it', async () => {
     for (const ua of [IPHONE, ANDROID, IPAD]) {
       const res = await get('m0', 'del', ua)
