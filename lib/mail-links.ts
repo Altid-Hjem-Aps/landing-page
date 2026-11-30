@@ -34,7 +34,12 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // waitlist without an account, h1b ("Nyt i version 1.1") to people with one.
 // Each has one button per place that follows the phone (open, end) and a QR
 // code on desktop (qr): see MAIL_LINK_OVERRIDES. Counted as hard-launch.
-export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b'] as const
+// af1 and af2 (30 Nov 2026, AF-142) mail the Altid Forsikring waitlist again:
+// af1 "Nu virker dit forsikringstjek" (day 0), af2 the day 3 reminder "Dit
+// forsikringstjek venter stadig". Each has one button (open), the hero image
+// (header) and a QR code on desktop (qr), all following the phone: see
+// MAIL_LINK_OVERRIDES. Counted as forsikringstjek-igen, not as a launch mail.
+export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
 
 export type Store = 'appstore' | 'play'
@@ -88,6 +93,13 @@ const HARD_LAUNCH_LINKS: Readonly<Record<string, LinkOverride>> = {
   qr: { kind: 'phone' },
 }
 
+/** The Forsikring waitlist mails' button (open) and desktop QR code (qr). One
+ * object, so af1 and af2 never drift apart. They have no end button. */
+const FORSIKRINGSTJEK_LINKS: Readonly<Record<string, LinkOverride>> = {
+  open: { kind: 'phone' },
+  qr: { kind: 'phone' },
+}
+
 export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Record<string, LinkOverride>>>>> = {
   m0: {
     open: { kind: 'phone' },
@@ -97,6 +109,10 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
   // (end) and the desktop QR code (qr), all to the store of the phone.
   h1a: HARD_LAUNCH_LINKS,
   h1b: HARD_LAUNCH_LINKS,
+  // The Forsikring waitlist mails of 30 Nov 2026 (AF-142): the button under
+  // the intro (open) and the desktop QR code (qr), to the store of the phone.
+  af1: FORSIKRINGSTJEK_LINKS,
+  af2: FORSIKRINGSTJEK_LINKS,
 }
 
 function overrideFor(mail: string, link: string): LinkOverride | undefined {
@@ -152,12 +168,15 @@ export function storeUrl(store: Store, mail: string, link: string): string {
 }
 
 /** The Amplitude `campaign` of a tap. ALT-605's mails and the invite link
- * are `alt605`, and so is an unknown code (as before). A hard launch code
- * gets one line here. */
+ * are `alt605`, and so is an unknown code (as before). A code of a later
+ * campaign gets one line here: the hard launch, and the Forsikring waitlist
+ * mails of AF-142 (forsikringstjek-igen, the same name as their Resend tag). */
 const CAMPAIGN_OF_MAIL: Readonly<Partial<Record<MailCode, string>>> = {
   'li-werner': 'hard-launch',
   h1a: 'hard-launch',
   h1b: 'hard-launch',
+  af1: 'forsikringstjek-igen',
+  af2: 'forsikringstjek-igen',
 }
 
 export function mailCampaign(mail: string): string {
