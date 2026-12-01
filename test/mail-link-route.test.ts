@@ -277,9 +277,9 @@ describe('/m/<mail>/<link>', () => {
     }
   })
 
-  it('sends the Forsikring waitlist mails (af1, af2: open, qr, header) to the store of the phone, counted as forsikringstjek-igen', async () => {
+  it('sends the Forsikring waitlist mails (af1, af2: open, qr, steps, tryg, header) to the store of the phone, counted as forsikringstjek-igen', async () => {
     for (const mail of ['af1', 'af2']) {
-      for (const link of ['open', 'qr', 'header']) {
+      for (const link of ['open', 'qr', 'steps', 'tryg', 'header']) {
         tracked.length = 0
         const iphone = await get(mail, link, IPHONE)
         expect(iphone.status).toBe(302)

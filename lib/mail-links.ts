@@ -37,7 +37,8 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // af1 and af2 (30 Nov 2026, AF-142) mail the Altid Forsikring waitlist again:
 // af1 "Nu virker dit forsikringstjek" (day 0), af2 the day 3 reminder "Dit
 // forsikringstjek venter stadig". Each has one button (open), the hero image
-// (header) and a QR code on desktop (qr), all following the phone: see
+// (header), a QR code on desktop (qr) and the pink Tryg card (tryg); af1 also
+// has the three steps image (steps). All follow the phone: see
 // MAIL_LINK_OVERRIDES. Counted as forsikringstjek-igen, not as a launch mail.
 export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
@@ -93,11 +94,15 @@ const HARD_LAUNCH_LINKS: Readonly<Record<string, LinkOverride>> = {
   qr: { kind: 'phone' },
 }
 
-/** The Forsikring waitlist mails' button (open) and desktop QR code (qr). One
- * object, so af1 and af2 never drift apart. They have no end button. */
+/** The Forsikring waitlist mails' button (open), desktop QR code (qr), the
+ * three steps image (steps, af1 only) and the pink Tryg card (tryg), each its
+ * own link so a tap on a picture is counted apart from the button (1 Dec 2026).
+ * One object, so af1 and af2 never drift apart. They have no end button. */
 const FORSIKRINGSTJEK_LINKS: Readonly<Record<string, LinkOverride>> = {
   open: { kind: 'phone' },
   qr: { kind: 'phone' },
+  steps: { kind: 'phone' },
+  tryg: { kind: 'phone' },
 }
 
 export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Record<string, LinkOverride>>>>> = {
@@ -110,7 +115,8 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
   h1a: HARD_LAUNCH_LINKS,
   h1b: HARD_LAUNCH_LINKS,
   // The Forsikring waitlist mails of 30 Nov 2026 (AF-142): the button under
-  // the intro (open) and the desktop QR code (qr), to the store of the phone.
+  // the intro (open), the desktop QR code (qr), the steps image (steps) and the
+  // Tryg card (tryg), all to the store of the phone.
   af1: FORSIKRINGSTJEK_LINKS,
   af2: FORSIKRINGSTJEK_LINKS,
 }
