@@ -247,3 +247,10 @@ body {
 /* Store pill order: App Store first by default (no JS, desktop, iOS); the head
    script in app/layout.tsx marks Android so Google Play comes first. */
 html[data-platform="android"] .store-badge-play { order: -1; }
+
+/* The NPS page's card and toast (components/NpsAnswer.tsx): a short fade and lift as a state
+   changes, only with motion allowed (motion-safe: in the class). */
+@keyframes nps-in {
+  from { opacity: 0.4; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}

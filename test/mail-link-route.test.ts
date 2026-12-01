@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
-import { LINK_CODES, MAIL_CODES } from '@/lib/mail-links'
+import { LINK_CODES, MAIL_CODES, NPS_ANSWER_LINK_CODES, npsAnswerLinkCode } from '@/lib/mail-links'
 
 // The Amplitude client is the boundary: the route must hand it exactly the
 // allowlisted values, and it must not matter to the person when it fails.
@@ -267,6 +267,107 @@ describe('/m/<mail>/<link>', () => {
           },
         ])
       }
+    }
+  })
+
+  // n1 is sliced into one picture per block (header, open, budget, navigation, tryg, energi,
+  // end), each with its own code. header is the generic code every mail has (LINK_CODES).
+  const N1_LINKS = ['header', 'open', 'budget', 'navigation', 'tryg', 'energi', 'end']
+
+  it('sends every picture of the NPS news mail (n1: header, open, budget, navigation, tryg, energi, end) to the store of the phone, counted as nps', async () => {
+    for (const link of N1_LINKS) {
+      tracked.length = 0
+      const iphone = await get('n1', link, IPHONE)
+      expect(iphone.status).toBe(302)
+      expect(iphone.headers.get('x-altid-mail-link'), `n1/${link}`).toBe('valid')
+      // Never the write-a-review sheet: that is the thank-you mail's bedom only.
+      expect(iphone.headers.get('location')).toBe('https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct=ah_1_mail_n1&mt=8')
+      const android = await get('n1', link, ANDROID)
+      expect(android.headers.get('location')).toBe(
+        `${PLAY}&referrer=${encodeURIComponent(`utm_source=mail_n1&utm_medium=email&utm_campaign=ah_1_mail_n1&utm_content=${link}`)}`,
+      )
+      expect(tracked).toEqual([
+        {
+          event: 'Launch Mail Link Clicked',
+          props: { campaign: 'nps', mail: 'n1', link, mail_link: `n1/${link}`, store: 'appstore', valid: true, env: 'production' },
+        },
+        {
+          event: 'Launch Mail Link Clicked',
+          props: { campaign: 'nps', mail: 'n1', link, mail_link: `n1/${link}`, store: 'play', valid: true, env: 'production' },
+        },
+      ])
+    }
+  })
+
+  it('has no QR code on n1 (it never had one): n1/qr is an unknown link', async () => {
+    const res = await get('n1', 'qr', IPHONE)
+    expect(res.headers.get('x-altid-mail-link')).toBe('invalid')
+    expect(tracked.map((t) => t.props.mail_link)).toEqual(['n1/unknown'])
+  })
+
+  // svar-0 to svar-10 are n1's answer codes, counted by app/api/nps/answer once an answer is
+  // stored. The numbers in the mail link to /anbefal/<n>, never to /m, so /m/n1/svar-<n> stays an
+  // unknown link: the send script's preflight flags a number pointed at /m by mistake, and a tap
+  // on one is never counted as an answer.
+  it('defines the NPS answer codes svar-0 to svar-10, one per number, and nothing else', () => {
+    expect(NPS_ANSWER_LINK_CODES).toEqual(['svar-0', 'svar-1', 'svar-2', 'svar-3', 'svar-4', 'svar-5', 'svar-6', 'svar-7', 'svar-8', 'svar-9', 'svar-10'])
+    for (let n = 0; n <= 10; n++) expect(npsAnswerLinkCode(n)).toBe(`svar-${n}`)
+    for (const bad of [-1, 11, 7.5, Number.NaN]) expect(() => npsAnswerLinkCode(bad), String(bad)).toThrow()
+  })
+
+  it('keeps the answer codes off /m: /m/n1/svar-<n> is an unknown link, still to the store of the phone, never counted as an answer', async () => {
+    for (const link of NPS_ANSWER_LINK_CODES) {
+      const res = await get('n1', link, IPHONE)
+      expect(res.status, `n1/${link}`).toBe(302)
+      expect(res.headers.get('x-altid-mail-link'), `n1/${link}`).toBe('invalid')
+      expect(res.headers.get('location')).toBe('https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct=ah_1_mail_n1&mt=8')
+    }
+    expect(new Set(tracked.map((t) => t.props.mail_link))).toEqual(new Set(['n1/unknown']))
+    expect(tracked.map((t) => t.event).filter((e) => e !== 'Launch Mail Link Clicked')).toEqual([])
+  })
+
+  it('keeps n1\'s block codes to n1: budget, navigation and energi are unknown links on the other mails, and tryg is n1\'s and the Forsikring mails\' own', async () => {
+    for (const mail of ['h1a', 'h1b', 'af1', 'af2', 'm0']) {
+      for (const link of ['budget', 'navigation', 'energi']) {
+        expect((await get(mail, link, IPHONE)).headers.get('x-altid-mail-link'), `${mail}/${link}`).toBe('invalid')
+      }
+    }
+    // af1 and af2 have a Tryg card of their own (AF-142); the launch mails have none.
+    for (const mail of ['h1a', 'h1b', 'm0']) {
+      expect((await get(mail, 'tryg', IPHONE)).headers.get('x-altid-mail-link'), `${mail}/tryg`).toBe('invalid')
+    }
+    for (const mail of ['af1', 'af2', 'n1']) {
+      expect((await get(mail, 'tryg', IPHONE)).headers.get('x-altid-mail-link'), `${mail}/tryg`).toBe('valid')
+    }
+  })
+
+  it('sends the NPS thank-you mail\'s rate button (n1t/bedom) to the store of the phone, on iPhone to the write-a-review sheet, and its share button (n1t/del) to /del?via=nps', async () => {
+    const iphone = await get('n1t', 'bedom', IPHONE)
+    expect(iphone.headers.get('x-altid-mail-link')).toBe('valid')
+    expect(iphone.headers.get('location')).toBe('https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct=ah_1_mail_n1t&mt=8&action=write-review')
+    const android = await get('n1t', 'bedom', ANDROID)
+    expect(android.headers.get('location')).toBe(
+      `${PLAY}&referrer=${encodeURIComponent('utm_source=mail_n1t&utm_medium=email&utm_campaign=ah_1_mail_n1t&utm_content=bedom')}`,
+    )
+    for (const ua of [IPHONE, ANDROID]) {
+      const del = await get('n1t', 'del', ua)
+      expect(del.headers.get('x-altid-mail-link')).toBe('valid')
+      expect(del.headers.get('location')).toBe('https://www.altidhjem.dk/del?via=nps')
+    }
+    expect(tracked.map((t) => [t.props.campaign, t.props.mail_link, t.props.store])).toEqual([
+      ['nps', 'n1t/bedom', 'appstore'],
+      ['nps', 'n1t/bedom', 'play'],
+      ['nps', 'n1t/del', 'web'],
+      ['nps', 'n1t/del', 'web'],
+    ])
+  })
+
+  it('keeps each NPS mail\'s links to that mail: n1 has no bedom or del, n1t none of n1\'s blocks', async () => {
+    for (const link of ['bedom', 'del']) {
+      expect((await get('n1', link, IPHONE)).headers.get('x-altid-mail-link'), `n1/${link}`).toBe('invalid')
+    }
+    for (const link of N1_LINKS.filter((l) => l !== 'header')) {
+      expect((await get('n1t', link, IPHONE)).headers.get('x-altid-mail-link'), `n1t/${link}`).toBe('invalid')
     }
   })
 
