@@ -131,10 +131,12 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
   // under the intro (open), the Budget, Navigation, Altid Forsikring (Tryg) and Altid Energi
   // blocks (budget, navigation, tryg, energi: the app is where a member uses them) and the end
   // button (end). The header picture uses the generic `header` code, valid on every mail, so it
-  // is not listed here. No QR code: n1 never had one. In an object of its own, so a change to
+  // is not listed here. The desktop QR codes under the intro and the end button (qr), as in
+  // Figma's desktop frame (1 Dec 2026), go to the store of the phone that scans them. In an object of its own, so a change to
   // one campaign's links never moves another's.
   n1: {
     open: { kind: 'phone' },
+    qr: { kind: 'phone' },
     budget: { kind: 'phone' },
     navigation: { kind: 'phone' },
     tryg: { kind: 'phone' },

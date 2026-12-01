@@ -272,9 +272,9 @@ describe('/m/<mail>/<link>', () => {
 
   // n1 is sliced into one picture per block (header, open, budget, navigation, tryg, energi,
   // end), each with its own code. header is the generic code every mail has (LINK_CODES).
-  const N1_LINKS = ['header', 'open', 'budget', 'navigation', 'tryg', 'energi', 'end']
+  const N1_LINKS = ['header', 'open', 'qr', 'budget', 'navigation', 'tryg', 'energi', 'end']
 
-  it('sends every picture of the NPS news mail (n1: header, open, budget, navigation, tryg, energi, end) to the store of the phone, counted as nps', async () => {
+  it('sends every picture of the NPS news mail (n1: header, open, the desktop QR code, budget, navigation, tryg, energi, end) to the store of the phone, counted as nps', async () => {
     for (const link of N1_LINKS) {
       tracked.length = 0
       const iphone = await get('n1', link, IPHONE)
@@ -297,12 +297,6 @@ describe('/m/<mail>/<link>', () => {
         },
       ])
     }
-  })
-
-  it('has no QR code on n1 (it never had one): n1/qr is an unknown link', async () => {
-    const res = await get('n1', 'qr', IPHONE)
-    expect(res.headers.get('x-altid-mail-link')).toBe('invalid')
-    expect(tracked.map((t) => t.props.mail_link)).toEqual(['n1/unknown'])
   })
 
   // svar-0 to svar-10 are n1's answer codes, counted by app/api/nps/answer once an answer is

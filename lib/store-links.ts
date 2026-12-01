@@ -20,6 +20,12 @@ export function appStoreReviewUrl(appStoreUrl: string = APP_STORE_URL): string {
   return `${appStoreUrl}${appStoreUrl.includes('?') ? '&' : '?'}action=write-review`
 }
 
+/** The write-a-review sheet through the App Store's own scheme, for a page the person is already
+ * on (the /anbefal page's "Kopiér og bedøm"). An https link opened from a mail app's in-app
+ * browser can land on the listing without the sheet (Thor's test from Gmail on iPhone, 1 Dec
+ * 2026); itms-apps hands the link straight to the App Store app, action included. */
+export const APP_STORE_REVIEW_APP_URL = `itms-apps://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`
+
 const SITE = 'altidhjem_dk'
 const CAMPAIGN = `ah_1_${SITE}`
 
