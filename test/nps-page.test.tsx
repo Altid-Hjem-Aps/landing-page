@@ -369,7 +369,7 @@ describe('/anbefal/<n>', () => {
     expect(screen.getByText('“Jeg sparer penge hver måned”').closest('[data-amp-mask]')).not.toBeNull()
     expect(screen.getByText('“Jeg sparer penge hver måned”')).toBeInTheDocument()
     const rate = screen.getByRole('link', { name: 'Kopiér og bedøm' })
-    expect(rate).toHaveAttribute('href', 'https://apps.apple.com/dk/app/altid-hjem/id6794330094?action=write-review')
+    expect(rate).toHaveAttribute('href', 'itms-apps://apps.apple.com/app/id6794330094?action=write-review')
     // Same tab: an in-app browser that ignores target="_blank" must not count a tap that opened nothing.
     expect(rate).not.toHaveAttribute('target')
     // The copy is a promise: the click is awaited, so the label's listeners are in place.
@@ -383,7 +383,7 @@ describe('/anbefal/<n>', () => {
     // The store opens in this tab, after the words are copied and the tap is on its way.
     expect(navigations).toEqual([
       {
-        url: 'https://apps.apple.com/dk/app/altid-hjem/id6794330094?action=write-review',
+        url: 'itms-apps://apps.apple.com/app/id6794330094?action=write-review',
         sentBefore: ['/api/nps/answer', '/api/nps/comment', '/api/nps/store-click'],
       },
     ])
@@ -401,7 +401,7 @@ describe('/anbefal/<n>', () => {
     fireEvent.click(await screen.findByRole('link', { name: 'Kopiér og bedøm' }))
     expect(await screen.findByText('Teksten er kopieret. Sæt den ind i App Store.')).toBeInTheDocument()
     // The store still opens: a failed count never holds the person on the page.
-    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('https://apps.apple.com/dk/app/altid-hjem/id6794330094?action=write-review'))
+    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('itms-apps://apps.apple.com/app/id6794330094?action=write-review'))
   })
 
   it('opens the store and logs it when the store-tap request itself fails', async () => {
@@ -411,7 +411,7 @@ describe('/anbefal/<n>', () => {
     write('Godt')
     fireEvent.click(sendButton())
     fireEvent.click(await screen.findByRole('link', { name: 'Kopiér og bedøm' }))
-    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('https://apps.apple.com/dk/app/altid-hjem/id6794330094?action=write-review'))
+    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('itms-apps://apps.apple.com/app/id6794330094?action=write-review'))
     await waitFor(() => expect(error).toHaveBeenCalled())
     expect(JSON.stringify(error.mock.calls)).not.toContain('Godt')
   })
@@ -450,7 +450,7 @@ describe('/anbefal/<n>', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Vil du bedømme Altid Hjem i App Store?' })).toBeInTheDocument()
     expect(screen.queryByText(/skrive det samme/)).toBeNull()
     fireEvent.click(await screen.findByRole('link', { name: 'Bedøm Altid Hjem' }))
-    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('https://apps.apple.com/dk/app/altid-hjem/id6794330094?action=write-review'))
+    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('itms-apps://apps.apple.com/app/id6794330094?action=write-review'))
     expect(writeText).not.toHaveBeenCalled()
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
     expect(posts.map((p) => p.path)).toEqual(['/api/nps/answer', '/api/nps/store-click'])
@@ -463,7 +463,7 @@ describe('/anbefal/<n>', () => {
       await openPage(10)
       write('Fint')
       fireEvent.click(sendButton())
-      expect(await screen.findByRole('link', { name: 'Kopiér og bedøm' })).toHaveAttribute('href', 'https://apps.apple.com/dk/app/altid-hjem/id6794330094?action=write-review')
+      expect(await screen.findByRole('link', { name: 'Kopiér og bedøm' })).toHaveAttribute('href', 'itms-apps://apps.apple.com/app/id6794330094?action=write-review')
     } finally {
       delete (navigator as { maxTouchPoints?: number }).maxTouchPoints
     }
@@ -661,7 +661,7 @@ describe('/anbefal/<n>', () => {
       fireEvent.click(rate)
     })
     expect(posts[2]).toEqual({ path: '/api/nps/store-click', body: { score: 10, link: LINK }, keepalive: true })
-    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('https://apps.apple.com/dk/app/altid-hjem/id6794330094?action=write-review'))
+    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('itms-apps://apps.apple.com/app/id6794330094?action=write-review'))
     await waitFor(() => expect(console.error).toHaveBeenCalledWith('nps store click refused: 409'))
     // The rate card stays as it was: the tap's count is the only thing that failed.
     expect(screen.queryByRole('heading', { name: 'Dit svar er ændret' })).toBeNull()

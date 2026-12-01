@@ -1,4 +1,4 @@
-import { PLAY_STORE_URL, appStoreReviewUrl } from '@/lib/store-links'
+import { APP_STORE_REVIEW_APP_URL, PLAY_STORE_URL } from '@/lib/store-links'
 
 // The NPS question in news mail n1 (sent from Dec 2026, answers stored by the Hjem API in
 // nps_response): "Hvor sandsynligt er det, at du vil anbefale Altid Hjem?" with one link per number,
@@ -270,5 +270,5 @@ export function cleanNpsComment(raw: string): string {
 
 /** Where "Kopiér og bedøm" goes: the App Store's write-a-review sheet, or the Play listing (Play
  * has no review deep link). */
-export const APP_STORE_REVIEW_URL = appStoreReviewUrl()
+export const APP_STORE_REVIEW_URL = APP_STORE_REVIEW_APP_URL
 export const PLAY_REVIEW_URL = PLAY_STORE_URL
