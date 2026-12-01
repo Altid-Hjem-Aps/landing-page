@@ -6,6 +6,7 @@ import {
   isReferralCode,
   clientIp,
   looksLikeBot,
+  looksLikeCrawler,
   isLinkPreviewBot,
   normalizeReferralCode,
   referralPreviewHtml,
@@ -182,6 +183,29 @@ describe('lib/referral', () => {
       expect(isLinkPreviewBot(ua)).toBe(true)
       expect(looksLikeBot(ua)).toBe(true)
     }
+  })
+
+  it('counts every crawler the NPS answer route turns away as a bot for the click counts too, and only the bare "bot" apart', () => {
+    // Both lists are built from one token list (lib/referral.ts UA_TOKENS).
+    const crawlers = [
+      'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+      'Mozilla/5.0 (compatible; YandexImages/3.0)',
+      'Mozilla/5.0 (compatible; Baiduspider/2.0)',
+      'SomeFetcher/1.0 (+https://example.com/about)',
+      'facebookexternalhit/1.1',
+      'curl/8.4.0',
+      'Mozilla/5.0 (Macintosh) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0 Safari/537.36',
+      'Mozilla/5.0 (compatible; bot)',
+    ]
+    for (const ua of crawlers) {
+      expect(looksLikeCrawler(ua), ua).toBe(true)
+      expect(looksLikeBot(ua), ua).toBe(true)
+    }
+    const cubot = 'Mozilla/5.0 (Linux; Android 12; CUBOT P80) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36'
+    expect(looksLikeCrawler(cubot)).toBe(false)
+    expect(looksLikeBot(cubot)).toBe(true)
+    expect(looksLikeCrawler(HUMAN_UA)).toBe(false)
+    expect(looksLikeBot(HUMAN_UA)).toBe(false)
   })
 
   it('builds a preview page with the Energi offer, a card image and the link back', () => {

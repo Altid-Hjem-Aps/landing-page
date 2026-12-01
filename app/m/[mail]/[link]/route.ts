@@ -1,7 +1,8 @@
 import { after, NextRequest, NextResponse } from 'next/server'
 import { trackAnonymousServer } from '@/lib/amplitude.server'
-import { MAIL_LINK_EVENT, mailCampaign, mailLinkRateKey, resolveMailLink, type MailLink } from '@/lib/mail-links'
+import { MAIL_LINK_EVENT, mailLinkEventProps, mailLinkRateKey, resolveMailLink, type MailLink } from '@/lib/mail-links'
 import { checkRateLimitStrict } from '@/lib/db'
+import { isPrefetch } from '@/lib/prefetch'
 import { clientIp, looksLikeBot } from '@/lib/referral'
 
 // Store links in the launch mails (ALT-605):
@@ -45,12 +46,6 @@ async function overLimit(key: string): Promise<boolean> {
   }
 }
 
-/** A browser fetching the page ahead of a tap (Chrome, Safari) says so. */
-function isPrefetch(headers: Headers): boolean {
-  const purpose = `${headers.get('sec-purpose') ?? ''} ${headers.get('purpose') ?? ''}`.toLowerCase()
-  return purpose.includes('prefetch') || purpose.includes('prerender')
-}
-
 function redirectFor(target: MailLink): NextResponse {
   const res = NextResponse.redirect(target.location, 302)
   res.headers.set('Cache-Control', 'no-store')
@@ -81,15 +76,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ mail: strin
           console.warn('mail link tap not counted: over the per-IP limit')
           return
         }
-        await trackAnonymousServer(MAIL_LINK_EVENT, {
-          campaign: mailCampaign(target.mail),
-          mail: target.mail,
-          link: target.link,
-          mail_link: `${target.mail}/${target.link}`,
-          store: target.store,
-          valid: target.valid,
-          env: process.env.VERCEL_ENV ?? 'development',
-        })
+        await trackAnonymousServer(MAIL_LINK_EVENT, mailLinkEventProps(target))
       } catch (e) {
         console.error('mail link click not recorded', e instanceof Error ? e.message : e)
       }

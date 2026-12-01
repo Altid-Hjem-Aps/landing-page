@@ -2,7 +2,8 @@ import type { NextRequest } from 'next/server'
 import { checkRateLimitStrict } from '@/lib/db'
 
 // The pieces the site's anonymous counts share (app/api/forside/count, app/api/forside/store-click,
-// app/qr). The older count routes (del/share, the mail links) still carry their own copies.
+// app/qr), and the NPS routes' per-IP limit and body cap (lib/nps.server.ts, app/api/nps/*). The
+// older count routes (app/api/del/share, app/m/[mail]/[link]) still carry their own copies.
 
 /** How long a rate-limit check may take before the count is given up, so a hung Supabase call
  * cannot hold the function. */
@@ -45,10 +46,4 @@ export async function readCappedBody(req: NextRequest, maxBytes: number): Promis
     chunks.push(value)
   }
   return Buffer.concat(chunks).toString('utf8')
-}
-
-/** A browser fetching a page ahead of a tap (Chrome, Safari) says so. */
-export function isPrefetch(headers: Headers): boolean {
-  const purpose = `${headers.get('sec-purpose') ?? ''} ${headers.get('purpose') ?? ''}`.toLowerCase()
-  return purpose.includes('prefetch') || purpose.includes('prerender')
 }

@@ -13,6 +13,13 @@ export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=dk.
 /** Apple's provider token for the Altid Hjem developer account. */
 export const APP_STORE_PROVIDER_TOKEN = '129212732'
 
+/** An App Store link that opens the listing's write-a-review sheet: the one place the review
+ * parameter is added (the /anbefal page, the thank-you mail's n1t/bedom). Play has no review
+ * deep link, so a Play link stays the listing. */
+export function appStoreReviewUrl(appStoreUrl: string = APP_STORE_URL): string {
+  return `${appStoreUrl}${appStoreUrl.includes('?') ? '&' : '?'}action=write-review`
+}
+
 const SITE = 'altidhjem_dk'
 const CAMPAIGN = `ah_1_${SITE}`
 

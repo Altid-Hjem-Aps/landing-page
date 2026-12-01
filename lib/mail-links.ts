@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import { APP_STORE_PROVIDER_TOKEN, APP_STORE_URL, PLAY_STORE_URL } from '@/lib/store-links'
+import { APP_STORE_PROVIDER_TOKEN, APP_STORE_URL, PLAY_STORE_URL, appStoreReviewUrl } from '@/lib/store-links'
 
 // Tracked links in the Altid Hjem launch mails (ALT-605).
 //
@@ -40,7 +40,13 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // (header), a QR code on desktop (qr) and the pink Tryg card (tryg); af1 also
 // has the three steps image (steps). All follow the phone: see
 // MAIL_LINK_OVERRIDES. Counted as forsikringstjek-igen, not as a launch mail.
-export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2'] as const
+// n1 and n1t are the NPS mails of Dec 2026 (the answers are stored by the Hjem API): n1 is the news
+// mail with the question (its numbers go to /anbefal/<n>, not through here). n1 is sliced into
+// one picture per block, each with its own link to the store of the phone: header (the generic
+// header code every mail has), open, budget, navigation, tryg, energi and end. It has no QR code.
+// n1t is the thank-you mail to people who gave 9 or 10 and did not rate the app (bedom to the
+// store of the phone, del to the share page). Counted as nps.
+export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
 
 export type Store = 'appstore' | 'play'
@@ -69,8 +75,10 @@ const MAIL_SET = new Set<string>(MAIL_CODES)
 const LINK_SET = new Set<string>(LINK_CODES)
 
 /** A link that only one mail has. `phone`: the store of the phone, with that
- * mail's campaign, like the header image. `web`: a fixed page on the site. */
-export type LinkOverride = { kind: 'phone' } | { kind: 'web'; url: string }
+ * mail's campaign, like the header image; with `review`, the App Store opens
+ * its write-a-review sheet (Play has no review deep link: its listing). `web`:
+ * a fixed page on the site. */
+export type LinkOverride = { kind: 'phone'; review?: true } | { kind: 'web'; url: string }
 
 /**
  * Links that exist for one mail only, keyed by mail code, then link code.
@@ -119,6 +127,44 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
   // Tryg card (tryg), all to the store of the phone.
   af1: FORSIKRINGSTJEK_LINKS,
   af2: FORSIKRINGSTJEK_LINKS,
+  // The NPS news mail, one picture per block, every one to the store of the phone: the button
+  // under the intro (open), the Budget, Navigation, Altid Forsikring (Tryg) and Altid Energi
+  // blocks (budget, navigation, tryg, energi: the app is where a member uses them) and the end
+  // button (end). The header picture uses the generic `header` code, valid on every mail, so it
+  // is not listed here. No QR code: n1 never had one. In an object of its own, so a change to
+  // one campaign's links never moves another's.
+  n1: {
+    open: { kind: 'phone' },
+    budget: { kind: 'phone' },
+    navigation: { kind: 'phone' },
+    tryg: { kind: 'phone' },
+    energi: { kind: 'phone' },
+    end: { kind: 'phone' },
+  },
+  // The NPS thank-you mail: "Bedøm Altid Hjem" to the store of the phone, on the App Store
+  // straight to the write-a-review sheet like the /anbefal page, and the share button to /del
+  // with via=nps (the /del page counts the share itself).
+  n1t: {
+    bedom: { kind: 'phone', review: true },
+    del: { kind: 'web', url: 'https://www.altidhjem.dk/del?via=nps' },
+  },
+}
+
+/**
+ * The n1 answer codes, svar-0 to svar-10: one per number in the NPS question. They are not /m
+ * links: the numbers link to /anbefal/<n> (proxy.ts), and the answer route (app/api/nps/answer)
+ * counts the tap as n1/svar-<n> once the Hjem API has stored the answer. So they are in neither
+ * LINK_CODES nor MAIL_LINK_OVERRIDES: /m/n1/svar-<n> stays an unknown link (to the store of the
+ * phone, X-Altid-Mail-Link: invalid). Never remove a code: the admin's mail funnel reads them.
+ */
+export const NPS_ANSWER_LINK_CODES: readonly string[] = Array.from({ length: 11 }, (_, n) => `svar-${n}`)
+
+/** The answer code of a score from 0 to 10. Throws for anything else: the answer route only
+ * counts a score it has already checked. */
+export function npsAnswerLinkCode(score: number): string {
+  const code = Number.isInteger(score) ? NPS_ANSWER_LINK_CODES[score] : undefined
+  if (code === undefined) throw new Error(`no NPS answer code for score ${score}`)
+  return code
 }
 
 function overrideFor(mail: string, link: string): LinkOverride | undefined {
@@ -175,17 +221,21 @@ export function storeUrl(store: Store, mail: string, link: string): string {
 
 /** The Amplitude `campaign` of a tap. ALT-605's mails and the invite link
  * are `alt605`, and so is an unknown code (as before). A code of a later
- * campaign gets one line here: the hard launch, and the Forsikring waitlist
- * mails of AF-142 (forsikringstjek-igen, the same name as their Resend tag). */
+ * campaign gets one line here: the hard launch, the Forsikring waitlist
+ * mails of AF-142 (forsikringstjek-igen, the same name as their Resend tag)
+ * and the NPS mails (nps).
+ */
 const CAMPAIGN_OF_MAIL: Readonly<Partial<Record<MailCode, string>>> = {
   'li-werner': 'hard-launch',
   h1a: 'hard-launch',
   h1b: 'hard-launch',
   af1: 'forsikringstjek-igen',
   af2: 'forsikringstjek-igen',
+  n1: 'nps',
+  n1t: 'nps',
 }
 
-export function mailCampaign(mail: string): string {
+function mailCampaign(mail: string): string {
   return Object.hasOwn(CAMPAIGN_OF_MAIL, mail) ? CAMPAIGN_OF_MAIL[mail as MailCode]! : 'alt605'
 }
 
@@ -209,7 +259,24 @@ export function resolveMailLink(rawMail: string, rawLink: string, userAgent: str
     return { mail, link, valid, store: 'web', location: override.url }
   }
   const store = storeOfLink(link) ?? storeForDevice(userAgent)
-  return { mail, link, valid, store, location: storeUrl(store, mail, link) }
+  const location = storeUrl(store, mail, link)
+  const review = override?.kind === 'phone' && override.review === true && store === 'appstore'
+  return { mail, link, valid, store, location: review ? appStoreReviewUrl(location) : location }
+}
+
+/** The properties of a MAIL_LINK_EVENT, from what the tap resolved to. The one place they are
+ * built, so a tap on /m/<mail>/<link> and an NPS answer (counted as the tap on its number) are
+ * counted with the same properties. */
+export function mailLinkEventProps(target: Pick<MailLink, 'mail' | 'link' | 'store' | 'valid'>): Record<string, string | boolean> {
+  return {
+    campaign: mailCampaign(target.mail),
+    mail: target.mail,
+    link: target.link,
+    mail_link: `${target.mail}/${target.link}`,
+    store: target.store,
+    valid: target.valid,
+    env: process.env.VERCEL_ENV ?? 'development',
+  }
 }
 
 /**
