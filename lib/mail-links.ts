@@ -46,7 +46,10 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // header code every mail has), open, budget, navigation, tryg, energi and end. It has no QR code.
 // n1t is the thank-you mail to people who gave 9 or 10 and did not rate the app (bedom to the
 // store of the phone, del to the share page). Counted as nps.
-export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t'] as const
+// vl1 is the mail of Dec 2026 to the people on the altidhjem.dk and altidmad.dk waitlists who have no
+// account and said yes to news about Altid Hjem: one picture per block as in n1, and a share button
+// (del) instead of the question. Counted as venteliste-dec.
+export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
 
 export type Store = 'appstore' | 'play'
@@ -152,6 +155,19 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
     qr: { kind: 'phone', review: true },
     del: { kind: 'web', url: 'https://www.altidhjem.dk/del?via=nps' },
   },
+  // The waitlist mail: every block and button to the store of the phone, with this mail's own
+  // campaign in the store (ah_1_mail_vl1), and the share block to /del with via=venteliste-dec.
+  vl1: {
+    open: { kind: 'phone' },
+    qr: { kind: 'phone' },
+    budget: { kind: 'phone' },
+    mad: { kind: 'phone' },
+    navigation: { kind: 'phone' },
+    tryg: { kind: 'phone' },
+    energi: { kind: 'phone' },
+    end: { kind: 'phone' },
+    del: { kind: 'web', url: 'https://www.altidhjem.dk/del?via=venteliste-dec' },
+  },
 }
 
 /**
@@ -235,8 +251,8 @@ export function storeUrl(store: Store, mail: string, link: string): string {
 /** The Amplitude `campaign` of a tap. ALT-605's mails and the invite link
  * are `alt605`, and so is an unknown code (as before). A code of a later
  * campaign gets one line here: the hard launch, the Forsikring waitlist
- * mails of AF-142 (forsikringstjek-igen, the same name as their Resend tag)
- * and the NPS mails (nps).
+ * mails of AF-142 (forsikringstjek-igen, the same name as their Resend tag),
+ * the NPS mails (nps) and the waitlist mail of Dec 2026 (venteliste-dec).
  */
 const CAMPAIGN_OF_MAIL: Readonly<Partial<Record<MailCode, string>>> = {
   'li-werner': 'hard-launch',
@@ -246,6 +262,7 @@ const CAMPAIGN_OF_MAIL: Readonly<Partial<Record<MailCode, string>>> = {
   af2: 'forsikringstjek-igen',
   n1: 'nps',
   n1t: 'nps',
+  vl1: 'venteliste-dec',
 }
 
 function mailCampaign(mail: string): string {
