@@ -144,10 +144,12 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
     end: { kind: 'phone' },
   },
   // The NPS thank-you mail: "Bedøm Altid Hjem" to the store of the phone, on the App Store
-  // straight to the write-a-review sheet like the /anbefal page, and the share button to /del
-  // with via=nps (the /del page counts the share itself).
+  // straight to the write-a-review sheet like the /anbefal page, the QR code a computer shows
+  // (qr) to the same place on the phone that scans it, and the share block to /del with via=nps
+  // (the /del page counts the share itself).
   n1t: {
     bedom: { kind: 'phone', review: true },
+    qr: { kind: 'phone', review: true },
     del: { kind: 'web', url: 'https://www.altidhjem.dk/del?via=nps' },
   },
 }
