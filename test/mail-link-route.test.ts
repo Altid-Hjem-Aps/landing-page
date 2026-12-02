@@ -366,6 +366,26 @@ describe('/m/<mail>/<link>', () => {
     ])
   })
 
+  it('sends the waitlist mail\'s blocks to the store of the phone with its own campaign, its share block to /del, and counts them as venteliste-dec', async () => {
+    const links = ['header', 'open', 'qr', 'budget', 'mad', 'navigation', 'tryg', 'energi', 'end']
+    for (const link of links) {
+      const iphone = await get('vl1', link, IPHONE)
+      expect(iphone.headers.get('x-altid-mail-link'), link).toBe('valid')
+      expect(iphone.headers.get('location'), link).toBe('https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct=ah_1_mail_vl1&mt=8')
+    }
+    const android = await get('vl1', 'open', ANDROID)
+    expect(android.headers.get('location')).toBe(
+      `${PLAY}&referrer=${encodeURIComponent('utm_source=mail_vl1&utm_medium=email&utm_campaign=ah_1_mail_vl1&utm_content=open')}`,
+    )
+    const del = await get('vl1', 'del', IPHONE)
+    expect(del.headers.get('location')).toBe('https://www.altidhjem.dk/del?via=venteliste-dec')
+    expect(tracked.map((t) => [t.props.campaign, t.props.mail_link, t.props.store])).toEqual([
+      ...links.map((link) => ['venteliste-dec', `vl1/${link}`, 'appstore']),
+      ['venteliste-dec', 'vl1/open', 'play'],
+      ['venteliste-dec', 'vl1/del', 'web'],
+    ])
+  })
+
   it('keeps each NPS mail\'s links to that mail: n1 has no bedom or del, n1t none of n1\'s blocks', async () => {
     for (const link of ['bedom', 'del']) {
       expect((await get('n1', link, IPHONE)).headers.get('x-altid-mail-link'), `n1/${link}`).toBe('invalid')
