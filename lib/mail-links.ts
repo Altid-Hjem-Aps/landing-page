@@ -49,7 +49,9 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // vl1 is the mail of Dec 2026 to the people on the altidhjem.dk and altidmad.dk waitlists who have no
 // account and said yes to news about Altid Hjem: one picture per block as in n1, and a share button
 // (del) instead of the question. Counted as venteliste-dec.
-export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1'] as const
+// vm1 goes to those on the same waitlists who said yes to news about Altid Mad only, so it has
+// food blocks and nothing else. Counted as venteliste-dec too.
+export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1', 'vm1'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
 
 export type Store = 'appstore' | 'play'
@@ -168,6 +170,16 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
     end: { kind: 'phone' },
     del: { kind: 'web', url: 'https://www.altidhjem.dk/del?via=venteliste-dec' },
   },
+  // The food-only waitlist mail: the plan (madplan), the shopping list (indkob) and the dish picker
+  // (mad), all to the store of the phone.
+  vm1: {
+    open: { kind: 'phone' },
+    qr: { kind: 'phone' },
+    madplan: { kind: 'phone' },
+    indkob: { kind: 'phone' },
+    mad: { kind: 'phone' },
+    end: { kind: 'phone' },
+  },
 }
 
 /**
@@ -252,7 +264,7 @@ export function storeUrl(store: Store, mail: string, link: string): string {
  * are `alt605`, and so is an unknown code (as before). A code of a later
  * campaign gets one line here: the hard launch, the Forsikring waitlist
  * mails of AF-142 (forsikringstjek-igen, the same name as their Resend tag),
- * the NPS mails (nps) and the waitlist mail of Dec 2026 (venteliste-dec).
+ * the NPS mails (nps) and the waitlist mails of Dec 2026 (venteliste-dec).
  */
 const CAMPAIGN_OF_MAIL: Readonly<Partial<Record<MailCode, string>>> = {
   'li-werner': 'hard-launch',
@@ -263,6 +275,7 @@ const CAMPAIGN_OF_MAIL: Readonly<Partial<Record<MailCode, string>>> = {
   n1: 'nps',
   n1t: 'nps',
   vl1: 'venteliste-dec',
+  vm1: 'venteliste-dec',
 }
 
 function mailCampaign(mail: string): string {
