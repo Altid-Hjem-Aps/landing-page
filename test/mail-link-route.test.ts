@@ -386,6 +386,21 @@ describe('/m/<mail>/<link>', () => {
     ])
   })
 
+  it('sends the food-only waitlist mail\'s links to the store of the phone with its own campaign, and has none of the other services\' links', async () => {
+    const links = ['header', 'open', 'qr', 'madplan', 'indkob', 'mad', 'end']
+    for (const link of links) {
+      const iphone = await get('vm1', link, IPHONE)
+      expect(iphone.headers.get('x-altid-mail-link'), link).toBe('valid')
+      expect(iphone.headers.get('location'), link).toBe('https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct=ah_1_mail_vm1&mt=8')
+    }
+    expect(tracked.map((t) => [t.props.campaign, t.props.mail_link, t.props.store])).toEqual(
+      links.map((link) => ['venteliste-dec', `vm1/${link}`, 'appstore']),
+    )
+    for (const link of ['budget', 'navigation', 'tryg', 'energi', 'del']) {
+      expect((await get('vm1', link, IPHONE)).headers.get('x-altid-mail-link'), `vm1/${link}`).toBe('invalid')
+    }
+  })
+
   it('keeps each NPS mail\'s links to that mail: n1 has no bedom or del, n1t none of n1\'s blocks', async () => {
     for (const link of ['bedom', 'del']) {
       expect((await get('n1', link, IPHONE)).headers.get('x-altid-mail-link'), `n1/${link}`).toBe('invalid')
