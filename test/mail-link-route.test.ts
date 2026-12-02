@@ -347,6 +347,10 @@ describe('/m/<mail>/<link>', () => {
     expect(android.headers.get('location')).toBe(
       `${PLAY}&referrer=${encodeURIComponent('utm_source=mail_n1t&utm_medium=email&utm_campaign=ah_1_mail_n1t&utm_content=bedom')}`,
     )
+    // The QR code on a computer: the phone that scans it gets the same review sheet.
+    const qr = await get('n1t', 'qr', IPHONE)
+    expect(qr.headers.get('x-altid-mail-link')).toBe('valid')
+    expect(qr.headers.get('location')).toBe('itms-apps://apps.apple.com/app/id6794330094?action=write-review')
     for (const ua of [IPHONE, ANDROID]) {
       const del = await get('n1t', 'del', ua)
       expect(del.headers.get('x-altid-mail-link')).toBe('valid')
@@ -356,6 +360,7 @@ describe('/m/<mail>/<link>', () => {
       ['nps', 'n1t/bedom', 'appstore'],
       ['nps', 'n1t/bedom', 'appstore'],
       ['nps', 'n1t/bedom', 'play'],
+      ['nps', 'n1t/qr', 'appstore'],
       ['nps', 'n1t/del', 'web'],
       ['nps', 'n1t/del', 'web'],
     ])
@@ -365,7 +370,7 @@ describe('/m/<mail>/<link>', () => {
     for (const link of ['bedom', 'del']) {
       expect((await get('n1', link, IPHONE)).headers.get('x-altid-mail-link'), `n1/${link}`).toBe('invalid')
     }
-    for (const link of N1_LINKS.filter((l) => l !== 'header')) {
+    for (const link of N1_LINKS.filter((l) => l !== 'header' && l !== 'qr')) {
       expect((await get('n1t', link, IPHONE)).headers.get('x-altid-mail-link'), `n1t/${link}`).toBe('invalid')
     }
   })
