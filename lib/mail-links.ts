@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import { APP_STORE_PROVIDER_TOKEN, APP_STORE_URL, PLAY_STORE_URL, appStoreReviewUrl } from '@/lib/store-links'
+import { APP_STORE_PROVIDER_TOKEN, APP_STORE_REVIEW_APP_URL, APP_STORE_URL, PLAY_STORE_URL, appStoreReviewUrl } from '@/lib/store-links'
 
 // Tracked links in the Altid Hjem launch mails (ALT-605).
 //
@@ -200,6 +200,15 @@ export function storeOfLink(link: string): Store | null {
   return null
 }
 
+/** The write-a-review sheet for a mail's link. An iPhone or iPad gets the App Store app's own
+ * scheme, since an https link from a mail app can land on the listing without the sheet. It
+ * carries no campaign: the person already has the app, and the tap is counted here. Any other
+ * device has no app for that scheme, so it gets the web listing (an iPad that reports a Mac user
+ * agent too: only a script could tell it from a Mac). */
+function reviewUrl(storeUrl: string, userAgent: string | null): string {
+  return userAgent && /iphone|ipad|ipod/i.test(userAgent) ? APP_STORE_REVIEW_APP_URL : appStoreReviewUrl(storeUrl)
+}
+
 function storeForDevice(userAgent: string | null): Store {
   return userAgent && /android/i.test(userAgent) ? 'play' : 'appstore'
 }
@@ -263,7 +272,7 @@ export function resolveMailLink(rawMail: string, rawLink: string, userAgent: str
   const store = storeOfLink(link) ?? storeForDevice(userAgent)
   const location = storeUrl(store, mail, link)
   const review = override?.kind === 'phone' && override.review === true && store === 'appstore'
-  return { mail, link, valid, store, location: review ? appStoreReviewUrl(location) : location }
+  return { mail, link, valid, store, location: review ? reviewUrl(location, userAgent) : location }
 }
 
 /** The properties of a MAIL_LINK_EVENT, from what the tap resolved to. The one place they are

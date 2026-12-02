@@ -128,10 +128,10 @@ function write(text: string) {
 }
 
 describe('/anbefal/<n>', () => {
-  it('thanks no one and says nothing about the number until the answer is stored, and Send says it is waiting', async () => {
+  it('thanks from the first paint, says nothing about the number until the answer is stored, and Send says it is waiting', async () => {
     render(<NpsAnswer score={7} />)
-    expect(screen.getByRole('heading', { level: 1, name: 'Et øjeblik …' })).toBeInTheDocument()
-    expect(screen.queryByText('Tak for dit svar!')).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Tak for dit svar!' })).toBeInTheDocument()
+    expect(screen.queryByText('Et øjeblik …')).toBeNull()
     expect(screen.queryByText(/Du svarede/)).toBeNull()
     const waiting = screen.getByRole('button', { name: 'Gemmer dit svar …' })
     expect(waiting).toHaveAttribute('aria-disabled', 'true')
@@ -285,7 +285,8 @@ describe('/anbefal/<n>', () => {
 
   it('tells a browser without JavaScript that the answer needs it, and where else to go', () => {
     const html = renderToStaticMarkup(<NpsAnswer score={9} />)
-    const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(html)?.[1] ?? ''
+    const main = html.slice(html.indexOf('<main'))
+    const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(main)?.[1] ?? ''
     expect(noscript).toContain('Dit svar kræver JavaScript. Tryk på tallet i mailen i en anden browser, eller skriv til os på')
     expect(noscript).toContain('href="mailto:hej@altidhjem.dk"')
     // The same link as every other card's, with its keyboard focus ring.
@@ -1208,10 +1209,15 @@ describe('/anbefal/<n>', () => {
     expect(waiting).toHaveClass('text-[#163223]', 'aria-disabled:bg-[#90ff7c]/60')
   })
 
-  it('gives the static page (no JavaScript) the neutral title, never "Et øjeblik"', () => {
+  it('gives the static page the same thanks as the page once its script runs, so the title never changes on load', () => {
     const html = renderToStaticMarkup(<NpsAnswer score={9} />)
     const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1]
-    expect(h1).toBe('Dit svar')
+    expect(h1).toBe('9-tusind tak!')
+  })
+
+  it('thanks no one without JavaScript, where nothing is stored', () => {
+    const html = renderToStaticMarkup(<NpsAnswer score={9} />)
+    expect(html).toMatch(/<h1[^>]*noscript:hidden[^>]*>9-tusind tak!<\/h1><noscript><h1[^>]*>Dit svar<\/h1><\/noscript>/)
   })
 })
 
@@ -1362,7 +1368,7 @@ describe('/anbefal/<n>: the page title of each view', () => {
 
   // [view, score, before the page opens, until the view shows, its title]
   it.each<[string, number, () => void, () => Promise<unknown>, string]>([
-    ['ask, the answer on its way', 7, none, async () => screen.getByRole('button', { name: 'Gemmer dit svar …' }), 'Et øjeblik …'],
+    ['ask, the answer on its way', 7, none, async () => screen.getByRole('button', { name: 'Gemmer dit svar …' }), 'Tak for dit svar!'],
     ['ask, the answer stored', 7, none, () => waitFor(sendReady), 'Tak for dit svar!'],
     ['thanks', 7, none, async () => (await sent(), screen.findByRole('heading', { level: 2, name: 'Tak, vi har fået dit svar.' })), 'Tak for dit svar!'],
     ['rate', 9, none, async () => (await sent(), screen.findByRole('link', { name: 'Bedøm Altid Hjem' })), '9-tusind tak!'],

@@ -29,9 +29,10 @@ import { detectPlatform, type Platform } from '@/lib/platform'
 // words, and for a 9 or 10 offers to copy those words into a review in the store.
 //
 // States: ask (the question) -> thanks (0-8, or "Nej tak") or rate (9-10, copy-and-rate). Until
-// the answer route has confirmed the answer, the page thanks no one and shows no "Du svarede":
-// a neutral title, and Send reads "Gemmer dit svar …". The link's token sits in an httpOnly
-// cookie the page cannot read; proxy.ts puts the tap's link id in the URL fragment
+// the answer route has confirmed the answer, the page shows no "Du svarede" and Send reads
+// "Gemmer dit svar …". The title thanks for the number from the first paint, so it does not
+// change when the answer is stored. The link's token sits in an httpOnly cookie the page cannot
+// read; proxy.ts puts the tap's link id in the URL fragment
 // (/anbefal/<n>#<id>), which the answer, the comment and the store tap send along. No id in the
 // URL, no cookie, or a cookie that now holds another number or another tap than this page's
 // (relink): tap the number in the mail again. A token the Hjem API does not know, or a mangled
@@ -62,11 +63,8 @@ const ICON = '/email/nps/app-icon.png'
 const DEAD_TITLE = 'Linket virker ikke længere'
 const RELINK_TITLE = 'Tryk på tallet i mailen igen'
 const CHANGED_TITLE = 'Dit svar er ændret'
-/** The title while the answer is on its way: nobody is thanked before it is stored. */
-const PENDING_TITLE = 'Et øjeblik …'
-/** The title of the static HTML, before the script runs: without JavaScript nothing is on its way,
- * so it must not say "Et øjeblik". The same as the tab title (app/anbefal/[n]/page.tsx). */
-const NEUTRAL_TITLE = 'Dit svar'
+/** The title without JavaScript, where nothing is stored: it thanks no one. */
+const NO_SCRIPT_TITLE = 'Dit svar'
 /** The title over a card that says the answer was not stored. */
 const NOT_STORED_TITLE = 'Hov!'
 /** The per-IP limit counts an hour (lib/nps.server.ts), the Hjem API's per-token limit too. */
@@ -86,6 +84,7 @@ const TONE_BG: Record<Tone, string> = { red: 'bg-[#ffe1de]', yellow: 'bg-[#ffe9b
 const NOTICE_BG = 'bg-[#efe9de]'
 
 const CARD = 'flex flex-col gap-4 rounded-[32px] px-6 py-7 motion-safe:animate-[nps-in_.25s_ease-out]'
+const H1 = 'm-0 text-center text-[38px] leading-[1.05] font-bold tracking-[-0.02em] text-[#fdfaf4] [text-wrap:balance] focus:outline-none'
 const H2 = 'm-0 text-[24px] leading-[1.15] font-bold [text-wrap:balance] focus:outline-none'
 const P = 'm-0 text-[16px] leading-[1.45]'
 const FOCUS = 'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#003c16]'
@@ -263,10 +262,6 @@ function sendAnswerOnce(score: number, link: string): Promise<AnswerReply> {
   return sending
 }
 
-/** False in the server render and the hydration, true once the page's script runs: the static
- * HTML (no JavaScript) gets the neutral title, never "Et øjeblik". */
-const noSubscription = () => () => {}
-
 /** The person's own words in a white box, as they will be sent: on every card that ends the form,
  * and on the rate cards. `children` goes above the words (a label, the stars). */
 function Quote({ words, quoted = false, children }: { words: string; quoted?: boolean; children?: ReactNode }) {
@@ -329,11 +324,6 @@ export default function NpsAnswer({ score }: { score: number }) {
   /** The tap's link id from the URL fragment, sent with the answer, the comment and the store tap. */
   const [link, setLink] = useState('')
   const bannerHeight = useSyncExternalStore(subscribeCookieBanner, cookieBannerHeight, () => 0)
-  const scripted = useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  )
   const questionId = useId()
   const sendErrorId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -527,8 +517,9 @@ export default function NpsAnswer({ score }: { score: number }) {
 
   const store = platform === 'android' ? 'Google Play' : 'App Store'
   // One title per view, so a new view must name its own: a state that did not store the answer
-  // can never fall through to a title that thanks. null: the ask view, whose title says whether
-  // the answer is stored yet.
+  // can never fall through to a title that thanks. null: the ask view, which thanks for the number
+  // from the first paint, so no waiting title turns into the thanks on load. Send still
+  // reads "Gemmer dit svar …" until the answer is stored, and a refusal swaps the title for its own.
   const titles: Record<View, string | null> = {
     ask: null,
     thanks: copy.title,
@@ -541,7 +532,7 @@ export default function NpsAnswer({ score }: { score: number }) {
     limited: NOT_STORED_TITLE,
     refused: NOT_STORED_TITLE,
   }
-  const title = titles[view] ?? (answer === 'saved' ? copy.title : scripted ? PENDING_TITLE : NEUTRAL_TITLE)
+  const title = titles[view] ?? copy.title
   const broken = phase === 'relink' || phase === 'dead' || phase === 'changed'
   const mailUs = (
     <a href="mailto:hej@altidhjem.dk" className={`font-medium text-[#163223] underline ${FOCUS}`}>
@@ -572,10 +563,13 @@ export default function NpsAnswer({ score }: { score: number }) {
           <h1
             ref={broken ? headingRef : undefined}
             tabIndex={-1}
-            className="m-0 text-center text-[38px] leading-[1.05] font-bold tracking-[-0.02em] text-[#fdfaf4] [text-wrap:balance] focus:outline-none"
+            className={`${H1} noscript:hidden`}
           >
             {title}
           </h1>
+          <noscript>
+            <h1 className={H1}>{NO_SCRIPT_TITLE}</h1>
+          </noscript>
         </header>
 
         <main className="flex flex-1 flex-col gap-[18px] px-4 pt-6 pb-10" data-amp-mask="">

@@ -13,17 +13,17 @@ export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=dk.
 /** Apple's provider token for the Altid Hjem developer account. */
 export const APP_STORE_PROVIDER_TOKEN = '129212732'
 
-/** An App Store link that opens the listing's write-a-review sheet: the one place the review
- * parameter is added (the /anbefal page, the thank-you mail's n1t/bedom). Play has no review
- * deep link, so a Play link stays the listing. */
+/** The web listing with the write-a-review action, for a device without the App Store app's scheme
+ * (the thank-you mail's n1t/bedom on a computer). Play has no review deep link, so a Play link
+ * stays the listing. */
 export function appStoreReviewUrl(appStoreUrl: string = APP_STORE_URL): string {
   return `${appStoreUrl}${appStoreUrl.includes('?') ? '&' : '?'}action=write-review`
 }
 
-/** The write-a-review sheet through the App Store's own scheme, for a page the person is already
- * on (the /anbefal page's "Kopiér og bedøm"). An https link opened from a mail app's in-app
- * browser can land on the listing without the sheet (Thor's test from Gmail on iPhone, 1 Dec
- * 2026); itms-apps hands the link straight to the App Store app, action included. */
+/** The write-a-review sheet through the App Store's own scheme, for an iPhone or iPad (the
+ * /anbefal page's "Kopiér og bedøm", the thank-you mail's n1t/bedom). An https link opened from a
+ * mail app's in-app browser can land on the listing without the sheet (Thor's test from Gmail on
+ * iPhone, 1 Dec 2026); itms-apps hands the link straight to the App Store app, action included. */
 export const APP_STORE_REVIEW_APP_URL = `itms-apps://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`
 
 const SITE = 'altidhjem_dk'

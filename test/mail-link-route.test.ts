@@ -338,7 +338,11 @@ describe('/m/<mail>/<link>', () => {
   it('sends the NPS thank-you mail\'s rate button (n1t/bedom) to the store of the phone, on iPhone to the write-a-review sheet, and its share button (n1t/del) to /del?via=nps', async () => {
     const iphone = await get('n1t', 'bedom', IPHONE)
     expect(iphone.headers.get('x-altid-mail-link')).toBe('valid')
-    expect(iphone.headers.get('location')).toBe('https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct=ah_1_mail_n1t&mt=8&action=write-review')
+    expect(iphone.status).toBe(302)
+    expect(iphone.headers.get('location')).toBe('itms-apps://apps.apple.com/app/id6794330094?action=write-review')
+    // A Mac user agent (a computer, or an iPad that reports one) gets the web listing.
+    const mac = await get('n1t', 'bedom', IPAD)
+    expect(mac.headers.get('location')).toBe('https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct=ah_1_mail_n1t&mt=8&action=write-review')
     const android = await get('n1t', 'bedom', ANDROID)
     expect(android.headers.get('location')).toBe(
       `${PLAY}&referrer=${encodeURIComponent('utm_source=mail_n1t&utm_medium=email&utm_campaign=ah_1_mail_n1t&utm_content=bedom')}`,
@@ -349,6 +353,7 @@ describe('/m/<mail>/<link>', () => {
       expect(del.headers.get('location')).toBe('https://www.altidhjem.dk/del?via=nps')
     }
     expect(tracked.map((t) => [t.props.campaign, t.props.mail_link, t.props.store])).toEqual([
+      ['nps', 'n1t/bedom', 'appstore'],
       ['nps', 'n1t/bedom', 'appstore'],
       ['nps', 'n1t/bedom', 'play'],
       ['nps', 'n1t/del', 'web'],
