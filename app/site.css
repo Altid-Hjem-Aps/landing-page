@@ -1640,7 +1640,8 @@
     background: var(--cream);
   }
   .es-title {
-    margin-top: 10px;
+    /* Wider than the rest, so "hos Altid Energi" stays on one line. */
+    margin: 10px -8px 0;
     font-family: var(--display);
     font-size: 14px;
     font-weight: 700;
@@ -1669,6 +1670,80 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1.2;
+  }
+  .es-fine {
+    margin-top: 6px;
+    font-size: 11px;
+    line-height: 1.25;
+    color: rgba(22, 50, 35, 0.8);
+  }
+
+  /* The December offer's countdown (OfferClock): plain figures over their units with a thin line
+     between them. On the Dark forest pop-up the figures are the light honey of the app's own
+     countdown; on the sky card at the side they are Deep forest. */
+  .oc {
+    --oc-size: 40px;
+    --oc-gap: 20px;
+    --oc-line: rgba(255, 255, 255, 0.18);
+  }
+  .oc-label {
+    font-size: 15px;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .oc-row {
+    display: flex;
+    margin-top: 12px;
+  }
+  .oc-part {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    & + & {
+      margin-left: var(--oc-gap);
+      padding-left: var(--oc-gap);
+      border-left: 1px solid var(--oc-line);
+    }
+    b {
+      font-family: var(--display);
+      font-size: var(--oc-size);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #ffd27a;
+    }
+    span {
+      font-size: 14px;
+      line-height: 1.2;
+      color: rgba(255, 255, 255, 0.75);
+    }
+  }
+  .es .oc {
+    --oc-size: 22px;
+    --oc-gap: 7px;
+    --oc-line: rgba(22, 50, 35, 0.2);
+    margin-top: 10px;
+  }
+  .es .oc-label {
+    font-size: 11px;
+    color: rgba(22, 50, 35, 0.8);
+  }
+  .es .oc-row {
+    justify-content: center;
+    margin-top: 6px;
+  }
+  .es .oc-part {
+    gap: 2px;
+
+    b {
+      color: inherit;
+    }
+    span {
+      font-size: 11px;
+      color: rgba(22, 50, 35, 0.8);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .es {
@@ -1780,6 +1855,10 @@
   .ek-line {
     font-size: max(11px, calc(var(--phone) * 14 / 370));
     line-height: 1.3;
+    text-wrap: balance;
+  }
+  .ek-line b {
+    font-weight: 700;
   }
   .ek-fine {
     margin-top: 3px;
@@ -5536,6 +5615,57 @@
     line-height: 1.45;
     color: rgba(255, 255, 255, 0.75);
   }
+  .op-text .oc {
+    margin-top: 22px;
+  }
+  .op-terms {
+    margin-top: 24px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.75);
+
+    & + .op-proof {
+      margin-top: 8px;
+    }
+  }
+  /* A laptop's short window: the countdown and the terms make the card taller than the standing
+     offer's, so it draws together and the price stays in view without scrolling. */
+  @media (max-height: 740px) {
+    .op-text:has(.oc) {
+      padding: 30px 48px 26px;
+
+      .op-title {
+        font-size: 30px;
+      }
+      .oc {
+        --oc-size: 32px;
+        margin-top: 14px;
+      }
+      .oc-label {
+        font-size: 14px;
+      }
+      .oc-row {
+        margin-top: 8px;
+      }
+      .oc-part {
+        gap: 4px;
+      }
+      .op-body {
+        margin-top: 12px;
+        font-size: 16px;
+      }
+      .op-get {
+        margin-top: 16px;
+      }
+      .op-tile img {
+        width: 111px;
+        height: 111px;
+      }
+      .op-terms {
+        margin-top: 14px;
+      }
+    }
+  }
   .op-photo {
     position: relative;
     min-height: 420px;
@@ -5613,6 +5743,38 @@
   }
   .op-sheet-proof {
     margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.75);
+    text-align: center;
+  }
+  /* The countdown on the phone's card: the label and the figures on one line, under the title. */
+  .op-sheet .oc {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    --oc-size: 26px;
+    --oc-gap: 12px;
+    margin-top: 14px;
+  }
+  .op-sheet:has(.oc) .op-sheet-title {
+    text-wrap: balance;
+  }
+  .op-sheet .oc-label {
+    font-size: 14px;
+  }
+  .op-sheet .oc-row {
+    margin-top: 0;
+  }
+  .op-sheet .oc-part {
+    gap: 3px;
+
+    span {
+      font-size: 12px;
+    }
+  }
+  .op-sheet-terms {
+    margin-top: 6px;
     font-size: 12px;
     line-height: 1.4;
     color: rgba(255, 255, 255, 0.75);

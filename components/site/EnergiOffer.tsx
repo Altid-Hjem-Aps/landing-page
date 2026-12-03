@@ -2,13 +2,15 @@
 
 import { useEffect, useRef } from 'react'
 import { qrImage } from '@/lib/store-links'
-import { ENERGI_OFFER, QR } from './copy'
+import { DECEMBER_OFFER, ENERGI_OFFER, QR } from './copy'
 import Float from './Float'
 import { useMotionPrefs } from './MotionPrefs'
 import ServiceIcon from './ServiceIcon'
+import { timeLeftText } from './OfferClock'
 import PillQr from './PillQr'
 import StoreLink from './StoreLink'
 import { useComputer } from './useComputer'
+import { useDecemberOffer } from './useDecemberOffer'
 
 // Altid Energi's first month free, over the Energi card's phone where the app's own floating
 // "Bliv kunde" element sits in the screenshot, covering it (Thor 13/11): a light sky card turned
@@ -92,7 +94,10 @@ export default function EnergiOffer() {
   )
 }
 
+// Until 31 December 2026 the 3 free months with the time left (useDecemberOffer), else the first
+// month free.
 function OfferBody() {
+  const left = useDecemberOffer()
   return (
     <>
       <span className="ek-mark">
@@ -100,15 +105,21 @@ function OfferBody() {
       </span>
       <span className="ek-text">
         <span className="ek-title">{ENERGI_OFFER.title}</span>
-        <span className="ek-line">{ENERGI_OFFER.line}</span>
-        <span className="ek-fine">{ENERGI_OFFER.fine}</span>
+        {left ? (
+          <span className="ek-line">
+            <span>{DECEMBER_OFFER.ends}</span> <b>{timeLeftText(left)}</b>
+          </span>
+        ) : (
+          <span className="ek-line">{ENERGI_OFFER.line}</span>
+        )}
+        <span className="ek-fine">{left ? DECEMBER_OFFER.fine : ENERGI_OFFER.fine}</span>
       </span>
       <span className="ek-go" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="m9.5 6 6 6-6 6" />
         </svg>
       </span>
-      <span className="ek-badge">{ENERGI_OFFER.badge}</span>
+      <span className="ek-badge">{left ? DECEMBER_OFFER.badge : ENERGI_OFFER.badge}</span>
     </>
   )
 }

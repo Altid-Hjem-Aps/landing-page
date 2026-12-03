@@ -134,6 +134,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
@@ -409,6 +410,8 @@ describe('what is in the app', () => {
   })
 
   it('shows Energi with the question, its screen and the first month free as a link to the visitor’s app store', async () => {
+    // The standing offer; December's own is in test/december-offer.test.tsx.
+    vi.setSystemTime('2027-01-05T12:00:00+01:00')
     const { container } = render(await Home())
     const card = within(container.querySelector('#energi') as HTMLElement)
     expect(card.getByRole('heading', { level: 3 })).toHaveTextContent('“Hvornår skal opvasken sættes over?”')

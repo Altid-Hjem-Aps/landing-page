@@ -62,7 +62,7 @@ const SECTION_COPY: Record<string, string[]> = {
   sheet: ['NAV'],
   hero: ['HERO', 'PRESS'],
   proof: ['PROOF'],
-  features: ['OKONOMI', 'ENERGI_OFFER'],
+  features: ['OKONOMI', 'ENERGI_OFFER', 'DECEMBER_OFFER'],
   steps: ['STEPS'],
   values: ['VALUES'],
   privacy: ['PRIVACY', 'BANKS'],
@@ -71,7 +71,7 @@ const SECTION_COPY: Record<string, string[]> = {
   final: ['FINAL', 'QR', 'MAD'],
   footer: ['FOOTER'],
   gs: ['QR'],
-  ek: ['ENERGI_OFFER'],
+  ek: ['ENERGI_OFFER', 'DECEMBER_OFFER'],
   leave: ['LEAVE', 'QR'],
 }
 
