@@ -7,15 +7,13 @@
 /** Midnight in Denmark, whatever time zone the visitor's clock is in. */
 export const DECEMBER_OFFER_ENDS = Date.parse('2027-01-01T00:00:00+01:00')
 
-const MINUTE = 60_000
-
-/** Whole minutes left, rounded up so the last minute reads 1 and 0 means it is over. */
-export function decemberOfferMinutesLeft(now: number): number {
-  return Math.max(0, Math.ceil((DECEMBER_OFFER_ENDS - now) / MINUTE))
+/** Whole seconds left, rounded up so the last second reads 1 and 0 means it is over. */
+export function decemberOfferSecondsLeft(now: number): number {
+  return Math.max(0, Math.ceil((DECEMBER_OFFER_ENDS - now) / 1000))
 }
 
-export type TimeLeft = { days: number; hours: number; minutes: number }
+export type TimeLeft = { days: number; hours: number; minutes: number; seconds: number }
 
-export function splitMinutes(total: number): TimeLeft {
-  return { days: Math.floor(total / 1440), hours: Math.floor((total % 1440) / 60), minutes: total % 60 }
+export function splitSeconds(total: number): TimeLeft {
+  return { days: Math.floor(total / 86_400), hours: Math.floor((total % 86_400) / 3600), minutes: Math.floor((total % 3600) / 60), seconds: total % 60 }
 }

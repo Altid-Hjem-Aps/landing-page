@@ -1,22 +1,22 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { decemberOfferMinutesLeft, splitMinutes, type TimeLeft } from '@/lib/energi-offer'
+import { decemberOfferSecondsLeft, splitSeconds, type TimeLeft } from '@/lib/energi-offer'
 
 // The time left of Altid Energi's December offer, or null when it is over. The server always says
 // null: a page saved or cached in December must not promise 3 months in January, so the HTML
 // carries the standing offer and the browser's own clock brings the December one in.
 
-// The snapshot only changes once a minute, so looking every second draws nothing extra and lets a
-// laptop woken after midnight put the old offer away at once.
+// The snapshot changes once a second. Looking four times a second draws nothing extra and keeps
+// the figures even: a timer of one second drifts and would now and then skip one.
 function subscribe(onChange: () => void) {
-  const timer = window.setInterval(onChange, 1000)
+  const timer = window.setInterval(onChange, 250)
   return () => window.clearInterval(timer)
 }
-const read = () => decemberOfferMinutesLeft(Date.now())
+const read = () => decemberOfferSecondsLeft(Date.now())
 const onServer = () => 0
 
 export function useDecemberOffer(): TimeLeft | null {
-  const minutes = useSyncExternalStore(subscribe, read, onServer)
-  return minutes === 0 ? null : splitMinutes(minutes)
+  const seconds = useSyncExternalStore(subscribe, read, onServer)
+  return seconds === 0 ? null : splitSeconds(seconds)
 }

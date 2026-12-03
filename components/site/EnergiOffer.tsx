@@ -6,7 +6,7 @@ import { DECEMBER_OFFER, ENERGI_OFFER, QR } from './copy'
 import Float from './Float'
 import { useMotionPrefs } from './MotionPrefs'
 import ServiceIcon from './ServiceIcon'
-import { timeLeftText } from './OfferClock'
+import { OfferTimeText } from './OfferClock'
 import PillQr from './PillQr'
 import StoreLink from './StoreLink'
 import { useComputer } from './useComputer'
@@ -107,7 +107,7 @@ function OfferBody() {
         <span className="ek-title">{ENERGI_OFFER.title}</span>
         {left ? (
           <span className="ek-line">
-            <span>{DECEMBER_OFFER.ends}</span> <b>{timeLeftText(left)}</b>
+            <span>{DECEMBER_OFFER.ends}</span> <OfferTimeText left={left} />
           </span>
         ) : (
           <span className="ek-line">{ENERGI_OFFER.line}</span>

@@ -441,7 +441,7 @@ export const DECEMBER_OFFER = {
   },
   clock: {
     label: 'Tilbuddet slutter om',
-    units: { days: ['dag', 'dage'], hours: ['time', 'timer'], minutes: ['minut', 'minutter'], min: ['min.', 'min.'] },
+    units: { days: ['dag', 'dage'], hours: ['time', 'timer'], minutes: ['minut', 'minutter'], seconds: ['sekund', 'sekunder'], min: ['min.', 'min.'], sec: ['sek.', 'sek.'] },
   },
 } as const
 

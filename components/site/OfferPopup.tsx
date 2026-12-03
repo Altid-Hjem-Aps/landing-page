@@ -193,7 +193,7 @@ function OfferSheet({ proof, onClose }: { proof: string; onClose: () => void }) 
           {december ? null : <p className="op-sheet-body">{OFFER_POPUP.body}</p>}
         </div>
       </div>
-      {december ? <OfferClock left={december} /> : null}
+      {december ? <OfferClock left={december} short /> : null}
       <StoreLink store="appstore" position="popup" className="op-btn for-appstore" onClick={() => converted('appstore')}>
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
           <path d={STORE_MARK.appstore} />

@@ -1710,6 +1710,8 @@
       font-size: var(--oc-size);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
+      /* Room for two figures, so the columns stand still while the time runs. */
+      min-width: 2ch;
       line-height: 1;
       letter-spacing: -0.02em;
       color: #ffd27a;
@@ -1721,8 +1723,8 @@
     }
   }
   .es .oc {
-    --oc-size: 22px;
-    --oc-gap: 7px;
+    --oc-size: 20px;
+    --oc-gap: 5px;
     --oc-line: rgba(22, 50, 35, 0.2);
     margin-top: 10px;
   }
@@ -1730,9 +1732,33 @@
     font-size: 11px;
     color: rgba(22, 50, 35, 0.8);
   }
+  /* Four columns are too many for the slim card: the days on their own line, the rest under. */
   .es .oc-row {
+    flex-wrap: wrap;
     justify-content: center;
-    margin-top: 6px;
+    margin-top: 4px;
+  }
+  .es .oc-part:first-child {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    margin-bottom: 8px;
+
+    b {
+      min-width: 0;
+    }
+    span {
+      font-size: 14px;
+      font-weight: 700;
+      color: inherit;
+    }
+  }
+  .es .oc-part:nth-child(2) {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
   }
   .es .oc-part {
     gap: 2px;
@@ -1859,6 +1885,10 @@
   }
   .ek-line b {
     font-weight: 700;
+
+    span {
+      font-variant-numeric: tabular-nums;
+    }
   }
   .ek-fine {
     margin-top: 3px;
@@ -5754,13 +5784,14 @@
     align-items: center;
     justify-content: space-between;
     --oc-size: 26px;
-    --oc-gap: 12px;
+    --oc-gap: 11px;
     margin-top: 14px;
   }
   .op-sheet:has(.oc) .op-sheet-title {
     text-wrap: balance;
   }
   .op-sheet .oc-label {
+    text-wrap: balance;
     font-size: 14px;
   }
   .op-sheet .oc-row {
