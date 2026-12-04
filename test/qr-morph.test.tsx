@@ -126,6 +126,10 @@ describe('the sticky QR code', () => {
 })
 
 describe('the Altid Energi offer over the Energi card’s phone', () => {
+  // The standing offer; December's own is in test/december-offer.test.tsx.
+  beforeEach(() => void vi.setSystemTime('2027-01-05T12:00:00+01:00'))
+  afterEach(() => void vi.useRealTimers())
+
   const OFFER_TEXT = ['Bliv kunde hos Altid Energi', 'Gebyrfri strøm til indkøbspris', 'Første måned gratis', '100 % rabat på elabonnementet den første måned, når du bliver kunde via Altid Hjem.']
 
   it('is a link to the visitor’s app store, with its fine print, on a phone', () => {

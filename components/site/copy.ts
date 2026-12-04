@@ -426,6 +426,25 @@ export const OFFER_POPUP = {
   photo: 'En telefon med Altid Hjem, der viser samme strøm til en lavere pris: I sparer ca. 353 kr. om året med Altid Energi.',
 } as const
 
+// Altid Energi's December offer (lib/energi-offer.ts): these stand in for the texts above until
+// 31 December 2026 at 23:59, in the card on the Energi block, the slim card at the side and the
+// pop-up. Never "kun i december" (the friend invitation gives 3 months all year) and never "gratis
+// strøm": only the subscription is free.
+export const DECEMBER_OFFER = {
+  badge: '3 mdr. gratis elabonnement',
+  ends: 'Slutter om',
+  fine: 'Derefter fra 18\u00a0kr. om måneden.',
+  side: { badge: '3 måneder gratis', title: 'Elabonnement hos\u00a0Altid Energi' },
+  popup: {
+    title: 'Altid Energi: 3\u00a0måneders gratis elabonnement med appen',
+    terms: 'For nye kunder, der tilmelder sig i appen senest 31.\u00a0december 2026. Derefter fra 18\u00a0kr. om måneden.',
+  },
+  clock: {
+    label: 'Tilbuddet slutter om',
+    units: { days: ['dag', 'dage'], hours: ['time', 'timer'], minutes: ['minut', 'minutter'], seconds: ['sekund', 'sekunder'], min: ['min.', 'min.'], sec: ['sek.', 'sek.'] },
+  },
+} as const
+
 export const LEAVE = {
   title: 'Gå ikke glip af overblikket over hjemmets økonomi',
   proof: 'Gør som over {over} andre danskere',

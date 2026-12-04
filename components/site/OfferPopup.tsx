@@ -9,9 +9,11 @@ import { countEvent } from '@/lib/count'
 import { offerClosedAt, popupShownThisVisit, rememberOfferClosed, rememberPopupShown } from '@/lib/popup-memory'
 import type { Store } from '@/lib/store-links'
 import { keepBrands } from './brand'
-import { HERO, LEAVE, OFFER_POPUP, QR } from './copy'
+import { DECEMBER_OFFER, HERO, LEAVE, OFFER_POPUP, QR } from './copy'
+import OfferClock from './OfferClock'
 import QrImage from './QrImage'
 import StoreLink from './StoreLink'
+import { useDecemberOffer } from './useDecemberOffer'
 
 // The Altid Energi offer as a pop-up (Thor 15/11): download Altid Hjem, become an Altid Energi
 // customer in the app, the first month free. On the front page and the guides.
@@ -29,6 +31,9 @@ import StoreLink from './StoreLink'
 // small card at the bottom that leaves the page readable: Google demotes phone pages that cover
 // their content with a pop-up for visitors from search, which is where the guides' visitors
 // come from.
+//
+// Until 31 December 2026 both say 3 free months and count down to the end (useDecemberOffer); a
+// pop-up open at midnight goes back to the first month free where it stands.
 
 const MIN_TIME_MS = 10_000
 const COMPUTER = '(min-width: 1024px) and (hover: hover) and (pointer: fine)'
@@ -119,6 +124,7 @@ function OfferDialog({ proof, onClose }: { proof: string; onClose: () => void })
   const dialog = useRef<HTMLDialogElement>(null)
   const restore = useRef<HTMLElement | null>(null)
   const pressOnBackdrop = useRef(false)
+  const december = useDecemberOffer()
 
   useEffect(() => {
     restore.current = document.activeElement as HTMLElement | null
@@ -147,8 +153,9 @@ function OfferDialog({ proof, onClose }: { proof: string; onClose: () => void })
         </button>
         <div className="op-text">
           <h2 id="op-title" className="op-title">
-            {keepBrands(OFFER_POPUP.title)}
+            {keepBrands(december ? DECEMBER_OFFER.popup.title : OFFER_POPUP.title)}
           </h2>
+          {december ? <OfferClock left={december} /> : null}
           <p className="op-body">{OFFER_POPUP.body}</p>
           <div className="op-get">
             <span className="op-tile">
@@ -156,10 +163,11 @@ function OfferDialog({ proof, onClose }: { proof: string; onClose: () => void })
             </span>
             <p className="op-scan">{QR.line}</p>
           </div>
+          {december ? <p className="op-terms">{DECEMBER_OFFER.popup.terms}</p> : null}
           <p className="op-proof">{proof}</p>
         </div>
         <div className="op-photo">
-          <Image src="/site/gallery/galleri-kvittering.webp" alt={OFFER_POPUP.photo} fill sizes="380px" quality={90} style={{ objectFit: 'cover', objectPosition: '50% 50%' }} />
+          <Image src={december ? '/site/gallery/galleri-kvittering-3-mdr.webp' : '/site/gallery/galleri-kvittering.webp'} alt={OFFER_POPUP.photo} fill sizes="380px" quality={90} style={{ objectFit: 'cover', objectPosition: '50% 50%' }} />
         </div>
       </div>
     </dialog>
@@ -169,6 +177,7 @@ function OfferDialog({ proof, onClose }: { proof: string; onClose: () => void })
 // A phone: a small card at the bottom, the page stays readable and scrollable behind it. One
 // button to the visitor's own store (Android Google Play, others the App Store, data-platform).
 function OfferSheet({ proof, onClose }: { proof: string; onClose: () => void }) {
+  const december = useDecemberOffer()
   return (
     <aside className="op-sheet" aria-labelledby="op-sheet-title">
       <button type="button" className="op-close" aria-label={LEAVE.close} onClick={onClose}>
@@ -179,11 +188,12 @@ function OfferSheet({ proof, onClose }: { proof: string; onClose: () => void }) 
         <img src="/app-badge.png" alt="" width={44} height={44} />
         <div>
           <p id="op-sheet-title" className="op-sheet-title">
-            {keepBrands(OFFER_POPUP.title)}
+            {keepBrands(december ? DECEMBER_OFFER.popup.title : OFFER_POPUP.title)}
           </p>
-          <p className="op-sheet-body">{OFFER_POPUP.body}</p>
+          {december ? null : <p className="op-sheet-body">{OFFER_POPUP.body}</p>}
         </div>
       </div>
+      {december ? <OfferClock left={december} short /> : null}
       <StoreLink store="appstore" position="popup" className="op-btn for-appstore" onClick={() => converted('appstore')}>
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
           <path d={STORE_MARK.appstore} />
@@ -197,6 +207,7 @@ function OfferSheet({ proof, onClose }: { proof: string; onClose: () => void }) 
         {HERO.getApp}
       </StoreLink>
       <p className="op-sheet-proof">{proof}</p>
+      {december ? <p className="op-sheet-terms">{DECEMBER_OFFER.popup.terms}</p> : null}
     </aside>
   )
 }
