@@ -259,8 +259,8 @@ export default function BilligsteMobilabonnement() {
         </p>
         <GuideApp
           tone="lavender"
-          src="/site/app/regninger-top.webp"
-          alt="Regninger i Altid Hjem: faste regninger vist i en kalender for november"
+          src="/site/app/regninger-top-hub.webp"
+          alt="Regninger i Altid Hjem: faste regninger vist i en kalender for december"
           caption="I appen: husstandens faste regninger i en kalender, og hvad den næste store regning er."
         />
       </section>

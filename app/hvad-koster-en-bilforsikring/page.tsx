@@ -261,7 +261,7 @@ export default function HvadKosterEnBilforsikring() {
           Skriv jeres forsikringer, priser og fornyelser ind i appen, så har I dem samlet ét sted. Forbinder I banken, ser I
           også jeres faste udgifter i en kalender, før pengene bliver trukket. I kan hente appen gratis i App Store og Google Play.
         </p>
-        <GuideApp tone="mint" src="/site/app/regninger-top.webp" alt="Regninger i Altid Hjem: faste regninger i en kalender, og bilforsikringen som næste store regning" caption="I appen: husstandens faste regninger i en kalender, her med bilforsikringen som den næste store regning." />
+        <GuideApp tone="mint" src="/site/app/regninger-top-hub.webp" alt="Regninger i Altid Hjem: faste regninger i en kalender, og hus- og indboforsikringen som næste store regning" caption="I appen: husstandens faste regninger i en kalender, her med hus- og indboforsikringen som den næste store regning." />
       </section>
     </Guide>
   )

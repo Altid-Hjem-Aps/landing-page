@@ -40,11 +40,13 @@ export const HERO = {
   // The single button phones see instead of the two store pills (GetAppButton).
   getApp: 'Hent appen gratis',
   // The small link under it to the other store (on an iPhone Google Play, on Android App Store).
-  // The hero phones show these in turn.
+  // The hero phones show these in turn: app 1.1.6 with the hub switcher (3 Dec 2026), a made-up
+  // household, the app's beta pill painted out as in the gallery. The gallery, the steps and the
+  // guides use the same pictures.
   mainScreens: [
-    { src: '/site/app/hjem-top.webp', alt: 'Forsiden i Altid Hjem: 8.166 kr. tilbage, søjler for resten af måneden og en besked om, at du er 3.000 kr. foran.' },
-    { src: '/site/app/okonomi-top.webp', alt: 'Økonomi i appen: 1.076 kr. brugt siden løn, 877 kr. under det, du plejer.' },
-    { src: '/site/app/regninger-top.webp', alt: 'Regninger i appen: 2.345 kr., 21.842 kr. i faste regninger om måneden og kalenderen for november.' },
+    { src: '/site/app/hjem-top-hub.webp', alt: 'Forsiden i Altid Hjem: 4.485 kr. tilbage, søjler frem til løn og en besked om, at du er 1.117 kr. foran.' },
+    { src: '/site/app/okonomi-top-hub.webp', alt: 'Økonomi i appen: 4.485 kr. tilbage til løn, og hvad der er brugt på dagligvarer, restaurant og takeaway, transport og tøj.' },
+    { src: '/site/app/regninger-top-hub.webp', alt: 'Regninger i appen: 2.345 kr., 21.842 kr. i faste regninger om måneden og kalenderen for december.' },
   ],
   // The hero's story, one at a time: a paper bill in, the assistant's note out with an action,
   // then what was done. Bills as in
@@ -52,34 +54,34 @@ export const HERO = {
   // and make no savings claims (Thor 11/11: none outside the Mad figure).
   lanes: [
     {
-      bill: { title: 'Indboforsikring', from: 'SikkerPlus', date: '12. november', amount: '249 kr.', mail: false },
+      bill: { title: 'Indboforsikring', from: 'SikkerPlus', date: '12. december', amount: '249 kr.', mail: false },
       note: 'Indboforsikringen fornyes snart. Vil du have et uforpligtende tilbud at sammenligne med?',
       action: 'Ja tak',
       done: 'Du bliver ringet op med et tilbud.',
     },
     {
-      bill: { title: 'Mobilregning', from: 'TeleNu', date: '5. november', amount: '249 kr.', mail: true },
+      bill: { title: 'Mobilregning', from: 'TeleNu', date: '5. december', amount: '249 kr.', mail: true },
       note: 'Mobilregningen på 249 kr. er lagt ind under Regninger. Vil du se alle jeres faste udgifter?',
       action: 'Vis mig',
       done: 'Alle faste udgifter er samlet i kalenderen.',
     },
     {
-      bill: { title: 'Bilforsikring', from: 'SikkerPlus', date: '3. november', amount: '659 kr.', mail: false },
-      note: 'Bilforsikringen på 659 kr. trækkes 3. november. Skal jeg minde dig om det dagen før?',
+      bill: { title: 'Bilforsikring', from: 'SikkerPlus', date: '15. december', amount: '659 kr.', mail: false },
+      note: 'Bilforsikringen på 659 kr. trækkes 15. december. Skal jeg minde dig om det dagen før?',
       action: 'Ja tak',
-      done: 'Du får en påmindelse 2. november.',
+      done: 'Du får en påmindelse 14. december.',
     },
     {
-      bill: { title: 'Ulykkesforsikring', from: 'SikkerPlus', date: '6. november', amount: '139 kr.', mail: true },
+      bill: { title: 'Ulykkesforsikring', from: 'SikkerPlus', date: '6. december', amount: '139 kr.', mail: true },
       note: 'Ulykkesforsikringen er lagt ind under Forsikring. Vil I se alle jeres forsikringer samlet?',
       action: 'Vis mig',
       done: 'Jeres forsikringer er samlet ét sted.',
     },
   ] as const,
   secondScreens: [
-    { src: '/site/app/mad-meal_plan.webp', alt: 'Madplanen i appen: 130 kr. tilbage og ugens retter på en række tallerkener.', focus: '50% 34%' },
-    { src: '/site/app/droemme-detail.webp', alt: 'En drøm i appen: 9.500 kr. tilbage til Familieferie på Mallorca, 1.100 kr. om måneden.' },
-    { src: '/site/app/energi-home.webp', alt: 'Energi i appen: elprisen time for time.' },
+    { src: '/site/app/mad-meal_plan-hub.webp', alt: 'Madplanen i appen: 308 kr. tilbage og ugens retter på en række tallerkener.', focus: '50% 34%' },
+    { src: '/site/app/droemme-detail-dec.webp', alt: 'En drøm i appen: 7.000 kr. tilbage til Familieferie på Mallorca, 1.340 kr. om måneden.' },
+    { src: '/site/app/energi-home-hub.webp', alt: 'Energi i appen: 1,44 kr. pr. kWh lige nu, og hvornår strømmen er billigst i morgen.' },
   ],
 } as const
 
@@ -202,8 +204,8 @@ export const STEPS = {
   title: 'Fire trin til ét overblik',
   steps: [
     { n: '01', photo: '/site/people/trin-1-sofa.webp', photoFocus: '90% 50%', screens: [], tone: 'mint', title: 'Hent appen', body: 'Gratis i App Store og Google Play.', src: '/site/app/appstore-4-5.webp', alt: 'Altid Hjem i App Store: gratis, 4,5 ud af 5 fra 8 vurderinger og skærmbilleder af appen.' },
-    { n: '02', photo: '/site/people/trin-2-bord.webp', photoFocus: '70% 50%', screens: ['/site/app/okonomi-top.webp'], tone: 'sky', title: 'Forbind banken', body: 'Log ind med MitID, og se, hvor pengene går hen.\nDet er frivilligt.', src: '/site/app/okonomi-top.webp', alt: 'Økonomi i appen: 1.076 kr. brugt siden løn, 877 kr. under det, du plejer.' },
-    { n: '03', photo: '/site/people/trin-3-koekken.webp', photoFocus: '40% 50%', screens: ['/site/app/mad-meal_plan.webp'], tone: 'lavender', title: 'Vælg det, I vil bruge', body: 'Mad, energi, forsikring eller økonomi. Tag det, der passer jer.', src: '/site/app/mad-meal_plan.webp', alt: 'Ugens madplan i appen: en ret til hver dag og 130 kr. tilbage.' },
+    { n: '02', photo: '/site/people/trin-2-bord.webp', photoFocus: '70% 50%', screens: ['/site/app/okonomi-top-hub.webp'], tone: 'sky', title: 'Forbind banken', body: 'Log ind med MitID, og se, hvor pengene går hen.\nDet er frivilligt.', src: '/site/app/okonomi-top-hub.webp', alt: 'Økonomi i appen: 4.485 kr. tilbage til løn, og hvad der er brugt på dagligvarer, restaurant og takeaway, transport og tøj.' },
+    { n: '03', photo: '/site/people/trin-3-koekken.webp', photoFocus: '40% 50%', screens: ['/site/app/mad-meal_plan-hub.webp'], tone: 'lavender', title: 'Vælg det, I vil bruge', body: 'Mad, energi, forsikring eller økonomi. Tag det, der passer jer.', src: '/site/app/mad-meal_plan-hub.webp', alt: 'Ugens madplan i appen: en ret til hver dag og 308 kr. tilbage.' },
     { n: '04', photo: '/site/people/trin-4-par.webp', photoFocus: '64% 50%', screens: ['/site/app/partner-venter.webp', '/site/app/partner-inviteret.webp'], tone: 'honey', title: 'Inviter din partner', body: 'Så har I et fælles overblik over hjemmets økonomi.', src: '/site/app/partner-venter.webp', alt: 'Et par i sofaen med hver sin telefon: på Sofies er Mads’ halvdel af huset tom, på Mads’ står der Sofie har inviteret dig.' },
   ],
   // The app's speech bubble while step 03 is open: Thor's line (13/11) in ChatGPT's smoother
@@ -328,14 +330,14 @@ export const FINAL = {
     { id: 'familie', kind: 'photo', src: '/faq-familie.jpg', alt: 'Far med datter på skuldrene i stuen', crop: { x: -22.75, y: 0, w: 220.31, h: 100 }, focus: '19% 50%' },
     { id: 'maleri', kind: 'photo', src: '/site/app/painting.webp', alt: 'Maleriet af en kystby fra drømmen om en familieferie.', crop: { x: -17.07, y: 0, w: 131.04, h: 100 }, focus: '55% 70%' },
     { id: 'droem', kind: 'screen', src: HERO.secondScreens[1].src, alt: HERO.secondScreens[1].alt, tone: 'rose' },
-    { id: 'hjem', kind: 'screen', src: '/site/app/hjem-top-uden-beta.webp', alt: HERO.mainScreens[0].alt, tone: 'mint' },
+    { id: 'hjem', kind: 'screen', src: HERO.mainScreens[0].src, alt: HERO.mainScreens[0].alt, tone: 'mint' },
     { id: 'energi', kind: 'screen', src: HERO.secondScreens[2].src, alt: HERO.secondScreens[2].alt, tone: 'sky' },
     { id: 'besked', kind: 'note', title: 'Altid Hjem', time: 'nu', body: 'Jeres faste udgifter er faldet med 380 kr. siden sidste måned!', action: 'Se budget', tone: 'mint' },
     { id: 'elbil', kind: 'photo', src: '/site/gallery/galleri-elbil.webp', alt: 'En elbil lades op ved huset', crop: { x: -72.01, y: 0, w: 280.03, h: 100 }, focus: '40% 50%' },
     { id: 'strand', kind: 'photo', src: '/site/gallery/galleri-strand-hd.webp', alt: 'En familie går langs vandkanten på stranden', crop: { x: -44.93, y: -0.17, w: 219.96, h: 119.36 }, focus: '45% 50%', plain: true },
-    { id: 'madplan', kind: 'screen', src: '/site/app/mad-meal_plan-uden-beta.webp', alt: HERO.secondScreens[0].alt, tone: 'lavender' },
+    { id: 'madplan', kind: 'screen', src: HERO.secondScreens[0].src, alt: HERO.secondScreens[0].alt, tone: 'lavender' },
     { id: 'tacos', kind: 'plate', plate: 0, tone: 'honey' },
-    { id: 'okonomi', kind: 'screen', src: '/site/app/okonomi-top-uden-beta.webp', alt: HERO.mainScreens[1].alt, tone: 'lavender' },
+    { id: 'okonomi', kind: 'screen', src: HERO.mainScreens[1].src, alt: HERO.mainScreens[1].alt, tone: 'lavender' },
     // Thor's addition in Figma (15/11), the phone's rows only.
     { id: 'sofa', kind: 'photo', src: '/site/gallery/galleri-sofa.webp', alt: 'En pige med høretelefoner ligger i sofaen med en tablet', crop: { x: 0, y: 0, w: 100, h: 100 }, focus: '50% 60%' },
   ],

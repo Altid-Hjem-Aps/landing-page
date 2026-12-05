@@ -274,7 +274,7 @@ export default function HvorforErElregningenHoej() {
         </p>
         <GuideApp
           tone="sky"
-          src="/site/app/energi-home.webp"
+          src="/site/app/energi-home-hub.webp"
           alt="Energi i Altid Hjem: elprisen time for time og husstandens forbrug de seneste tre måneder i kroner og kWh"
           caption="I appen: husstandens forbrug de seneste tre måneder i kroner og kWh, under elprisen time for time."
         />

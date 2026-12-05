@@ -248,9 +248,9 @@ export default function SkiftForsikringsselskab() {
         </p>
         <GuideApp
           tone="mint"
-          src="/site/app/regninger-top.webp"
-          alt="Regninger i Altid Hjem: faste regninger i en kalender, og bilforsikringen som næste store regning"
-          caption="I appen: husstandens faste regninger i en kalender, her med bilforsikringen som den næste store regning."
+          src="/site/app/regninger-top-hub.webp"
+          alt="Regninger i Altid Hjem: faste regninger i en kalender, og hus- og indboforsikringen som næste store regning"
+          caption="I appen: husstandens faste regninger i en kalender, her med hus- og indboforsikringen som den næste store regning."
         />
       </section>
     </Guide>

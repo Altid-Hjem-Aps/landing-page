@@ -241,9 +241,9 @@ export default function SpiirAlternativ() {
         </p>
         <GuideApp
           tone="honey"
-          src="/site/app/okonomi-top-uden-beta.webp"
-          alt="Økonomi i Altid Hjem: 1.076 kr. brugt siden løn, fordelt på Transport, Restaurant og takeaway, Tøj og Andet"
-          caption="I appen: det, der er brugt siden lønnen, fordelt på kategorier og holdt op mod en normal måned."
+          src="/site/app/okonomi-top-hub.webp"
+          alt="Økonomi i Altid Hjem: 4.485 kr. tilbage til løn og forbruget på blandt andet dagligvarer, restaurant og takeaway, transport og tøj"
+          caption="I appen: det, der er tilbage til næste løn, og forbruget i hver kategori holdt op mod det, du plejer."
         />
       </section>
     </Guide>

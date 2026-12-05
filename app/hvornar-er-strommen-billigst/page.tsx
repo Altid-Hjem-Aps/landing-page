@@ -266,7 +266,7 @@ export default async function HvornarErStrommenBilligst() {
         </p>
         <GuideApp
           tone="sky"
-          src="/site/app/energi-home.webp"
+          src="/site/app/energi-home-hub.webp"
           alt="Energi i Altid Hjem: elprisen lige nu, priserne time for time for Vestdanmark med den billigste time markeret, og forbruget de seneste tre måneder"
           caption="I appen: elprisen time for time for Vestdanmark, DK1, med den billigste time markeret."
         />

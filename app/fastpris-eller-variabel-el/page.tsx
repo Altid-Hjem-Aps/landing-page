@@ -254,7 +254,7 @@ export default function FastprisEllerVariabelEl() {
           Altid Hjem er bygget af holdet bag elleverandøren Altid Energi. Denne guide bygger på Forsyningstilsynet, Forbrugerrådet Tænk, Sparenergi og myndighedernes egne
           tal, ikke på vores egne priser.
         </p>
-        <GuideApp tone="sky" src="/site/app/energi-home.webp" alt="Energi i Altid Hjem: elprisen lige nu, priserne time for time og forbruget de seneste tre måneder" caption="I appen: elprisen time for time og husstandens forbrug de seneste måneder." />
+        <GuideApp tone="sky" src="/site/app/energi-home-hub.webp" alt="Energi i Altid Hjem: elprisen lige nu, priserne time for time og forbruget de seneste tre måneder" caption="I appen: elprisen time for time og husstandens forbrug de seneste måneder." />
       </section>
     </Guide>
   )
