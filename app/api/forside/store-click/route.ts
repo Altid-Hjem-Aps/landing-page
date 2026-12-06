@@ -4,10 +4,10 @@ import { overHourlyLimit, readCappedBody } from '@/lib/anonymous-count.server'
 import { ipRateKey } from '@/lib/mail-links'
 import { clientIp } from '@/lib/referral'
 import { SITE_PAGES, type SitePage } from '@/lib/site-counts'
-import { STORES, STORE_POSITIONS, type Store, type StorePosition } from '@/lib/store-links'
+import { isDecemberAdCode, STORES, STORE_POSITIONS, type Store, type StorePosition } from '@/lib/store-links'
 
 // A store badge click on the front page, counted from our server:
-// POST {store, position, slug}, sent by components/StoreBadges.tsx with sendBeacon. `slug` is the
+// POST {store, position, slug, ad?}, sent by components/StoreBadges.tsx with sendBeacon. `slug` is the
 // page the tap came from (ALT-1713, lib/site-counts.ts SITE_PAGES). A page loaded before it
 // existed sends no slug: that tap is still counted, without one.
 //
@@ -43,7 +43,7 @@ function refuse(status: number, reason: string): NextResponse {
   return answer(status)
 }
 
-type Click = { store: Store; position: StorePosition; slug?: SitePage }
+type Click = { store: Store; position: StorePosition; slug?: SitePage; ad?: string }
 
 function parseClick(text: string): Click | null {
   let body: unknown
@@ -54,13 +54,16 @@ function parseClick(text: string): Click | null {
   }
   if (typeof body !== 'object' || body === null || Array.isArray(body)) return null
   // Anything else in the body is ignored, never passed on.
-  const { store, position, slug } = body as Record<string, unknown>
+  const { store, position, slug, ad } = body as Record<string, unknown>
   if (!STORES.includes(store as Store)) return null
   if (!STORE_POSITIONS.includes(position as StorePosition)) return null
   const click: Click = { store: store as Store, position: position as StorePosition }
-  if (slug === undefined) return click
-  if (!(SITE_PAGES as readonly string[]).includes(slug as string)) return null
-  return { ...click, slug: slug as SitePage }
+  if (slug !== undefined && !(SITE_PAGES as readonly string[]).includes(slug as string)) return null
+  if (slug !== undefined) click.slug = slug as SitePage
+  // The December page's Meta ad ("s1_f20"): kept only on that page's taps and only in its exact
+  // shape, so the count carries no free text. A tap with any other value is still counted, without it.
+  if (click.slug === 'december' && isDecemberAdCode(ad)) click.ad = ad
+  return click
 }
 
 export async function POST(req: NextRequest) {
@@ -75,7 +78,7 @@ export async function POST(req: NextRequest) {
   if (text === null) return refuse(413, 'body too large')
 
   const click = parseClick(text)
-  if (!click) return refuse(400, 'not {store: appstore|play, position: one of STORE_POSITIONS, slug?: one of SITE_PAGES}')
+  if (!click) return refuse(400, 'not {store: appstore|play, position: one of STORE_POSITIONS, slug?: one of SITE_PAGES, ad?}')
 
   // Throws without REFERRAL_IP_SALT: a 500, not a click counted unlimited.
   const rateKey = ipRateKey('forside-store-click', clientIp(req.headers), process.env.REFERRAL_IP_SALT)

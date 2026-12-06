@@ -8,7 +8,8 @@ import PillQr from '@/components/site/PillQr'
 import { useComputer } from '@/components/site/useComputer'
 import { usePillEntrance } from '@/components/site/usePillEntrance'
 import { guideSlug, sitePage } from '@/lib/site-counts'
-import { campaignStoreLink, DECEMBER_CAMPAIGN, decemberQrImage, guideQrImage, isDecemberPage, storeLink, type Store, type StorePosition } from '@/lib/store-links'
+import { readDecemberAd, useDecemberAd } from '@/components/site/useDecemberAd'
+import { decemberQrImage, decemberStoreLink, guideQrImage, isDecemberPage, storeLink, type Store, type StorePosition } from '@/lib/store-links'
 
 // The site's own store pills as tracked links (lib/store-links.ts): the look of
 // the pre-launch ComingSoonStores pill, now with "Hent i" and a link. Thor chose
@@ -35,13 +36,17 @@ export function trackStoreTap(store: Store, position: StorePosition) {
 /** The browser event for the site's main step: a store tap or a QR card opened. */
 export const APP_INTENT = 'App Intent'
 
-/** Counts a store tap with the page it came from (ALT-1713): a guide by its own name. */
+/** Counts a store tap with the page it came from (ALT-1713): a guide by its own name, and on the
+ * December page the Meta ad the visit came from, when there is one. A QR card's copied link counts
+ * here with the ad too (opening the card is its own count, without it), but the card's code is a
+ * fixed image with the page's campaign only, so a scan reaches the store without the ad: per-ad
+ * downloads are phone taps (nearly all of the ads' traffic). */
 export function countClick(store: Store, position: StorePosition) {
   const slug = sitePage(window.location.pathname)
-  navigator.sendBeacon?.(
-    '/api/forside/store-click',
-    new Blob([JSON.stringify({ store, position, slug })], { type: 'application/json' }),
-  )
+  // The ad stays with the visit (readDecemberAd), but a tap on another page is that page's, so
+  // only the December page's own taps count with it.
+  const ad = isDecemberPage(window.location.pathname) ? (readDecemberAd() ?? undefined) : undefined
+  navigator.sendBeacon?.('/api/forside/store-click', new Blob([JSON.stringify({ store, position, slug, ad })], { type: 'application/json' }))
 }
 
 /** The guide this page is, or null (ALT-1713). */
@@ -50,11 +55,13 @@ export function useGuide() {
 }
 
 /** The store link for this page: a guide's links carry the guide's own campaign, the December
- * page's the Meta ads' campaign. */
+ * page's the Meta ads' campaign and the ad the visit came from. */
 export function useStoreLink(): (store: Store) => string {
   const path = usePathname()
   const guide = guideSlug(path)
-  if (isDecemberPage(path)) return (store) => campaignStoreLink(store, DECEMBER_CAMPAIGN)
+  const december = isDecemberPage(path)
+  const ad = useDecemberAd(december)
+  if (december) return (store) => decemberStoreLink(store, ad)
   return (store) => storeLink(store, guide)
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GUIDE_SLUGS } from '@/lib/site-counts'
-import { guideCampaign, storeLink } from '@/lib/store-links'
+import { decemberAdCode, decemberStoreLink, guideCampaign, isDecemberAdCode, storeLink } from '@/lib/store-links'
 import { detectPlatform, PLATFORM_SCRIPT, type Platform } from '@/lib/platform'
 
 // Store attribution is lost silently if a campaign parameter goes missing:
@@ -17,6 +17,37 @@ describe('storeLink', () => {
     expect(storeLink('play')).toBe(
       'https://play.google.com/store/apps/details?id=dk.altidhjem.app&referrer=utm_source%3Daltidhjem_dk%26utm_campaign%3Dah_1_altidhjem_dk',
     )
+  })
+})
+
+// The December page's Meta ad (utm_content={{ad.name}}): only our ad codes reach Google Play and
+// the count, and the App Store keeps the page's one campaign (Apple drops rows under 5 devices).
+describe('the December page’s ad code', () => {
+  it.each([
+    ['s1_f20_alt-for-mange-regninger', 's1_f20'],
+    ['S1_F20_Alt-for-mange', 's1_f20'],
+    ['  s2_j13 elregningen under træet', 's2_j13'],
+    ['s1_b1-hvornaar', 's1_b1'],
+    ['s1_f20', 's1_f20'],
+    ['s99_abc999_x', 's99_abc999'],
+    ['s1_f20 | Alt for mange', 's1_f20'],
+    ['s1_f20.alt', 's1_f20'],
+  ])('reads %j as %j', (name, code) => expect(decemberAdCode(name)).toBe(code))
+
+  it.each([['s1_f20x'], ['s100_f1'], ['s1_abcd1'], ['s1'], ['brand'], ['m1_android_annonce_1'], [''], [null], [undefined]])('drops %j', (name) => expect(decemberAdCode(name)).toBeNull())
+
+  it('takes only an ad code’s exact shape on the server', () => {
+    expect(isDecemberAdCode('s1_f20')).toBe(true)
+    for (const value of ['s1_f20_alt', 'S1_F20', 's1_f20 ', 7, null]) expect(isDecemberAdCode(value)).toBe(false)
+  })
+
+  // The Play referrer below is the contract with the API: altid-hjem-api AdReferrer reads exactly this
+  // string (its AdReferrerTests row with ah_1_meta_dec_s1_f20); change both together.
+  it('keeps the App Store on the page’s one campaign, and gives Google Play the ad beside it', () => {
+    expect(decemberStoreLink('appstore', 's99_abc999')).toBe('https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct=ah_1_meta_dec&mt=8')
+    expect(new URL(decemberStoreLink('play', 's1_f20')).searchParams.get('referrer')).toBe('utm_source=altidhjem_dk&utm_campaign=ah_1_meta_dec&utm_content=s1_f20')
+    expect(decemberStoreLink('appstore', null)).toContain('&ct=ah_1_meta_dec&')
+    expect(new URL(decemberStoreLink('play', null)).searchParams.get('referrer')).toBe('utm_source=altidhjem_dk&utm_campaign=ah_1_meta_dec')
   })
 })
 

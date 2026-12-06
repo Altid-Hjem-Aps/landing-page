@@ -8,6 +8,7 @@ import DecemberSteps from '@/components/site/DecemberSteps'
 import EngagementTracker from '@/components/site/EngagementTracker'
 import FinalCta from '@/components/site/FinalCta'
 import { dmSans } from '@/components/site/fonts'
+import { DecemberAdProvider } from '@/components/site/useDecemberAd'
 import { MotionPrefs } from '@/components/site/MotionPrefs'
 import Privacy from '@/components/site/Privacy'
 import Reveal from '@/components/site/Reveal'
@@ -16,7 +17,7 @@ import SiteNav from '@/components/site/SiteNav'
 import Story from '@/components/site/Story'
 import Zoomer from '@/components/site/Zoomer'
 import { decemberOfferSecondsLeft } from '@/lib/energi-offer'
-import { DECEMBER_PAGE_PATH } from '@/lib/store-links'
+import { DECEMBER_PAGE_PATH, decemberAdCode } from '@/lib/store-links'
 import { SITE_IMAGE } from '@/lib/site-image'
 import '../site.css'
 
@@ -26,7 +27,9 @@ import '../site.css'
 // page's step guide told around the offer, its privacy block, its "from Altid Energi to Altid
 // Hjem" block with the campaign's FAQ, and its final block. A real page, not a redirect: Meta refuses
 // redirecting links for this kind of campaign. Its store links carry their own campaign
-// (lib/store-links.ts DECEMBER_CAMPAIGN), so the ads' downloads can be told apart in the stores.
+// (lib/store-links.ts DECEMBER_CAMPAIGN), so the ads' downloads can be told apart in the stores,
+// and a visit from an ad also carries the ad's code on Google Play (decemberStoreLink: as
+// utm_content; the App Store keeps the one campaign).
 // Not for search: it is the ads' page for one month, so it stays out of the index and the
 // sitemap.
 //
@@ -53,33 +56,40 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function DecemberPage() {
+export default async function DecemberPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await connection()
   const serverSeconds = secondsLeftNow()
+  // The Meta ad the visit came from (utm_content), so the first HTML's store links carry it. An
+  // address with a utm_content that is no ad code of ours says the visit came another way.
+  const raw = (await searchParams).utm_content
+  const content = Array.isArray(raw) ? raw[0] : raw
+  const ad = decemberAdCode(content)
   return (
     <div className={`site ${dmSans.variable}`}>
-      <MotionPrefs>
-        <a href="#indhold" className="skip">
-          {NAV.skip}
-        </a>
-        <SiteNav base="/" getApp storesHere />
-        <main id="indhold">
-          <DecemberHero serverSeconds={serverSeconds} />
-          <BillCheck serverSeconds={serverSeconds} />
-          <DecemberSteps serverSeconds={serverSeconds} />
-          <Privacy />
-          {/* The front page's "from Altid Energi to Altid Hjem" block, zooming into the FAQ, here
+      <DecemberAdProvider ad={ad} named={content !== undefined}>
+        <MotionPrefs>
+          <a href="#indhold" className="skip">
+            {NAV.skip}
+          </a>
+          <SiteNav base="/" getApp storesHere />
+          <main id="indhold">
+            <DecemberHero serverSeconds={serverSeconds} />
+            <BillCheck serverSeconds={serverSeconds} />
+            <DecemberSteps serverSeconds={serverSeconds} />
+            <Privacy />
+            {/* The front page's "from Altid Energi to Altid Hjem" block, zooming into the FAQ, here
               with the campaign's own questions until 31 December. */}
-          <Zoomer>
-            <Story />
-            <DecemberFaq serverSeconds={serverSeconds} />
-          </Zoomer>
-          <FinalCta />
-        </main>
-        <EngagementTracker />
-      </MotionPrefs>
-      <SiteFooter />
-      <Reveal />
+            <Zoomer>
+              <Story />
+              <DecemberFaq serverSeconds={serverSeconds} />
+            </Zoomer>
+            <FinalCta />
+          </main>
+          <EngagementTracker />
+        </MotionPrefs>
+        <SiteFooter />
+        <Reveal />
+      </DecemberAdProvider>
     </div>
   )
 }

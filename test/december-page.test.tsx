@@ -12,6 +12,7 @@ import { HERO } from '@/components/site/copy'
 import { MotionPrefs } from '@/components/site/MotionPrefs'
 import BillCheck from '@/components/site/BillCheck'
 import QrImage from '@/components/site/QrImage'
+import { DecemberAdProvider, resetDecemberAd } from '@/components/site/useDecemberAd'
 import { resetDecemberClock } from '@/components/site/useDecemberOffer'
 import { decemberOfferSecondsLeft } from '@/lib/energi-offer'
 import { DECEMBER_FOOTER_QR, decemberQrImage, STORES } from '@/lib/store-links'
@@ -78,6 +79,7 @@ afterEach(() => {
   vi.restoreAllMocks()
   window.matchMedia = realMatchMedia
   Element.prototype.scrollIntoView = realScrollIntoView
+  resetDecemberAd()
   resetDecemberClock()
   window.history.replaceState(null, '', '/')
   pathname = '/december'
@@ -88,11 +90,25 @@ const pageText = () => plain(document.body.textContent as string)
 const heading = (html: string) => plain(html).match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1]
 const secondsNow = () => decemberOfferSecondsLeft(Date.now())
 
+/** The hero on its own, inside the page's ad provider when the server read an ad, with its two
+ * store links (App Store, Google Play). */
+function renderHero(serverAd: string | null = null, named = serverAd !== null) {
+  const view = render(
+    <DecemberAdProvider ad={serverAd} named={named}>
+      <MotionPrefs>
+        <DecemberHero serverSeconds={secondsNow()} />
+      </MotionPrefs>
+    </DecemberAdProvider>,
+  )
+  const [appStore, play] = screen.getAllByRole('link', { name: 'Hent appen gratis' })
+  return { appStore, play, unmount: view.unmount }
+}
+
 /** Taps a link without leaving the page, and returns what the store-click count said. */
 async function tap(link: HTMLElement) {
   link.addEventListener('click', (e) => e.preventDefault())
   fireEvent.click(link)
-  const call = beacon.mock.calls.find(([sent]) => sent === '/api/forside/store-click')
+  const call = beacon.mock.calls.findLast(([sent]) => sent === '/api/forside/store-click')
   expect(call?.[0]).toBe('/api/forside/store-click')
   return JSON.parse(await (call as [string, Blob])[1].text())
 }
@@ -100,7 +116,7 @@ async function tap(link: HTMLElement) {
 describe('the December page', () => {
   it('is rendered with the request’s own clock: the offer, the deadline and the countdown in December, the terms only in the FAQ, the standing offer from 1 January', async () => {
     vi.setSystemTime('2026-12-06T09:00:00+01:00')
-    const december = plain(renderToString(await DecemberPage()))
+    const december = plain(renderToString(await DecemberPage({ searchParams: Promise.resolve({}) })))
     expect(heading(december)).toBe('3 måneders gratis elabonnement')
     expect(december).toContain('Tilmeld dig senest 31. december')
     expect(december).toContain('Tilbuddet slutter om')
@@ -120,7 +136,7 @@ describe('the December page', () => {
     expect((await generateMetadata()).title).toBe('Altid Energi: 3 måneders gratis elabonnement med Altid Hjem')
 
     vi.setSystemTime('2027-01-01T00:00:01+01:00')
-    const january = renderToString(await DecemberPage())
+    const january = renderToString(await DecemberPage({ searchParams: Promise.resolve({}) }))
     expect(heading(january)).toBe('Første måned gratis')
     expect(plain(january)).not.toMatch(THREE_MONTHS)
     expect(plain(january)).not.toContain(TERMS)
@@ -152,15 +168,73 @@ describe('the December page', () => {
   it('sends the hero’s store tap to the store with the ads’ own campaign, and counts it under the page', async () => {
     vi.setSystemTime('2026-12-06T09:00:00+01:00')
     window.history.replaceState(null, '', '/december')
-    render(
-      <MotionPrefs>
-        <DecemberHero serverSeconds={secondsNow()} />
-      </MotionPrefs>,
-    )
-    const [appStore, play] = screen.getAllByRole('link', { name: 'Hent appen gratis' })
+    const { appStore, play } = renderHero()
     expect(appStore.getAttribute('href')).toBe(APP_STORE)
     expect(play.getAttribute('href')).toBe(PLAY)
     expect(await tap(play)).toEqual({ store: 'play', position: 'hero', slug: 'december' })
+  })
+
+  it('carries the Meta ad the server read to Google Play and the tap count, and keeps it on a move back to the bare address', async () => {
+    vi.setSystemTime('2026-12-06T09:00:00+01:00')
+    window.history.replaceState(null, '', '/december')
+    const first = renderHero('s1_f20')
+    // The App Store keeps the page's one campaign: Apple drops a campaign's rows under 5 devices.
+    expect(first.appStore.getAttribute('href')).toBe(APP_STORE)
+    expect(first.play.getAttribute('href')).toBe(`${PLAY}%26utm_content%3Ds1_f20`)
+    expect(await tap(first.play)).toEqual({ store: 'play', position: 'hero', slug: 'december', ad: 's1_f20' })
+    expect(await tap(first.appStore)).toEqual({ store: 'appstore', position: 'hero', slug: 'december', ad: 's1_f20' })
+    first.unmount()
+    // A move within the site back to the bare address: the ad stays with the visit.
+    window.history.replaceState(null, '', '/december')
+    expect(renderHero().play.getAttribute('href')).toBe(`${PLAY}%26utm_content%3Ds1_f20`)
+  })
+
+  it('links with the newest ad the server read, and counts that one', async () => {
+    vi.setSystemTime('2026-12-06T09:00:00+01:00')
+    window.history.replaceState(null, '', '/december')
+    renderHero('s1_f20').unmount()
+    const { play } = renderHero('s2_j13')
+    expect(play.getAttribute('href')).toBe(`${PLAY}%26utm_content%3Ds2_j13`)
+    expect(await tap(play)).toEqual({ store: 'play', position: 'hero', slug: 'december', ad: 's2_j13' })
+  })
+
+  it('ends the visit’s ad when a later address names a source that is no ad of ours', async () => {
+    vi.setSystemTime('2026-12-06T09:00:00+01:00')
+    window.history.replaceState(null, '', '/december')
+    renderHero('s1_f20').unmount()
+    const { appStore, play } = renderHero(null, true)
+    expect(appStore.getAttribute('href')).toBe(APP_STORE)
+    expect(play.getAttribute('href')).toBe(PLAY)
+    expect(await tap(play)).toEqual({ store: 'play', position: 'hero', slug: 'december' })
+  })
+
+  it('takes the ad from the server only, never from the browser’s address', () => {
+    vi.setSystemTime('2026-12-06T09:00:00+01:00')
+    window.history.replaceState(null, '', '/december?utm_content=s2_x1')
+    const { appStore, play } = renderHero()
+    expect(appStore.getAttribute('href')).toBe(APP_STORE)
+    expect(play.getAttribute('href')).toBe(PLAY)
+  })
+
+  it('puts the ad in the server’s first HTML, so a tap before the page wakes up keeps it, and only an ad code of ours', async () => {
+    vi.setSystemTime('2026-12-06T09:00:00+01:00')
+    const html = async (utm_content?: string | string[]) => renderToString(await DecemberPage({ searchParams: Promise.resolve({ utm_content }) }))
+    expect(await html('s1_f20_alt-for-mange-regninger')).toContain('utm_content%3Ds1_f20')
+    // A repeated parameter: the first one counts.
+    expect(await html(['s1_f20_x', 's2_j13'])).toContain('utm_content%3Ds1_f20')
+    // Which values are an ad code is test/store-links.test.ts's table; here only that the page uses it.
+    for (const none of [undefined, 'brand']) expect(await html(none)).not.toContain('utm_content%3D')
+  })
+
+  it('sends no ad with a store tap off the December page, even after a visit from an ad', async () => {
+    window.history.replaceState(null, '', '/december?utm_content=s1_f20_x')
+    renderHero('s1_f20').unmount()
+    pathname = '/'
+    window.history.replaceState(null, '', '/')
+    render(<StoreBadges position="hero" variant="cream" size="lg" />)
+    const link = screen.getAllByRole('link')[0]
+    expect(link.getAttribute('href')).toContain('ct=ah_1_altidhjem_dk')
+    expect(await tap(link)).toEqual({ store: 'appstore', position: 'hero', slug: 'front' })
   })
 
   it('shows only Energi in the hero: Energi and the bill saving on the two phones, Energi’s icon circling and the app’s tips about cheap hours coming in', () => {
