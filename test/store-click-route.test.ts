@@ -59,6 +59,23 @@ describe('POST /api/forside/store-click', () => {
     expect(trackMock).toHaveBeenCalledWith('Store Badge Clicked', { store: 'appstore', position: 'bottom', slug: 'hvad-koster-forsikring' })
   })
 
+  it('counts the December page’s Meta ad when it has an ad code’s shape, and the tap without it otherwise', async () => {
+    expect((await post({ store: 'play', position: 'hero', slug: 'december', ad: 's1_f20' })).status).toBe(204)
+    expect(trackMock).toHaveBeenLastCalledWith('Store Badge Clicked', { store: 'play', position: 'hero', slug: 'december', ad: 's1_f20' })
+    for (const ad of ['s1_f20_alt-for-mange-regninger', 'someone@example.com', 7]) {
+      expect((await post({ store: 'play', position: 'hero', slug: 'december', ad })).status).toBe(204)
+      expect(trackMock).toHaveBeenLastCalledWith('Store Badge Clicked', { store: 'play', position: 'hero', slug: 'december' })
+    }
+  })
+
+  it('keeps an ad only on the December page’s taps, and refuses an unknown page with any ad', async () => {
+    expect((await post({ store: 'appstore', position: 'hero', ad: 's1_f20' })).status).toBe(204)
+    expect(trackMock).toHaveBeenLastCalledWith('Store Badge Clicked', { store: 'appstore', position: 'hero' })
+    expect((await post({ store: 'appstore', position: 'hero', slug: 'front', ad: 's1_f20' })).status).toBe(204)
+    expect(trackMock).toHaveBeenLastCalledWith('Store Badge Clicked', { store: 'appstore', position: 'hero', slug: 'front' })
+    expect((await post({ store: 'appstore', position: 'hero', slug: 'en-side-vi-ikke-har', ad: 's1_f20' })).status).toBe(400)
+  })
+
   it('refuses a page name that is not on the list, so nothing typed reaches Amplitude', async () => {
     for (const slug of ['/hvad-koster-forsikring', 'en-side-vi-ikke-har', 42]) {
       expect((await post({ store: 'appstore', position: 'bottom', slug })).status).toBe(400)

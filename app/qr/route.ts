@@ -6,7 +6,7 @@ import { detectPlatform, type Platform } from '@/lib/platform'
 import { isPrefetch } from '@/lib/prefetch'
 import { clientIp, looksLikeBot } from '@/lib/referral'
 import { GUIDE_SLUGS, type GuideSlug } from '@/lib/site-counts'
-import { campaignStoreLink, DECEMBER_CAMPAIGN, DECEMBER_PAGE_PATH, QR_SOURCES, STORE_ANCHOR, storeLink, type QrSource, type Store } from '@/lib/store-links'
+import { DECEMBER_PAGE_PATH, decemberStoreLink, QR_SOURCES, STORE_ANCHOR, storeLink, type QrSource, type Store } from '@/lib/store-links'
 
 // www.altidhjem.dk/qr: the site's one QR code (public/site/qr/app*.svg). An iPhone or iPad goes
 // to the App Store, an Android phone to Google Play, both with the site's own campaign, and
@@ -65,7 +65,7 @@ function respond(req: NextRequest): { res: NextResponse; platform: Platform } {
   const platform = detectPlatform(req.headers.get('user-agent') ?? '', 0)
   const guide = guideOf(req)
   const december = isDecember(req)
-  const link = (store: Store) => (december ? campaignStoreLink(store, DECEMBER_CAMPAIGN) : storeLink(store, guide))
+  const link = (store: Store) => (december ? decemberStoreLink(store, null) : storeLink(store, guide))
   const computerTarget = december ? `${DECEMBER_PAGE_PATH}#${STORE_ANCHOR}` : guide ? `/${guide}#${STORE_ANCHOR}` : DESKTOP_TARGET
   const location = platform === 'ios' ? link('appstore') : platform === 'android' ? link('play') : new URL(computerTarget, req.nextUrl.origin)
   const res = NextResponse.redirect(location, 302)
