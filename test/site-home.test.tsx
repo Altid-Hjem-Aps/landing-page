@@ -173,6 +173,14 @@ describe('the page', () => {
     ])
   })
 
+  // Steps and HeroOrbit take props for the December page (only Energi circling, no Psst there):
+  // the front page keeps its four services and its Psst.
+  it('circles all four services in the hero and keeps the steps’ Psst', async () => {
+    const { container } = render(await Home())
+    expect([...container.querySelectorAll('.h-orb img')].map((img) => img.getAttribute('src'))).toHaveLength(4)
+    expect(container.textContent).toContain(PSST)
+  })
+
   it('has no banned word, no dash, no service outside the app and no invented proof', async () => {
     const { container } = render(await Home())
     const text = readableText(container).replace(consentSentences('hjem').all, '').replaceAll(PSST, '')

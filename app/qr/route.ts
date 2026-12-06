@@ -6,7 +6,7 @@ import { detectPlatform, type Platform } from '@/lib/platform'
 import { isPrefetch } from '@/lib/prefetch'
 import { clientIp, looksLikeBot } from '@/lib/referral'
 import { GUIDE_SLUGS, type GuideSlug } from '@/lib/site-counts'
-import { QR_SOURCES, STORE_ANCHOR, storeLink, type QrSource } from '@/lib/store-links'
+import { campaignStoreLink, DECEMBER_CAMPAIGN, DECEMBER_PAGE_PATH, QR_SOURCES, STORE_ANCHOR, storeLink, type QrSource, type Store } from '@/lib/store-links'
 
 // www.altidhjem.dk/qr: the site's one QR code (public/site/qr/app*.svg). An iPhone or iPad goes
 // to the App Store, an Android phone to Google Play, both with the site's own campaign, and
@@ -24,6 +24,10 @@ import { QR_SOURCES, STORE_ANCHOR, storeLink, type QrSource } from '@/lib/store-
 // reaches the store with the guide's campaign, a computer the guide's own store buttons, and the
 // scan is counted with slug <guide>. A g that is not a guide is ignored, so nothing typed reaches
 // Amplitude and the scan still works.
+//
+// On the Meta ads' page (/december) the footer's code adds ?p=december instead: the phone reaches
+// the store with the ads' campaign, a computer that page's store buttons, and the scan is counted
+// with slug december. Any other p is ignored.
 //
 // The QR code is printed on the page, so this URL must keep working: do not rename it.
 // Always 302 and never cached, because the answer depends on the phone.
@@ -52,16 +56,18 @@ function guideOf(req: NextRequest): GuideSlug | null {
   return (GUIDE_SLUGS as readonly string[]).includes(g as string) ? (g as GuideSlug) : null
 }
 
+function isDecember(req: NextRequest): boolean {
+  return req.nextUrl.searchParams.get('p') === 'december'
+}
+
 function respond(req: NextRequest): { res: NextResponse; platform: Platform } {
   // The server has no touch count, so an iPad that reports a Mac user agent counts as a computer.
   const platform = detectPlatform(req.headers.get('user-agent') ?? '', 0)
   const guide = guideOf(req)
-  const location =
-    platform === 'ios'
-      ? storeLink('appstore', guide)
-      : platform === 'android'
-        ? storeLink('play', guide)
-        : new URL(guide ? `/${guide}#${STORE_ANCHOR}` : DESKTOP_TARGET, req.nextUrl.origin)
+  const december = isDecember(req)
+  const link = (store: Store) => (december ? campaignStoreLink(store, DECEMBER_CAMPAIGN) : storeLink(store, guide))
+  const computerTarget = december ? `${DECEMBER_PAGE_PATH}#${STORE_ANCHOR}` : guide ? `/${guide}#${STORE_ANCHOR}` : DESKTOP_TARGET
+  const location = platform === 'ios' ? link('appstore') : platform === 'android' ? link('play') : new URL(computerTarget, req.nextUrl.origin)
   const res = NextResponse.redirect(location, 302)
   res.headers.set('Cache-Control', 'no-store')
   res.headers.set('Vary', 'User-Agent')
@@ -75,7 +81,7 @@ export function GET(req: NextRequest) {
   // Crawlers, link unfurlers, scripts (curl included) and prefetches are not people scanning.
   if (!looksLikeBot(req.headers.get('user-agent')) && !isPrefetch(req.headers)) {
     const src = sourceOf(req)
-    const guide = guideOf(req)
+    const slug = isDecember(req) ? 'december' : guideOf(req)
     const ip = clientIp(req.headers)
     after(async () => {
       try {
@@ -88,7 +94,7 @@ export function GET(req: NextRequest) {
           console.warn('QR scan not counted: over the global limit')
           return
         }
-        await trackAnonymousServer(QR_SCAN_EVENT, guide ? { src, platform, slug: guide } : { src, platform })
+        await trackAnonymousServer(QR_SCAN_EVENT, slug ? { src, platform, slug } : { src, platform })
       } catch (e) {
         console.error('QR scan not recorded', e instanceof Error ? e.message : e)
       }

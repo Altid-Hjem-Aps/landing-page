@@ -1,0 +1,28 @@
+Velkommen A/S
+Velkommen TEE Kobe hns
+® 2300 København S
+CVR: 37960705
+Opgorelsesdato 16.09.2025 KK XX XXI
+Opgørelsesnummer ce SKK KX]
+Kundenurmmer [XXX] CECE
+Periode August 2025
+Forbrugsoversigt aftagenr. xxx XX
+Installationsadresse DKXKX XXX XXX XXX
+Forventet årsforbrug xX XO}
+El-forbrug, timeafregnet
+Dato Forbrugsperiode Forbrug Enhedspris Belob
+31.08.2025 01.08.2025 - 31.08.2025 108 kWh
+El variabel pris (GronEl) 76,92 ore/kWh 83,19 kr.
+Transport tariff 31,86 ore/kWh 34,46 kr.
+Transport fast 41,86 kr.
+El-afgift 71,99 øre/kwh 77,86 kr.
+Gron Kompensation 12,00 ore/kWh 12,98 kr.
+Netadministration 11,00 kr.
+Nettobelob 1,93 kr/kWh* 261,35 kr.
+* Enhedsprisen eksl. faste omkostninger (2,42 kr/kWh
+inkl. faste omkostninger). Beregninger er gennemfort Moms (25%) 65,33 kr.
+med flere decimaler end vist på opgørelsen. Totalbelob Inkl. moms 326,68 kr.
+Servicegebyr
+Dato Beskrivelse Beløb
+11.08.2025 Tarifhåndtering 10,53 kr.
+l alt 10,53 kr.

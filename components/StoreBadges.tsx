@@ -8,7 +8,7 @@ import PillQr from '@/components/site/PillQr'
 import { useComputer } from '@/components/site/useComputer'
 import { usePillEntrance } from '@/components/site/usePillEntrance'
 import { guideSlug, sitePage } from '@/lib/site-counts'
-import { guideQrImage, storeLink, type Store, type StorePosition } from '@/lib/store-links'
+import { campaignStoreLink, DECEMBER_CAMPAIGN, decemberQrImage, guideQrImage, isDecemberPage, storeLink, type Store, type StorePosition } from '@/lib/store-links'
 
 // The site's own store pills as tracked links (lib/store-links.ts): the look of
 // the pre-launch ComingSoonStores pill, now with "Hent i" and a link. Thor chose
@@ -49,9 +49,12 @@ export function useGuide() {
   return guideSlug(usePathname())
 }
 
-/** The store link for this page: a guide's links carry the guide's own campaign. */
+/** The store link for this page: a guide's links carry the guide's own campaign, the December
+ * page's the Meta ads' campaign. */
 export function useStoreLink(): (store: Store) => string {
-  const guide = useGuide()
+  const path = usePathname()
+  const guide = guideSlug(path)
+  if (isDecemberPage(path)) return (store) => campaignStoreLink(store, DECEMBER_CAMPAIGN)
   return (store) => storeLink(store, guide)
 }
 
@@ -131,6 +134,7 @@ export default function StoreBadges({
   const computer = useComputer()
   const hrefFor = useStoreLink()
   const guide = useGuide()
+  const december = isDecemberPage(usePathname())
   return (
     <div ref={row} className={`flex flex-row flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-3 ${motion ? 'sp-row' : ''} ${className}`}>
       {STORES.map((s, i) => {
@@ -181,7 +185,7 @@ export default function StoreBadges({
           <span key={s.store} className="sp-slot">
             {qr && computer ? (
               <PillQr
-                code={{ src: guide ? guideQrImage(guide, s.store) : `/site/qr/${s.store}.svg`, alt: PILL_QR.alt(s.name), title: s.name, label: PILL_QR.label(s.name), link: hrefFor(s.store), store: { store: s.store, position } }}
+                code={{ src: guide ? guideQrImage(guide, s.store) : december ? decemberQrImage(s.store) : `/site/qr/${s.store}.svg`, alt: PILL_QR.alt(s.name), title: s.name, label: PILL_QR.label(s.name), link: hrefFor(s.store), store: { store: s.store, position } }}
                 variant={variant}
                 className={pill.className}
                 style={pill.style}

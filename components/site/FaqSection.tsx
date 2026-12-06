@@ -24,7 +24,8 @@ function Answer({ item }: { item: FaqItem }) {
   )
 }
 
-export default function FaqSection() {
+/** `copy`: the questions; the front page's FAQ by default, the December page its own (DECEMBER_FAQ). */
+export default function FaqSection({ copy = FAQ }: { copy?: { title: string; items: readonly FaqItem[] } } = {}) {
   const [open, setOpen] = useState<number | null>(null)
   const [showAll, setShowAll] = useState(false)
   const section = useRef<HTMLElement>(null)
@@ -81,7 +82,7 @@ export default function FaqSection() {
       <div className="q-grid">
         <div className="q-main">
           <div className="q-inner">
-            <h2 className="t-h2">{FAQ.title}</h2>
+            <h2 className="t-h2">{copy.title}</h2>
             <div className="q-area">
               <div className="q-track" aria-hidden="true">
                 <div
@@ -94,7 +95,7 @@ export default function FaqSection() {
               </div>
               <div ref={scroller} onScroll={measure} className="q-scroll">
                 <div className="q-list">
-                  {FAQ.items.map((item, i) => {
+                  {copy.items.map((item, i) => {
                     const isOpen = open === i
                     return (
                       <div key={item.q} className="q-item" data-more={i >= MOBILE_VISIBLE && !showAll ? 'true' : undefined}>

@@ -29,6 +29,25 @@ export const APP_STORE_REVIEW_APP_URL = `itms-apps://apps.apple.com/app/id${APP_
 const SITE = 'altidhjem_dk'
 const CAMPAIGN = `ah_1_${SITE}`
 
+/** The Meta ads' page for Altid Energi's December offer (/december): its own campaign, so App
+ * Store Connect and Play Console show the downloads from the ads apart from the front page's. */
+export const DECEMBER_PAGE_PATH = '/december'
+/** Whether a path is the December page, with or without a trailing slash. Every place that acts
+ * differently there asks here: its store links, its QR codes, the shorter cookie banner and the
+ * counts' page name. */
+export function isDecemberPage(path: string | null | undefined): boolean {
+  return path === DECEMBER_PAGE_PATH || path === `${DECEMBER_PAGE_PATH}/`
+}
+export const DECEMBER_CAMPAIGN = 'ah_1_meta_dec'
+/** The page's store pills' QR codes on a computer, with the page's campaign: made by
+ * scripts/site-assets.py december-qr. */
+export function decemberQrImage(store: Store): string {
+  return `/site/qr/december-${store}.svg`
+}
+/** The footer's code on the December page: through /qr with ?p=december (app/qr/route.ts), so a
+ * scan reaches the store with the page's campaign. */
+export const DECEMBER_FOOTER_QR = '/site/qr/december-footer.svg'
+
 /** A guide's own campaign (ALT-1713), so App Store Connect and Play Console show each guide's
  * downloads apart from the front page: ah_1_guide_<slug> with underscores. Apple allows 40
  * characters in `ct`; the longest guide gives 39 (test/store-links.test.ts checks every guide).
@@ -39,8 +58,9 @@ export function guideCampaign(slug: string): string {
 
 export const STORES = ['appstore', 'play'] as const
 export type Store = (typeof STORES)[number]
-/** Where a store button sits. `help` is a guide's "Hvordan kan Altid Hjem hjælpe?" section (GuideStores). */
-export const STORE_POSITIONS = ['hero', 'founder', 'how-it-works', 'bottom', 'nav', 'footer', 'side', 'popup', 'energi', 'help'] as const
+/** Where a store button sits. `help` is a guide's "Hvordan kan Altid Hjem hjælpe?" section (GuideStores),
+ * `calculator` the December page's bill check and calculator (BillCheck). */
+export const STORE_POSITIONS = ['hero', 'founder', 'how-it-works', 'bottom', 'nav', 'footer', 'side', 'popup', 'energi', 'help', 'calculator'] as const
 export type StorePosition = (typeof STORE_POSITIONS)[number]
 
 /** The element every "Hent appen" control scrolls to: the final CTA's text and pills on
@@ -85,7 +105,11 @@ export function guideQrImage(guide: string, name: Store | GuideQrSource): string
 
 /** The store link with the site's campaign, or the guide's own when `guide` is given. */
 export function storeLink(store: Store, guide?: string | null): string {
-  const campaign = guide ? guideCampaign(guide) : CAMPAIGN
+  return campaignStoreLink(store, guide ? guideCampaign(guide) : CAMPAIGN)
+}
+
+/** The store link with a given campaign (the guides', the December page's). */
+export function campaignStoreLink(store: Store, campaign: string): string {
   if (store === 'appstore') {
     return `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=${campaign}&mt=8`
   }

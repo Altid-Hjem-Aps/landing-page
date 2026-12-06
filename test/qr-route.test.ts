@@ -156,6 +156,27 @@ describe('/qr counts each scan by place', () => {
     expect(scan('/qr?src=footer&g=madbudget', DESKTOP).headers.get('location')).toBe('https://www.altidhjem.dk/madbudget#hent-appen')
   })
 
+  // The Meta ads' page (/december): its footer code adds ?p=december.
+  it('sends a phone from the December page to its store with the ads’ campaign, a computer to that page, and counts it under the page', async () => {
+    const res = scan('/qr?src=footer&p=december', IPHONE)
+    expect(res.headers.get('location')).toBe('https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct=ah_1_meta_dec&mt=8')
+    await settled()
+    expect(trackMock).toHaveBeenCalledWith('QR Code Scanned', { src: 'footer', platform: 'ios', slug: 'december' })
+    expect(scan('/qr?src=footer&p=december', ANDROID).headers.get('location')).toBe(
+      'https://play.google.com/store/apps/details?id=dk.altidhjem.app&referrer=utm_source%3Daltidhjem_dk%26utm_campaign%3Dah_1_meta_dec',
+    )
+    expect(scan('/qr?src=footer&p=december', DESKTOP).headers.get('location')).toBe('https://www.altidhjem.dk/december#hent-appen')
+    expect(scan('/qr?src=footer&p=andet', IPHONE).headers.get('location')).toBe(APP_STORE)
+  })
+
+  it('lets the December page win when a code carries both p=december and a guide', async () => {
+    trackMock.mockClear()
+    const res = scan('/qr?src=footer&p=december&g=billigste-elselskab', IPHONE)
+    expect(res.headers.get('location')).toBe('https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct=ah_1_meta_dec&mt=8')
+    await settled()
+    expect(trackMock).toHaveBeenCalledWith('QR Code Scanned', { src: 'footer', platform: 'ios', slug: 'december' })
+  })
+
   it('ignores a g that is not a guide: the site campaign, and no slug in the count', async () => {
     const res = scan('/qr?src=footer&g=en-side-vi-ikke-har', IPHONE)
     expect(res.headers.get('location')).toBe(APP_STORE)

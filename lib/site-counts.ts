@@ -1,4 +1,4 @@
-import { STORE_POSITIONS } from '@/lib/store-links'
+import { isDecemberPage, STORE_POSITIONS } from '@/lib/store-links'
 
 // Anonymous counts from the site's own pages, sent with countEvent (lib/count.ts) to
 // app/api/forside/count and passed on to Amplitude by our server with no person behind them, as
@@ -17,8 +17,10 @@ export const POPUP_MODES = ['computer', 'phone'] as const
 export const QR_CARD_CODES = ['appstore', 'play', 'app'] as const
 
 /** Which kind of page a visit was on (Page Visited): the new site's pages in groups, so the
- * count says where visits land without a list that must follow every page. */
-export const PAGE_GROUPS = ['front', 'guide', 'kontakt', 'presse', 'legal', 'other'] as const
+ * count says where visits land without a list that must follow every page. `december` is the Meta
+ * ads' page for Altid Energi's December offer, so its visits and store taps can be divided apart
+ * from the rest of the site. */
+export const PAGE_GROUPS = ['front', 'guide', 'kontakt', 'presse', 'legal', 'december', 'other'] as const
 export type PageGroup = (typeof PAGE_GROUPS)[number]
 
 /** The guides (components/site/Guide.tsx). test/site-counts-pages.test.ts checks that every page
@@ -85,8 +87,12 @@ export function pageGroup(path: string): PageGroup {
   if (p === '/kontakt') return 'kontakt'
   if (p === '/presse') return 'presse'
   if (p === '/privatlivspolitik' || p === '/slet-konto') return 'legal'
+  if (isDecemberPage(p)) return 'december'
   return 'other'
 }
+
+export const BILL_CHECK_RESULTS = ['read', 'failed', 'customer', 'manual'] as const
+export const DIRECT_SIGNUP_POSITIONS = ['hero', 'calculator'] as const
 
 export const SITE_COUNTS = {
   'Popup Shown': { popup: POPUPS, mode: POPUP_MODES },
@@ -96,6 +102,13 @@ export const SITE_COUNTS = {
   // conversion plan): the full visitor count the cookie-accepting count cannot give.
   // `slug` (ALT-1713): the guide's own name, so visits and store taps can be divided per guide.
   'Page Visited': { page: PAGE_GROUPS, slug: SITE_PAGES },
+  // The December page's bill check (Thor 6 Dec 2026: all tracking on the page): how it was used,
+  // never what the bill said. `read`: a bill read and priced; `failed`: a file not read;
+  // `customer`: an Altid Energi bill; `manual`: the calculator opened without a bill.
+  'Bill Check Used': { result: BILL_CHECK_RESULTS },
+  // A tap on Altid Energi's own sign-up form (the December page's "Gå til tilmeldingen"), which
+  // leaves the site: the sign-ups that do not go through the app.
+  'Direct Signup Clicked': { position: DIRECT_SIGNUP_POSITIONS },
 } as const satisfies Record<string, Record<string, readonly string[]>>
 
 /** Properties a count may leave out: `slug` came on 16 Nov 2026 (ALT-1713), and a tab opened
