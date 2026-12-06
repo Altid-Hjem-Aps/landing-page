@@ -45,6 +45,20 @@ describe('pageGroup', () => {
     expect(parseSiteCount({ event: 'Page Visited', props: { page: 'guide', slug: 'en-side-vi-ikke-har' } })).toBeNull()
     expect(parseSiteCount({ event: 'Page Visited', props: {} })).toBeNull()
   })
+
+  it('keeps the Meta ad on a December visit only, in its exact shape, and counts the visit either way', () => {
+    const december = { page: 'december', slug: 'december' }
+    expect(parseSiteCount({ event: 'Page Visited', props: { ...december, ad: 's1_f6' } })).toEqual({ event: 'Page Visited', props: { ...december, ad: 's1_f6' } })
+    for (const ad of ['s1_f6_smid-gebyrerne-ud', 'someone@example.com', 'S1_F6', 6, null]) {
+      expect(parseSiteCount({ event: 'Page Visited', props: { ...december, ad } })).toEqual({ event: 'Page Visited', props: december })
+    }
+    // Off the December page an ad is dropped, never kept.
+    expect(parseSiteCount({ event: 'Page Visited', props: { page: 'front', slug: 'front', ad: 's1_f6' } })).toEqual({ event: 'Page Visited', props: { page: 'front', slug: 'front' } })
+    // Both names must say December: a count that says one page in one field and another in the other keeps no ad.
+    expect(parseSiteCount({ event: 'Page Visited', props: { page: 'front', slug: 'december', ad: 's1_f6' } })).toEqual({ event: 'Page Visited', props: { page: 'front', slug: 'december' } })
+    // Only a visit takes an ad: on any other count it is an unknown property.
+    expect(parseSiteCount({ event: 'Bill Check Used', props: { result: 'read', ad: 's1_f6' } })).toBeNull()
+  })
 })
 
 // ALT-1713: each guide by its own name, every other page by its group.

@@ -132,6 +132,11 @@ describe('POST /api/forside/count, page views', () => {
     expect(rateLimit).not.toHaveBeenCalledWith(ipKey, expect.anything(), expect.anything())
   })
 
+  it('passes a December visit’s Meta ad on to Amplitude', async () => {
+    expect((await post({ event: 'Page Visited', props: { page: 'december', slug: 'december', ad: 's2_j13' } })).status).toBe(204)
+    expect(trackMock).toHaveBeenCalledWith('Page Visited', { page: 'december', slug: 'december', ad: 's2_j13' })
+  })
+
   it('is not stopped by the other counts’ limits, and does not stop them', async () => {
     limitedKey = (key) => key.startsWith('forside-count')
     expect((await post({ event: 'Page Visited', props: { page: 'guide', slug: 'madbudget' } })).status).toBe(204)
