@@ -274,7 +274,7 @@ export default function HvadKosterBredbaand() {
         <p>
           Forbinder I banken, ser I jeres faste udgifter og abonnementer i en kalender, før pengene bliver trukket. I kan hente appen gratis i App Store og Google Play.
         </p>
-        <GuideApp tone="sky" src="/site/app/regninger-top.webp" alt="Regninger i Altid Hjem: faste regninger vist i en kalender for november" caption="I appen: husstandens faste regninger i en kalender, og hvad den næste store regning er." />
+        <GuideApp tone="sky" src="/site/app/regninger-top-hub.webp" alt="Regninger i Altid Hjem: faste regninger vist i en kalender for december" caption="I appen: husstandens faste regninger i en kalender, og hvad den næste store regning er." />
       </section>
     </Guide>
   )

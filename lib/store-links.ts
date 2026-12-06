@@ -13,8 +13,69 @@ export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=dk.
 /** Apple's provider token for the Altid Hjem developer account. */
 export const APP_STORE_PROVIDER_TOKEN = '129212732'
 
+/** The web listing with the write-a-review action, for a device without the App Store app's scheme
+ * (the thank-you mail's n1t/bedom on a computer). Play has no review deep link, so a Play link
+ * stays the listing. */
+export function appStoreReviewUrl(appStoreUrl: string = APP_STORE_URL): string {
+  return `${appStoreUrl}${appStoreUrl.includes('?') ? '&' : '?'}action=write-review`
+}
+
+/** The write-a-review sheet through the App Store's own scheme, for an iPhone or iPad (the
+ * /anbefal page's "Kopiér og bedøm", the thank-you mail's n1t/bedom). An https link opened from a
+ * mail app's in-app browser can land on the listing without the sheet (Thor's test from Gmail on
+ * iPhone, 1 Dec 2026); itms-apps hands the link straight to the App Store app, action included. */
+export const APP_STORE_REVIEW_APP_URL = `itms-apps://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`
+
 const SITE = 'altidhjem_dk'
 const CAMPAIGN = `ah_1_${SITE}`
+
+/** The Meta ads' page for Altid Energi's December offer (/december): its own campaign, so App
+ * Store Connect and Play Console show the downloads from the ads apart from the front page's. */
+export const DECEMBER_PAGE_PATH = '/december'
+/** Whether a path is the December page, with or without a trailing slash. Every place that acts
+ * differently there asks here: its store links, its QR codes, the shorter cookie banner and the
+ * counts' page name. */
+export function isDecemberPage(path: string | null | undefined): boolean {
+  return path === DECEMBER_PAGE_PATH || path === `${DECEMBER_PAGE_PATH}/`
+}
+export const DECEMBER_CAMPAIGN = 'ah_1_meta_dec'
+
+/** The Meta ad a visitor came from (Thor 6 Dec 2026: follow each ad to the download): the ads
+ * open the page with utm_content={{ad.name}}, e.g. "s1_f20_alt-for-mange-regninger", and the short
+ * code at its start ("s1_f20": the ad set and the creative) goes on to the stores. Anything else is
+ * not an ad name of ours and is dropped. */
+const AD_CODE_SHAPE = 's\\d{1,2}_[a-z]{1,3}\\d{1,3}'
+const AD_CODE = new RegExp(`^${AD_CODE_SHAPE}$`)
+// The code ends where the next character is not a letter or digit: "s1_f20_...", "s1_f20 | ..." and
+// "s1_f20.alt" all read s1_f20, while "s1_f20x" is no code.
+const AD_CODE_AT_START = new RegExp(`^${AD_CODE_SHAPE}(?![a-z0-9])`)
+export function decemberAdCode(utmContent: string | null | undefined): string | null {
+  return utmContent?.trim().toLowerCase().match(AD_CODE_AT_START)?.[0] ?? null
+}
+/** Whether a value is an ad code as decemberAdCode makes it (the store-click route's check). */
+export function isDecemberAdCode(value: unknown): value is string {
+  return typeof value === 'string' && AD_CODE.test(value)
+}
+
+/** The December page's store link. On Google Play the ad the visitor came from goes in the install
+ * referrer as utm_content beside the page's campaign: the app sends the referrer with the new
+ * account, and the API's AdReferrer counts the account under Meta with one campaign per ad
+ * (ah_1_meta_dec_s1_f20), the rows admin's Annoncer page shows. The App Store
+ * keeps the one campaign: Apple's reports leave out a campaign's rows from fewer than 5 devices
+ * (altid-admin lib/app-store-campaigns/report.ts), so a campaign per ad would lose most of the
+ * ads' iPhone downloads; per ad on iPhone is the store-tap count. */
+export function decemberStoreLink(store: Store, ad: string | null): string {
+  if (store === 'play' && ad) return campaignStoreLink(store, DECEMBER_CAMPAIGN, ad)
+  return campaignStoreLink(store, DECEMBER_CAMPAIGN)
+}
+/** The page's store pills' QR codes on a computer, with the page's campaign: made by
+ * scripts/site-assets.py december-qr. */
+export function decemberQrImage(store: Store): string {
+  return `/site/qr/december-${store}.svg`
+}
+/** The footer's code on the December page: through /qr with ?p=december (app/qr/route.ts), so a
+ * scan reaches the store with the page's campaign. */
+export const DECEMBER_FOOTER_QR = '/site/qr/december-footer.svg'
 
 /** A guide's own campaign (ALT-1713), so App Store Connect and Play Console show each guide's
  * downloads apart from the front page: ah_1_guide_<slug> with underscores. Apple allows 40
@@ -26,8 +87,9 @@ export function guideCampaign(slug: string): string {
 
 export const STORES = ['appstore', 'play'] as const
 export type Store = (typeof STORES)[number]
-/** Where a store button sits. `help` is a guide's "Hvordan kan Altid Hjem hjælpe?" section (GuideStores). */
-export const STORE_POSITIONS = ['hero', 'founder', 'how-it-works', 'bottom', 'nav', 'footer', 'side', 'popup', 'energi', 'help'] as const
+/** Where a store button sits. `help` is a guide's "Hvordan kan Altid Hjem hjælpe?" section (GuideStores),
+ * `calculator` the December page's bill check and calculator (BillCheck). */
+export const STORE_POSITIONS = ['hero', 'founder', 'how-it-works', 'bottom', 'nav', 'footer', 'side', 'popup', 'energi', 'help', 'calculator'] as const
 export type StorePosition = (typeof STORE_POSITIONS)[number]
 
 /** The element every "Hent appen" control scrolls to: the final CTA's text and pills on
@@ -72,11 +134,17 @@ export function guideQrImage(guide: string, name: Store | GuideQrSource): string
 
 /** The store link with the site's campaign, or the guide's own when `guide` is given. */
 export function storeLink(store: Store, guide?: string | null): string {
-  const campaign = guide ? guideCampaign(guide) : CAMPAIGN
+  return campaignStoreLink(store, guide ? guideCampaign(guide) : CAMPAIGN)
+}
+
+/** The store link with a given campaign (the guides', the December page's). `content`: the Google
+ * Play install referrer's utm_content (the December page's Meta ad); the App Store has no such
+ * field and leaves it out. */
+export function campaignStoreLink(store: Store, campaign: string, content?: string): string {
   if (store === 'appstore') {
     return `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=${campaign}&mt=8`
   }
-  const referrer = `utm_source=${SITE}&utm_campaign=${campaign}`
+  const referrer = `utm_source=${SITE}&utm_campaign=${campaign}${content ? `&utm_content=${encodeURIComponent(content)}` : ''}`
   return `${PLAY_STORE_URL}&referrer=${encodeURIComponent(referrer)}`
 }
 

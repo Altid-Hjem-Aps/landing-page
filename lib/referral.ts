@@ -83,23 +83,85 @@ export function clientIp(headers: Headers): string | null {
 }
 
 /**
- * Link-preview fetchers hit /r/<code> and /m/<mail>/<link> the moment a link
- * is pasted into a chat or a post, long before any human taps it. Those are
- * not clicks. Match on the well-known unfurl/crawler UA tokens; anything else
- * counts as a person.
+ * The user-agent tokens of crawlers, unfurlers, scripts and headless browsers, as regex sources
+ * (matched case-insensitively): one list for BOT_UA_RE and CRAWLER_UA_RE, so the two cannot drift
+ * apart. Each list adds its own way of spotting `bot` in front of it.
  *
- * No `linkedin` token: the LinkedIn app's own browser carries [LinkedInApp] in
- * its user agent, and those are people tapping. LinkedIn's crawler is still a
- * bot through `bot` here and `linkedinbot` in isLinkPreviewBot.
+ * Link-preview fetchers hit /r/<code> and /m/<mail>/<link> the moment a link is pasted into a chat
+ * or a post, long before any human taps it. Those are not clicks. Anything that matches none of
+ * these counts as a person.
+ *
+ * No `linkedin` token: the LinkedIn app's own browser carries [LinkedInApp] in its user agent, and
+ * those are people tapping. LinkedIn's crawler is still a bot through `bot` and `linkedinbot` in
+ * isLinkPreviewBot. `+http` is the contact link crawlers put in their user agent, which no browser
+ * sends.
  */
-const BOT_UA_RE =
-  /bot|crawler|spider|preview|headless|facebookexternalhit|facebookcatalog|whatsapp|slack|telegram|discord|twitter|skype|imessage|snapchat|pinterest|embedly|quora|vkshare|outbrain|w3c_validator|curl\/|wget\/|python-requests|go-http-client|okhttp/i
+const UA_TOKENS: readonly string[] = [
+  String.raw`\+https?:\/\/`,
+  'crawler',
+  'spider',
+  'preview',
+  'headless',
+  'facebookexternalhit',
+  'facebookcatalog',
+  'whatsapp',
+  'slack',
+  'telegram',
+  'discord',
+  'twitter',
+  'skype',
+  'imessage',
+  'snapchat',
+  'pinterest',
+  'embedly',
+  'quora',
+  'vkshare',
+  'outbrain',
+  'w3c_validator',
+  String.raw`curl\/`,
+  String.raw`wget\/`,
+  'python-requests',
+  'go-http-client',
+  'okhttp',
+  'googlebot',
+  'bingbot',
+  'yandex',
+  'baiduspider',
+  'duckduckbot',
+  'petalbot',
+  'bytespider',
+  'gptbot',
+  'claudebot',
+  'ccbot',
+  'amazonbot',
+]
+
+const uaRegex = (tokens: readonly string[]) => new RegExp(tokens.join('|'), 'i')
+
+/** UA_TOKENS and `bot` anywhere in the user agent: for click counts, where a phone whose model
+ * name holds "bot" (below) only costs one click. */
+const BOT_UA_RE = uaRegex(['bot', ...UA_TOKENS])
 
 export function looksLikeBot(userAgent: string | null): boolean {
   if (!userAgent) return true
   // Every card-drawing unfurler counts as a bot too, so the two lists can never
   // drift into a state where an unfurler is logged as a human click.
   return BOT_UA_RE.test(userAgent) || isLinkPreviewBot(userAgent)
+}
+
+/**
+ * UA_TOKENS without the bare `bot` substring, which also matches phones a person uses (a Cubot,
+ * "CUBOT KINGKONG 9"), and where a refusal costs a real answer, not just a click count. A crawler
+ * is known by `bot` as a word of its own, `bot/` before a version (Googlebot/2.1, bingbot/2.0,
+ * AhrefsBot/7.0), its name in UA_TOKENS, or the `+http` contact link.
+ */
+const CRAWLER_UA_RE = uaRegex([String.raw`\bbot\b`, String.raw`bot\/`, ...UA_TOKENS])
+
+/** looksLikeBot for a route where a person's answer is at stake (app/api/nps/answer): the known
+ * crawlers and unfurlers, and a missing UA, but never a phone whose model name ends in "bot". */
+export function looksLikeCrawler(userAgent: string | null): boolean {
+  if (!userAgent) return true
+  return CRAWLER_UA_RE.test(userAgent) || isLinkPreviewBot(userAgent)
 }
 
 /**

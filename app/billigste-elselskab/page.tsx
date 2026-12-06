@@ -260,7 +260,7 @@ export default function BilligsteElselskab() {
         </p>
         <GuideApp
           tone="sky"
-          src="/site/app/energi-home.webp"
+          src="/site/app/energi-home-hub.webp"
           alt="Energi i Altid Hjem: elprisen lige nu, priserne time for time og forbruget de seneste tre måneder i kroner og kWh"
           caption="I appen: elprisen time for time og husstandens forbrug pr. måned i kroner og kWh."
         />

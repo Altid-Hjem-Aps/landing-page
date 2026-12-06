@@ -62,7 +62,8 @@ describe('NewsletterForm', () => {
 
     answer({ status: 200 })
     const success = await screen.findByText('Tak. Du hører fra os.')
-    expect(success).toHaveFocus()
+    // Focus moves in an effect after the message shows: wait for it, or a slow runner checks too early.
+    await waitFor(() => expect(success).toHaveFocus())
     expect(screen.queryByRole('checkbox')).toBeNull()
   })
 

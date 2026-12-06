@@ -1,0 +1,51 @@
+Administrationsservice Fyn A/S
+Sanderumvej 16 - 5250 Odense SV
+www.asfyn.dk
+Anders Andersen Installationsnummer 12345678
+Sanderumvej 16 Kundenr. 12345678
+5250 Odense SV Aftagenummer 123456789012345678
+PIN-kode 12345
+Fakturanummer 123456789012345
+Fakturadato 09.10.2023
+Betalingsdato 01.11.2023
+Side 1 af 3
+Opgørelse
+Sanderumvej 16, 5250 Odense SV El for
+| alt inkl. moms
+perioden 01.09.2023 - 30.09.2023 781,83 kr.
+Opgørelse i alt 781,83 kr.
+Diverse (gebyrer, renter, serviceaftaler og eventuelle køb) 7,79 kr.
+I alt trækkes via Betalingsservice den 01.11.2023 789,62 kr.
+På de næste sider kan du se, hvordan opgørelsen er beregnet.
+Svar på de mest stillede spørgsmål om regningen, priser mv. findes på asfyn.dk/svar.
+På regningens bagside er der information omkring betalingsgebyrer, Nem-Konto og meget mere.
+
+Administrationsservice Fyn A/S
+CVR-nummer: 25626044
+
+Side 2 af 3
+Sådan er opgørelsen for El beregnet for perioden 01.09.2023 - 30.09.2023
+Installationsnummer: 12345678
+Sanderumvej 16, 5250 Odense SV
+Energi Fyn Handel A/S, CVR-nr.: 25 66 41 32
+FynskSupportE! - 01.09.2023 - 30.09.2023 339 kWh a _  0,6443 kr. 218,43 kr.
+Handels- og adm. omkostninger - 01.09.2023 - 30.09.2023 339 kWh a 0,0700 kr. 23,73 kr.
+Abonnement, Energi Fyn Handel 12,00 kr.
+Net- og systemydelser:
+Transportbetaling, dit lokale netselskab 339 kWh a 0,1832 kr. 62,11 kr.
+Abonnement, dit lokale netselskab 34,50 kr.
+Transmissions nettarif, Energinet 339 kWh a 0,0580 kr. 19,66 kr.
+Systemtarif, Energinet 339 kWh a 0,0540 kr. 18,31 kr.
+Offentlige forpligtigelser/afgifter:
+El-afgift, Staten 339 kWh a. 0,6970 kr. 236,28 kr.
+Gebyr myndighedsbeh. Forsyningstilsynet 339 kWh a 0,0013 kr. 0,44 kr.
+Moms 25% 156,37 kr.
+| alt Energi Fyn Handel A/S 781,83 kr.
+Gennemsnitspris pr. KWh eksklusiv abonnementer er 2,13 kr. inkl. moms.
+Gennemsnitspris pr. KWh inklusiv abonnementer er 2,31 kr. inkl. moms.
+Opgørelse i alt, el 781,83 kr.
+Administrationsservice Fyn A/S, CVR-nr.: 25 62 60 44
+Betalingsgebyr for regning via BS 6,23 kr.
+Moms 25% 1,56 kr.
+| alt Administrationsservice Fyn A/S 7,79 kr.
+| alt, diverse 7,79 kr.

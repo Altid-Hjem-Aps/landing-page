@@ -1,0 +1,28 @@
+Velkommen A/S
+Velkommen EO Kobenhown
+je 2300 København S
+CVR: 37960705
+Opgorelsesdato 25.01.2025
+Opgorelsesnummer XXXXXXX
+Kundenummer XXXXXX
+Periode December 2024
+Forbrugsoversigt aftagenr.
+Installationsadresse
+Forventet Grsforbrug 69.189 kWh
+El-forbrug, timeafregnet
+Dato Forbrugsperiode Forbrug Enhedspris Belob
+31.12.2024 01.12.2024 - 31.12.2024 6.752 kwh
+El variabel pris (Vedvarende Fri) 90,18 øre/kwh 6.088,64 kr.
+El abonnement 15,20 kr.
+Transport tariff 52,24 øre/kwh 3.527,14 kr.
+Transport fast 55,78 kr.
+El-afgift 76,10 øre/kwh 5.138,06 kr.
+Nettobelob 2,19 kr/kwh* 14.824,82 kr.
++Enhedsprisen eksl. faste omkostninger (2,20 kr/kWh
+inkl. faste omkostninger). Beregninger er gennemført Moms (25%) 3.706,19 ke.
+med flere decimalerend vist på opgørelsen Totalbeløb nere
+Gebyrer i perioden
+Dato Beskrivelse Beløb
+18.12.2024  Betalingsservicegebyr 9,75 kr
+lalt 9,75 kr.
+Velkommen A/S |energivelkommen.dk | kundeservice Qvelkommen.dk | 7080 7800 | Side 2af 3

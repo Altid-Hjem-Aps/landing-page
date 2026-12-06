@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useMotionPiece } from './MotionPrefs'
 
 // The four services circle the two hero phones on a tilted ellipse (not drawn), each with a
@@ -8,12 +8,13 @@ import { useMotionPiece } from './MotionPrefs'
 // grows; on the far half it passes behind them and shrinks, so the ring reads as 3D.
 // The icons are the app's own (Thor 15/11): the coloured service icons of its services menu
 // (assets/svg in the app), each trail in its icon's colour.
-const ORBS: { name: string; src: string; tone: string }[] = [
+const ORBS = [
   { name: 'okonomi', src: '/site/services/okonomi.svg', tone: '#ffc56b' },
   { name: 'mad', src: '/site/services/madplan.svg', tone: '#bdb0f9' },
   { name: 'energi', src: '/site/services/strom.svg', tone: '#8fccff' },
   { name: 'forsikring', src: '/site/services/forsikring.svg', tone: '#ffbab8' },
-]
+] as const satisfies readonly { name: string; src: string; tone: string }[]
+type OrbName = (typeof ORBS)[number]['name']
 const TURN_MS = { wide: 32000, phone: 22000 }
 const TILT = (-9 * Math.PI) / 180
 const TRAIL = 0.62 // radians of ellipse behind each icon
@@ -30,7 +31,12 @@ const RING = {
 // from each end, over which it fades:
 const PHONE_FADE = 0.35
 
-export default function HeroOrbit() {
+/**
+ * `only`: the one service that circles (the December page shows Energi alone); all four without it.
+ * `turnMs`: one lap's time; a lone icon goes faster so it comes round as often as one of the four.
+ */
+export default function HeroOrbit({ only, turnMs = TURN_MS }: { only?: OrbName; turnMs?: { wide: number; phone: number } } = {}) {
+  const circling: readonly (typeof ORBS)[number][] = useMemo(() => (only ? ORBS.filter((orb) => orb.name === only) : ORBS), [only])
   const { ref, running } = useMotionPiece<HTMLDivElement>()
   const back = useRef<SVGSVGElement>(null)
   const front = useRef<SVGSVGElement>(null)
@@ -53,7 +59,7 @@ export default function HeroOrbit() {
         x: cx + rx * Math.cos(t) * Math.cos(TILT) - ry * Math.sin(t) * Math.sin(TILT),
         y: cy + rx * Math.cos(t) * Math.sin(TILT) + ry * Math.sin(t) * Math.cos(TILT),
       })
-      ORBS.forEach((orb, i) => {
+      circling.forEach((orb, i) => {
         const t = angle.current + (i * Math.PI) / 2
         const near = Math.sin(t)
         const p = at(t)
@@ -117,7 +123,7 @@ export default function HeroOrbit() {
     let frame = 0
     let last = performance.now()
     const tick = (now: number) => {
-      const turn = window.innerWidth < 768 ? TURN_MS.phone : TURN_MS.wide
+      const turn = window.innerWidth < 768 ? turnMs.phone : turnMs.wide
       angle.current += ((now - last) / turn) * Math.PI * 2
       last = now
       draw()
@@ -128,10 +134,10 @@ export default function HeroOrbit() {
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', draw)
     }
-  }, [running])
+  }, [running, circling, turnMs.wide, turnMs.phone])
 
   const trails = (side: string) =>
-    ORBS.map((orb, i) => (
+    circling.map((orb, i) => (
       <g key={`${side}-${i}`}>
         <defs>
           <linearGradient id={`h-trail-${side}-${i}`} data-grad={i} gradientUnits="userSpaceOnUse">
@@ -151,7 +157,7 @@ export default function HeroOrbit() {
       <svg ref={front} className="h-orbit-layer h-orbit-front">
         {trails('front')}
       </svg>
-      {ORBS.map((orb, i) => (
+      {circling.map((orb, i) => (
         <div
           key={orb.name}
           ref={(el) => {

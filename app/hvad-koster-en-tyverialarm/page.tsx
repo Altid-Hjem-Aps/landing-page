@@ -250,8 +250,8 @@ export default function HvadKosterEnTyverialarm() {
         </p>
         <GuideApp
           tone="rose"
-          src="/site/app/regninger-top.webp"
-          alt="Regninger i Altid Hjem: husstandens faste regninger i en kalender for november"
+          src="/site/app/regninger-top-hub.webp"
+          alt="Regninger i Altid Hjem: husstandens faste regninger i en kalender for december"
           caption="I appen: husstandens faste regninger i en kalender, og hvad den næste store regning er."
         />
       </section>

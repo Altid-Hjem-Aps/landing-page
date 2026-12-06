@@ -1640,7 +1640,8 @@
     background: var(--cream);
   }
   .es-title {
-    margin-top: 10px;
+    /* Wider than the rest, so "hos Altid Energi" stays on one line. */
+    margin: 10px -8px 0;
     font-family: var(--display);
     font-size: 14px;
     font-weight: 700;
@@ -1669,6 +1670,106 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1.2;
+  }
+  .es-fine {
+    margin-top: 6px;
+    font-size: 11px;
+    line-height: 1.25;
+    color: rgba(22, 50, 35, 0.8);
+  }
+
+  /* The December offer's countdown (OfferClock): plain figures over their units with a thin line
+     between them. On the Dark forest pop-up the figures are the light honey of the app's own
+     countdown; on the sky card at the side they are Deep forest. */
+  .oc {
+    --oc-size: 40px;
+    --oc-gap: 20px;
+    --oc-line: rgba(255, 255, 255, 0.18);
+  }
+  .oc-label {
+    font-size: 15px;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .oc-row {
+    display: flex;
+    margin-top: 12px;
+  }
+  .oc-part {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    & + & {
+      margin-left: var(--oc-gap);
+      padding-left: var(--oc-gap);
+      border-left: 1px solid var(--oc-line);
+    }
+    b {
+      font-family: var(--display);
+      font-size: var(--oc-size);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      /* Room for two figures, so the columns stand still while the time runs. */
+      min-width: 2ch;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #ffd27a;
+    }
+    span {
+      font-size: 14px;
+      line-height: 1.2;
+      color: rgba(255, 255, 255, 0.75);
+    }
+  }
+  .es .oc {
+    --oc-size: 20px;
+    --oc-gap: 5px;
+    --oc-line: rgba(22, 50, 35, 0.2);
+    margin-top: 10px;
+  }
+  .es .oc-label {
+    font-size: 11px;
+    color: rgba(22, 50, 35, 0.8);
+  }
+  /* Four columns are too many for the slim card: the days on their own line, the rest under. */
+  .es .oc-row {
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .es .oc-part:first-child {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    margin-bottom: 8px;
+
+    b {
+      min-width: 0;
+    }
+    span {
+      font-size: 14px;
+      font-weight: 700;
+      color: inherit;
+    }
+  }
+  .es .oc-part:nth-child(2) {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .es .oc-part {
+    gap: 2px;
+
+    b {
+      color: inherit;
+    }
+    span {
+      font-size: 11px;
+      color: rgba(22, 50, 35, 0.8);
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .es {
@@ -1780,6 +1881,14 @@
   .ek-line {
     font-size: max(11px, calc(var(--phone) * 14 / 370));
     line-height: 1.3;
+    text-wrap: balance;
+  }
+  .ek-line b {
+    font-weight: 700;
+
+    span {
+      font-variant-numeric: tabular-nums;
+    }
   }
   .ek-fine {
     margin-top: 3px;
@@ -5536,6 +5645,57 @@
     line-height: 1.45;
     color: rgba(255, 255, 255, 0.75);
   }
+  .op-text .oc {
+    margin-top: 22px;
+  }
+  .op-terms {
+    margin-top: 24px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.75);
+
+    & + .op-proof {
+      margin-top: 8px;
+    }
+  }
+  /* A laptop's short window: the countdown and the terms make the card taller than the standing
+     offer's, so it draws together and the price stays in view without scrolling. */
+  @media (max-height: 740px) {
+    .op-text:has(.oc) {
+      padding: 30px 48px 26px;
+
+      .op-title {
+        font-size: 30px;
+      }
+      .oc {
+        --oc-size: 32px;
+        margin-top: 14px;
+      }
+      .oc-label {
+        font-size: 14px;
+      }
+      .oc-row {
+        margin-top: 8px;
+      }
+      .oc-part {
+        gap: 4px;
+      }
+      .op-body {
+        margin-top: 12px;
+        font-size: 16px;
+      }
+      .op-get {
+        margin-top: 16px;
+      }
+      .op-tile img {
+        width: 111px;
+        height: 111px;
+      }
+      .op-terms {
+        margin-top: 14px;
+      }
+    }
+  }
   .op-photo {
     position: relative;
     min-height: 420px;
@@ -5613,6 +5773,39 @@
   }
   .op-sheet-proof {
     margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.75);
+    text-align: center;
+  }
+  /* The countdown on the phone's card: the label and the figures on one line, under the title. */
+  .op-sheet .oc {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    --oc-size: 26px;
+    --oc-gap: 11px;
+    margin-top: 14px;
+  }
+  .op-sheet:has(.oc) .op-sheet-title {
+    text-wrap: balance;
+  }
+  .op-sheet .oc-label {
+    text-wrap: balance;
+    font-size: 14px;
+  }
+  .op-sheet .oc-row {
+    margin-top: 0;
+  }
+  .op-sheet .oc-part {
+    gap: 3px;
+
+    span {
+      font-size: 12px;
+    }
+  }
+  .op-sheet-terms {
+    margin-top: 6px;
     font-size: 12px;
     line-height: 1.4;
     color: rgba(255, 255, 255, 0.75);
@@ -5764,6 +5957,782 @@
     .leave[open]::backdrop {
       animation: site-fade 0.25s ease;
     }
+  }
+
+  /* The Meta ads' page (/december): the front page's hero (.h) made over for Altid Energi's December
+     offer (DecemberHero), then the bill check with its calculator (BillCheck). */
+  .dh .h-text {
+    padding-top: 100px;
+  }
+  /* The app's notifications (DecemberNotes), coming out from behind the phones, over them and
+     the ring. */
+  .dh-notes {
+    z-index: 3;
+
+    .hl-note-fly {
+      left: calc(50% + var(--u) * 175);
+      top: calc(var(--u) * 210);
+    }
+    /* Done is plain text with its tick, not a pill (Thor 3 Dec 2026: no pills). */
+    .hl-done {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      color: #1e7a3c;
+    }
+  }
+  .dh-title {
+    margin-top: 18px;
+  }
+  .dh-line {
+    font-weight: 500;
+    color: var(--forest);
+  }
+  /* The countdown on the light ground: Deep forest figures, Stone units, centred. */
+  .dh-clock {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+
+    .oc {
+      --oc-size: 34px;
+      --oc-gap: 18px;
+      --oc-line: rgba(0, 60, 22, 0.14);
+    }
+    .oc-label {
+      color: var(--stone);
+      font-size: 14px;
+    }
+    .oc-row {
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .oc-part {
+      align-items: center;
+
+      b {
+        color: var(--forest);
+      }
+      span {
+        color: var(--stone);
+      }
+    }
+  }
+  .dh-pills {
+    margin-top: 28px;
+  }
+  .dh-direct {
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--stone);
+
+    a {
+      color: var(--forest);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+  .dh-terms {
+    width: min(100% - 34px, 36em);
+    margin: 14px auto 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--stone);
+    text-wrap: pretty;
+  }
+  @media (max-width: 767px) {
+    .dh .h-text {
+      padding-top: 88px;
+    }
+    /* On a phone the notifications drop in over the top of the app's phone, as a push banner. */
+    .dh-notes {
+      display: block;
+      inset: 0 0 auto;
+
+      .hl-note-fly {
+        left: calc(50% - var(--u) * 160);
+        top: calc(var(--u) * 28);
+
+        &[data-phase='note'] {
+          animation-name: site-dh-note-drop;
+        }
+      }
+      /* Over the phones' screens it must read as a solid banner, not show them through. */
+      .hl-note {
+        width: calc(var(--u) * 320);
+        background: rgba(255, 255, 255, 0.97);
+      }
+    }
+    /* The December step guide's longer title wraps on a phone instead of running off it (the
+       front page's short one stays on one line). */
+    &:has(.dh) .st-title {
+      white-space: normal;
+      letter-spacing: -0.03em;
+      text-wrap: balance;
+    }
+    .dh-title {
+      margin-top: 14px;
+      font-size: calc(var(--u) * 42);
+    }
+    .dh-line {
+      margin-top: 10px;
+    }
+    .dh-clock {
+      margin-top: 14px;
+
+      .oc {
+        --oc-size: 28px;
+        --oc-gap: 14px;
+      }
+    }
+    .dh-pills {
+      margin-top: 18px;
+    }
+  }
+  /* A short phone window (the Facebook and Instagram browsers on a small iPhone): the countdown
+     gives up its label, which the deadline above already says, so the store button stays clear of
+     the short cookie banner (5 Dec 2026, 375x560). */
+  @media (max-width: 767px) and (max-height: 700px) {
+    .dh .h-text {
+      padding-top: 80px;
+    }
+    .dh-title {
+      margin-top: 10px;
+      font-size: calc(var(--u) * 38);
+    }
+    .dh-clock .oc-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .dh-clock .oc-row {
+      margin-top: 0;
+    }
+  }
+
+  /* The bill check (BillCheck), Thor 6 Dec 2026: the upload on the left, the step guide's table
+     photo with the app's saving in the phone on the right, one under the other on a phone. A bill
+     read, or "Beregn manuelt" under the upload, puts the calculator in the photo's place. White
+     cards on hairlines and soft long shadows; Signal green marks what was read, Honey what was
+     guessed. */
+  .bc {
+    --bc-line: rgba(0, 60, 22, 0.1);
+    --bc-shadow: 0 1px 2px rgba(22, 50, 35, 0.04), 0 24px 56px -28px rgba(22, 50, 35, 0.32);
+    width: min(100% - 32px, 1180px);
+    margin-inline: auto;
+  }
+  .bc-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: center;
+
+    @media (min-width: 900px) {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 56px;
+    }
+    &[data-open] {
+      align-items: start;
+    }
+  }
+  .bc-upload,
+  .bc-figure {
+    min-width: 0;
+  }
+  .bc-body {
+    margin-top: 16px;
+    max-width: 30em;
+  }
+
+  /* The upload: a flat white card round a quiet dashed zone, the file icon on a white tile (Thor
+     6 Dec 2026: no shadow, no gradient). */
+  .bc-drop {
+    margin-top: 28px;
+    padding: 8px 8px 16px;
+    border: 1px solid var(--bc-line);
+    border-radius: 28px;
+    background: #fff;
+  }
+  .bc-drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 32px 20px 26px;
+    border: 1.5px dashed rgba(0, 60, 22, 0.16);
+    border-radius: 21px;
+    background: #faf8f3;
+    text-align: center;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .bc-drop[data-over] .bc-drop-zone {
+    border-style: solid;
+    border-color: var(--forest);
+    background: color-mix(in srgb, var(--mint) 45%, #fff);
+  }
+  .bc-drop-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: #fff;
+    color: var(--forest);
+    box-shadow: 0 0 0 1px rgba(0, 60, 22, 0.1);
+    transition: translate 0.25s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .bc-drop[data-over] .bc-drop-icon {
+    translate: 0 -4px;
+  }
+  .bc-drop-badge {
+    position: absolute;
+    right: -7px;
+    bottom: -7px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2.5px solid #fff;
+    border-radius: 50%;
+    background: var(--signal);
+    color: var(--forest);
+  }
+  .bc-pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 54px;
+    padding: 12px 30px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--cream);
+    font-family: var(--display);
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: scale 0.15s ease, opacity 0.15s;
+
+    &:active {
+      scale: 0.98;
+    }
+    &[aria-disabled='true'] {
+      opacity: 0.75;
+      cursor: progress;
+    }
+    .bc-spin {
+      margin-right: 0;
+      border-color: rgba(255, 255, 255, 0.25);
+      border-top-color: var(--cream);
+    }
+  }
+  .bc-drop-hint {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--stone);
+  }
+  /* Dragging a file needs a mouse. */
+  .bc-drop-drag {
+    @media (hover: none) {
+      display: none;
+    }
+  }
+  .bc-trust {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 18px;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--forest);
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+
+      &::before {
+        content: '';
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--signal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.3 2.3 4.7-5' fill='none' stroke='%23003c16' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+      }
+    }
+  }
+  /* Always in place, so a screen reader hears what appears in it; only its text takes room. */
+  .bc-status {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--forest);
+    text-align: center;
+
+    p {
+      margin-top: 14px;
+    }
+  }
+  .bc-error {
+    color: #a33a32;
+  }
+  .bc-spin {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
+    border: 3px solid var(--mint);
+    border-top-color: var(--forest);
+    border-radius: 50%;
+    vertical-align: -3px;
+    animation: site-bc-spin 1s linear infinite;
+
+    /* The reading line under the upload already says it is working. */
+    @media (prefers-reduced-motion: reduce) {
+      animation-duration: 3s;
+    }
+  }
+  /* "Ingen regning ved hånden? Beregn manuelt": the calculator without a bill. */
+  .bc-manual {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 12px;
+    margin-top: 20px;
+    font-size: 15px;
+    color: var(--stone);
+  }
+  .bc-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 20px 0 22px;
+    /* The cream Google Play pill's colours (StoreBadges), Thor 6 Dec 2026. */
+    border: 1px solid rgba(0, 60, 22, 0.4);
+    border-radius: 999px;
+    background: transparent;
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--forest);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+
+    svg {
+      transition: translate 0.2s;
+    }
+    &:hover {
+      border-color: var(--forest);
+
+      svg {
+        translate: 3px 0;
+      }
+    }
+  }
+  .bc-privacy {
+    max-width: 34em;
+    margin: 14px auto 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--stone);
+    text-align: center;
+  }
+
+  /* The photo: the step guide's table photo, its phone showing the app's saving. */
+  .bc-photo {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 32px;
+    overflow: hidden;
+    background: var(--sand);
+    box-shadow: var(--bc-shadow);
+    container-type: size;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* The calculator, in the photo's place. */
+  .bc-calc {
+    padding: 24px 20px;
+    border: 1px solid var(--bc-line);
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: var(--bc-shadow);
+    animation: site-bc-in 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+
+    &[hidden] {
+      display: none;
+    }
+    @media (min-width: 900px) {
+      padding: 32px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+  .bc-usage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+  .bc-preset select,
+  .bc-select select {
+    appearance: none;
+    height: 52px;
+    padding: 0 44px 0 18px;
+    border: 1px solid rgba(0, 60, 22, 0.14);
+    border-radius: 16px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%23003c16' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 16px center / 18px no-repeat;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--forest);
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &:hover:not(:disabled) {
+      border-color: rgba(0, 60, 22, 0.4);
+    }
+    &:focus-visible {
+      outline: none;
+      border-color: var(--forest);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 70%, transparent);
+    }
+    &:disabled {
+      background-color: #faf8f3;
+      color: var(--stone);
+      cursor: default;
+    }
+  }
+  .bc-preset {
+    max-width: 100%;
+
+    select {
+      max-width: 100%;
+      height: auto;
+      padding: 4px 30px 4px 0;
+      border: 0;
+      background-color: transparent;
+      background-position: right 4px center;
+      font-family: var(--display);
+      font-size: 18px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      /* As wide as the chosen text, so the arrow sits by it (where the browser can). */
+      field-sizing: content;
+
+      min-height: 44px;
+
+      &:focus-visible {
+        box-shadow: none;
+        outline: 2px solid var(--forest);
+        outline-offset: 3px;
+      }
+    }
+  }
+  .bc-yearly {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--stone);
+
+    input {
+      width: 5.6em;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid rgba(0, 60, 22, 0.14);
+      border-radius: 12px;
+      background: #faf8f3;
+      font-family: var(--display);
+      font-size: 17px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--forest);
+      text-align: right;
+      transition: border-color 0.15s, box-shadow 0.15s;
+
+      &:focus-visible {
+        outline: none;
+        border-color: var(--forest);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 70%, transparent);
+      }
+    }
+  }
+  /* The slider: a slim Mint track filled in Deep forest up to a raised white thumb. */
+  .bc-slider {
+    --fill: 25%;
+    width: 100%;
+    height: 32px;
+    margin-top: 18px;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+
+    &::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--forest) var(--fill), color-mix(in srgb, var(--mint) 70%, #fff) var(--fill));
+    }
+    &::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--forest) var(--fill), color-mix(in srgb, var(--mint) 70%, #fff) var(--fill));
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      margin-top: -10px;
+      border: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--forest) 0 5px, #fff 5.5px);
+      box-shadow: 0 0 0 1px rgba(0, 60, 22, 0.12), 0 4px 12px rgba(22, 50, 35, 0.28);
+      transition: scale 0.15s;
+    }
+    &:active::-webkit-slider-thumb {
+      scale: 1.08;
+    }
+    &::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--forest) 0 5px, #fff 5.5px);
+      box-shadow: 0 0 0 1px rgba(0, 60, 22, 0.12), 0 4px 12px rgba(22, 50, 35, 0.28);
+    }
+    &:focus-visible {
+      outline: none;
+
+      &::-webkit-slider-thumb {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--mint) 80%, transparent), 0 4px 12px rgba(22, 50, 35, 0.28);
+      }
+    }
+  }
+  .bc-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--stone);
+    white-space: nowrap;
+
+    @media (max-width: 420px) {
+      span:nth-child(even) {
+        visibility: hidden;
+      }
+    }
+  }
+  .bc-selects {
+    display: grid;
+    gap: 10px;
+    margin-top: 22px;
+
+    @media (min-width: 520px) {
+      grid-template-columns: 1fr 1fr;
+    }
+    select {
+      width: 100%;
+    }
+  }
+  .bc-note {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--forest);
+
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--signal);
+      vertical-align: 1px;
+    }
+  }
+  .bc-guess::before {
+    background: var(--honey);
+  }
+  .bc-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+
+    button {
+      min-height: 36px;
+      padding: 0 14px;
+      border: 1px solid rgba(0, 60, 22, 0.2);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--forest);
+      cursor: pointer;
+
+      &:hover {
+        border-color: var(--forest);
+      }
+    }
+  }
+  /* The result on a cream slip, as the app's own receipt. */
+  .bc-result {
+    margin-top: 24px;
+    padding: 18px 18px 16px;
+    border: 1px solid rgba(0, 60, 22, 0.06);
+    border-radius: 20px;
+    background: #faf8f3;
+  }
+  .bc-prompt {
+    padding: 6px 0;
+    font-size: 15px;
+    color: var(--stone);
+    text-align: center;
+  }
+  .bc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: var(--forest);
+
+    th,
+    td {
+      padding: 8px 0 8px 12px;
+      border-top: 1px solid rgba(0, 60, 22, 0.07);
+      text-align: right;
+      font-weight: 500;
+    }
+    th[scope='row'],
+    thead th:first-child {
+      padding-left: 0;
+    }
+    th[scope='row'] {
+      text-align: left;
+    }
+    thead th {
+      padding-top: 0;
+      border-top: 0;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--stone);
+
+      &:first-child {
+        text-align: left;
+      }
+    }
+    s {
+      color: #a33a32;
+    }
+  }
+  .bc-same {
+    color: var(--stone);
+  }
+  .bc-total {
+    th,
+    td {
+      border-top: 1.5px solid var(--forest);
+      font-weight: 700;
+    }
+  }
+  .bc-save {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    margin-top: 14px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: var(--forest);
+    color: var(--cream);
+
+    span {
+      font-size: 16px;
+      font-weight: 600;
+    }
+    b {
+      font-family: var(--display);
+      font-size: 48px;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      color: var(--signal);
+    }
+    small {
+      font-size: 18px;
+      letter-spacing: 0;
+      color: var(--cream);
+    }
+  }
+  .bc-honest {
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: var(--sand);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--forest);
+  }
+  .bc-get {
+    margin-top: 26px;
+    font-family: var(--display);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--forest);
+    text-wrap: balance;
+  }
+  .bc-stores {
+    margin-top: 14px;
+  }
+  .bc-direct {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--stone);
+
+    a {
+      color: var(--forest);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+  .bc-credit {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--bc-line);
+    font-size: 13px;
+    color: var(--stone);
+
+    a {
+      font-weight: 600;
+      color: var(--forest);
+    }
+  }
+  .bc-source {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--stone);
   }
 }
 
@@ -6701,5 +7670,30 @@ body:has(.site) {
   }
   to {
     transform: none;
+  }
+}
+
+/* The bill check's calculator coming in where the photo was (.bc-calc in .site). */
+@keyframes site-bc-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* The bill check's reading spinner (.bc-spin in .site). */
+@keyframes site-bc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes site-dh-note-drop {
+  from {
+    translate: 0 calc(var(--u) * -60);
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
   }
 }

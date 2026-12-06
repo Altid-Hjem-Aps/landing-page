@@ -1,0 +1,24 @@
+Budget Energi ApS
+Lille Strandstræde 6A
+budget. 1254 København K
+CVR: 43983652
+Opgørelsesdato 15.02.2025
+Opgørelsesnummer
+Kundenummer ære
+Periode Januar 2025
+Forbrugsoversigt aftagenr.
+Installationsadresse
+Forventet årsforbrug
+El-forbrug, timeafregnet
+Dato Forbrugsperiode Forbrug Enhedspris Beløb
+31.01.2025 01.01.2025 - 31.01.2025 270 kwh
+El variabel pris (Grøn budget: 0,04kr./kWh
+i spottillaeg og O kr. i abonnement.) 82,47 ørelkwh 222,87 kr.
+Transport tariff 41,62 ore/kwh 112,49 kr.
+Transport fast 51,95 kr.
+El-afgift 72,00 sre/kwh 194,58 kr.
+Nettobelob 1,96 krikwh* 581,89 kr.
+* Enhedsprisen eksl. faste omkostninger (2,15 kr/kWh inkl.
+faste omkostninger). Beregninger er gennemført med flere FNS (25%) 145,47 kr.
+decimaler end vist på opgørelsen.
+Totalbeløb Inkl. moms 727,36 kr.

@@ -40,11 +40,13 @@ export const HERO = {
   // The single button phones see instead of the two store pills (GetAppButton).
   getApp: 'Hent appen gratis',
   // The small link under it to the other store (on an iPhone Google Play, on Android App Store).
-  // The hero phones show these in turn.
+  // The hero phones show these in turn: app 1.1.6 with the hub switcher (3 Dec 2026), a made-up
+  // household, the app's beta pill painted out as in the gallery. The gallery, the steps and the
+  // guides use the same pictures.
   mainScreens: [
-    { src: '/site/app/hjem-top.webp', alt: 'Forsiden i Altid Hjem: 8.166 kr. tilbage, søjler for resten af måneden og en besked om, at du er 3.000 kr. foran.' },
-    { src: '/site/app/okonomi-top.webp', alt: 'Økonomi i appen: 1.076 kr. brugt siden løn, 877 kr. under det, du plejer.' },
-    { src: '/site/app/regninger-top.webp', alt: 'Regninger i appen: 2.345 kr., 21.842 kr. i faste regninger om måneden og kalenderen for november.' },
+    { src: '/site/app/hjem-top-hub.webp', alt: 'Forsiden i Altid Hjem: 4.485 kr. tilbage, søjler frem til løn og en besked om, at du er 1.117 kr. foran.' },
+    { src: '/site/app/okonomi-top-hub.webp', alt: 'Økonomi i appen: 4.485 kr. tilbage til løn, og hvad der er brugt på dagligvarer, restaurant og takeaway, transport og tøj.' },
+    { src: '/site/app/regninger-top-hub.webp', alt: 'Regninger i appen: 2.345 kr., 21.842 kr. i faste regninger om måneden og kalenderen for december.' },
   ],
   // The hero's story, one at a time: a paper bill in, the assistant's note out with an action,
   // then what was done. Bills as in
@@ -52,34 +54,34 @@ export const HERO = {
   // and make no savings claims (Thor 11/11: none outside the Mad figure).
   lanes: [
     {
-      bill: { title: 'Indboforsikring', from: 'SikkerPlus', date: '12. november', amount: '249 kr.', mail: false },
+      bill: { title: 'Indboforsikring', from: 'SikkerPlus', date: '12. december', amount: '249 kr.', mail: false },
       note: 'Indboforsikringen fornyes snart. Vil du have et uforpligtende tilbud at sammenligne med?',
       action: 'Ja tak',
       done: 'Du bliver ringet op med et tilbud.',
     },
     {
-      bill: { title: 'Mobilregning', from: 'TeleNu', date: '5. november', amount: '249 kr.', mail: true },
+      bill: { title: 'Mobilregning', from: 'TeleNu', date: '5. december', amount: '249 kr.', mail: true },
       note: 'Mobilregningen på 249 kr. er lagt ind under Regninger. Vil du se alle jeres faste udgifter?',
       action: 'Vis mig',
       done: 'Alle faste udgifter er samlet i kalenderen.',
     },
     {
-      bill: { title: 'Bilforsikring', from: 'SikkerPlus', date: '3. november', amount: '659 kr.', mail: false },
-      note: 'Bilforsikringen på 659 kr. trækkes 3. november. Skal jeg minde dig om det dagen før?',
+      bill: { title: 'Bilforsikring', from: 'SikkerPlus', date: '15. december', amount: '659 kr.', mail: false },
+      note: 'Bilforsikringen på 659 kr. trækkes 15. december. Skal jeg minde dig om det dagen før?',
       action: 'Ja tak',
-      done: 'Du får en påmindelse 2. november.',
+      done: 'Du får en påmindelse 14. december.',
     },
     {
-      bill: { title: 'Ulykkesforsikring', from: 'SikkerPlus', date: '6. november', amount: '139 kr.', mail: true },
+      bill: { title: 'Ulykkesforsikring', from: 'SikkerPlus', date: '6. december', amount: '139 kr.', mail: true },
       note: 'Ulykkesforsikringen er lagt ind under Forsikring. Vil I se alle jeres forsikringer samlet?',
       action: 'Vis mig',
       done: 'Jeres forsikringer er samlet ét sted.',
     },
   ] as const,
   secondScreens: [
-    { src: '/site/app/mad-meal_plan.webp', alt: 'Madplanen i appen: 130 kr. tilbage og ugens retter på en række tallerkener.', focus: '50% 34%' },
-    { src: '/site/app/droemme-detail.webp', alt: 'En drøm i appen: 9.500 kr. tilbage til Familieferie på Mallorca, 1.100 kr. om måneden.' },
-    { src: '/site/app/energi-home.webp', alt: 'Energi i appen: elprisen time for time.' },
+    { src: '/site/app/mad-meal_plan-hub.webp', alt: 'Madplanen i appen: 308 kr. tilbage og ugens retter på en række tallerkener.', focus: '50% 34%' },
+    { src: '/site/app/droemme-detail-dec.webp', alt: 'En drøm i appen: 7.000 kr. tilbage til Familieferie på Mallorca, 1.340 kr. om måneden.' },
+    { src: '/site/app/energi-home-hub.webp', alt: 'Energi i appen: 1,44 kr. pr. kWh lige nu, og hvornår strømmen er billigst i morgen.' },
   ],
 } as const
 
@@ -202,8 +204,8 @@ export const STEPS = {
   title: 'Fire trin til ét overblik',
   steps: [
     { n: '01', photo: '/site/people/trin-1-sofa.webp', photoFocus: '90% 50%', screens: [], tone: 'mint', title: 'Hent appen', body: 'Gratis i App Store og Google Play.', src: '/site/app/appstore-4-5.webp', alt: 'Altid Hjem i App Store: gratis, 4,5 ud af 5 fra 8 vurderinger og skærmbilleder af appen.' },
-    { n: '02', photo: '/site/people/trin-2-bord.webp', photoFocus: '70% 50%', screens: ['/site/app/okonomi-top.webp'], tone: 'sky', title: 'Forbind banken', body: 'Log ind med MitID, og se, hvor pengene går hen.\nDet er frivilligt.', src: '/site/app/okonomi-top.webp', alt: 'Økonomi i appen: 1.076 kr. brugt siden løn, 877 kr. under det, du plejer.' },
-    { n: '03', photo: '/site/people/trin-3-koekken.webp', photoFocus: '40% 50%', screens: ['/site/app/mad-meal_plan.webp'], tone: 'lavender', title: 'Vælg det, I vil bruge', body: 'Mad, energi, forsikring eller økonomi. Tag det, der passer jer.', src: '/site/app/mad-meal_plan.webp', alt: 'Ugens madplan i appen: en ret til hver dag og 130 kr. tilbage.' },
+    { n: '02', photo: '/site/people/trin-2-bord.webp', photoFocus: '70% 50%', screens: ['/site/app/okonomi-top-hub.webp'], tone: 'sky', title: 'Forbind banken', body: 'Log ind med MitID, og se, hvor pengene går hen.\nDet er frivilligt.', src: '/site/app/okonomi-top-hub.webp', alt: 'Økonomi i appen: 4.485 kr. tilbage til løn, og hvad der er brugt på dagligvarer, restaurant og takeaway, transport og tøj.' },
+    { n: '03', photo: '/site/people/trin-3-koekken.webp', photoFocus: '40% 50%', screens: ['/site/app/mad-meal_plan-hub.webp'], tone: 'lavender', title: 'Vælg det, I vil bruge', body: 'Mad, energi, forsikring eller økonomi. Tag det, der passer jer.', src: '/site/app/mad-meal_plan-hub.webp', alt: 'Ugens madplan i appen: en ret til hver dag og 308 kr. tilbage.' },
     { n: '04', photo: '/site/people/trin-4-par.webp', photoFocus: '64% 50%', screens: ['/site/app/partner-venter.webp', '/site/app/partner-inviteret.webp'], tone: 'honey', title: 'Inviter din partner', body: 'Så har I et fælles overblik over hjemmets økonomi.', src: '/site/app/partner-venter.webp', alt: 'Et par i sofaen med hver sin telefon: på Sofies er Mads’ halvdel af huset tom, på Mads’ står der Sofie har inviteret dig.' },
   ],
   // The app's speech bubble while step 03 is open: Thor's line (13/11) in ChatGPT's smoother
@@ -328,14 +330,14 @@ export const FINAL = {
     { id: 'familie', kind: 'photo', src: '/faq-familie.jpg', alt: 'Far med datter på skuldrene i stuen', crop: { x: -22.75, y: 0, w: 220.31, h: 100 }, focus: '19% 50%' },
     { id: 'maleri', kind: 'photo', src: '/site/app/painting.webp', alt: 'Maleriet af en kystby fra drømmen om en familieferie.', crop: { x: -17.07, y: 0, w: 131.04, h: 100 }, focus: '55% 70%' },
     { id: 'droem', kind: 'screen', src: HERO.secondScreens[1].src, alt: HERO.secondScreens[1].alt, tone: 'rose' },
-    { id: 'hjem', kind: 'screen', src: '/site/app/hjem-top-uden-beta.webp', alt: HERO.mainScreens[0].alt, tone: 'mint' },
+    { id: 'hjem', kind: 'screen', src: HERO.mainScreens[0].src, alt: HERO.mainScreens[0].alt, tone: 'mint' },
     { id: 'energi', kind: 'screen', src: HERO.secondScreens[2].src, alt: HERO.secondScreens[2].alt, tone: 'sky' },
     { id: 'besked', kind: 'note', title: 'Altid Hjem', time: 'nu', body: 'Jeres faste udgifter er faldet med 380 kr. siden sidste måned!', action: 'Se budget', tone: 'mint' },
     { id: 'elbil', kind: 'photo', src: '/site/gallery/galleri-elbil.webp', alt: 'En elbil lades op ved huset', crop: { x: -72.01, y: 0, w: 280.03, h: 100 }, focus: '40% 50%' },
     { id: 'strand', kind: 'photo', src: '/site/gallery/galleri-strand-hd.webp', alt: 'En familie går langs vandkanten på stranden', crop: { x: -44.93, y: -0.17, w: 219.96, h: 119.36 }, focus: '45% 50%', plain: true },
-    { id: 'madplan', kind: 'screen', src: '/site/app/mad-meal_plan-uden-beta.webp', alt: HERO.secondScreens[0].alt, tone: 'lavender' },
+    { id: 'madplan', kind: 'screen', src: HERO.secondScreens[0].src, alt: HERO.secondScreens[0].alt, tone: 'lavender' },
     { id: 'tacos', kind: 'plate', plate: 0, tone: 'honey' },
-    { id: 'okonomi', kind: 'screen', src: '/site/app/okonomi-top-uden-beta.webp', alt: HERO.mainScreens[1].alt, tone: 'lavender' },
+    { id: 'okonomi', kind: 'screen', src: HERO.mainScreens[1].src, alt: HERO.mainScreens[1].alt, tone: 'lavender' },
     // Thor's addition in Figma (15/11), the phone's rows only.
     { id: 'sofa', kind: 'photo', src: '/site/gallery/galleri-sofa.webp', alt: 'En pige med høretelefoner ligger i sofaen med en tablet', crop: { x: 0, y: 0, w: 100, h: 100 }, focus: '50% 60%' },
   ],
@@ -425,6 +427,231 @@ export const OFFER_POPUP = {
   // The photo is a real receipt from the app (Thor's own, 19/11), so screen readers get it too.
   photo: 'En telefon med Altid Hjem, der viser samme strøm til en lavere pris: I sparer ca. 353 kr. om året med Altid Energi.',
 } as const
+
+// Altid Energi's December offer (lib/energi-offer.ts): these stand in for the texts above until
+// 31 December 2026 at 23:59, in the card on the Energi block, the slim card at the side and the
+// pop-up. Never "kun i december" (the friend invitation gives 3 months all year) and never "gratis
+// strøm": only the subscription is free.
+export const DECEMBER_OFFER = {
+  badge: '3 mdr. gratis elabonnement',
+  ends: 'Slutter om',
+  fine: 'Derefter fra 18\u00a0kr. om måneden.',
+  side: { badge: '3 måneder gratis', title: 'Elabonnement hos\u00a0Altid Energi' },
+  popup: {
+    title: 'Altid Energi: 3\u00a0måneders gratis elabonnement med appen',
+    terms: 'For nye kunder, der tilmelder sig i appen senest 31.\u00a0december 2026. Derefter fra 18\u00a0kr. om måneden.',
+  },
+  clock: {
+    label: 'Tilbuddet slutter om',
+    units: { days: ['dag', 'dage'], hours: ['time', 'timer'], minutes: ['minut', 'minutter'], seconds: ['sekund', 'sekunder'], min: ['min.', 'min.'], sec: ['sek.', 'sek.'] },
+  },
+} as const
+
+// The Meta ads' page for the December offer (/december, app/december/page.tsx). The headline, the
+// deadline and the terms are the ads' own words (5 Dec 2026), the terms word for word. From
+// 1 January it shows the standing offer, as the front page does (ENERGI_OFFER).
+export const DECEMBER_PAGE = {
+  meta: {
+    title: 'Altid Energi: 3 måneders gratis elabonnement med Altid Hjem',
+    description: 'Tilmeld dig Altid Energi via Altid Hjem senest 31. december, og få 3 måneders gratis elabonnement. Hent appen gratis i App Store og Google Play.',
+    standingTitle: 'Altid Energi: Første måned gratis med Altid Hjem',
+    standingDescription: 'Bliv kunde hos Altid Energi via Altid Hjem, og få den første måned af elabonnementet gratis. Hent appen gratis i App Store og Google Play.',
+  },
+  title: '3\u00a0måneders gratis elabonnement',
+  deadline: 'Tilmeld dig senest 31.\u00a0december',
+  // The hero's two phones (Thor 5 Dec 2026: "only energi related screenshots and the bill saving"):
+  // the big one Energi in the app, the small one the saving and the new agreement. The saving's
+  // 601 kr. is the Meta ad film's own example (Norlys, 4.000 kWh).
+  mainScreens: [
+    // The front page's Energi screen, with an alt text that keeps the campaign's copy rules (no "billigst").
+    { src: HERO.secondScreens[2].src, alt: 'Energi i appen: 1,44 kr. pr. kWh lige nu, og hvornår strømmen koster mindst i morgen.' },
+    { src: '/site/app/energi-saldo.webp', alt: 'Altid Energi i appen: 240 kr. på saldoen, forbruget måned for måned og en besked om, at forskellen udlignes ved næste indbetaling.' },
+  ],
+  // The notifications that come in beside the hero's phone (DecemberNotes), in the app's own
+  // words for its tips (energiHomeSmartTipTitle, onboardingNotificationsTipPreviewBody):
+  // when power costs least and what to run then.
+  notes: [
+    { note: 'Tænd opvaskemaskinen kl. 14, spar 4 kr.', action: 'Påmind mig', done: 'Vi siger til kl. 14.' },
+    { note: 'Strømmen er billigst i nat kl. 2-5. Sæt elbilen til opladning der.', action: 'Påmind mig', done: 'Vi siger til kl. 2.' },
+    { note: 'Dyr strøm kl. 17-20. Vent med vasketøjet til efter kl. 20.', action: 'Påmind mig', done: 'Vi siger til kl. 20.' },
+    { note: 'Kør vaskemaskinen kl. 13 i morgen, spar 3 kr.', action: 'Påmind mig', done: 'Vi siger til i morgen kl. 13.' },
+  ],
+  // The hero's small phone, and the first one the bill check's photo too (BillCheck).
+  secondScreens: [
+    { src: '/site/app/energi-besparelse.webp', alt: 'Samme strøm, lavere pris: Norlys mod Altid Energi pr. år, 817 kr. mod 216 kr. I sparer ca. 601 kr., med 3 mdr. gratis abonnement.' },
+    { src: '/site/app/energi-forbind.webp', alt: 'Forbind din nye elaftale: ordrebekræftelsen fra Altid Energi og knappen til at åbne mailen.' },
+  ],
+  // From 1 January the saving screen without the 3 months: the pop-up's receipt with its first
+  // month free (DecemberPhones, BillCheck).
+  standingSaving: { src: '/site/app/energi-besparelse-standing.webp', alt: 'Samme strøm, lavere pris: Andel Energi mod Altid Energi pr. år, 569 kr. mod 216 kr. I sparer ca. 353 kr., med 1. md. gratis abonnement.' },
+  // Under the store buttons until 31 December, for those who would rather not use the app (Thor
+  // 5 Dec 2026): Altid Energi's own form for the 3 months, filled in by hand.
+  direct: { question: 'Vil du hellere tilmelde dig direkte?', link: 'Gå til tilmeldingen', href: 'https://tilmeld.altidenergi.dk/signup/altid-hjem-3m-saeraftale' },
+} as const
+
+// The December page's step guide (DecemberSteps), told around the offer (Thor 5 Dec 2026: "Hent
+// appen, Forbind banken, Se din personlige besparelse, Få 3 måneders gratis elabonnement"). The
+// front page's photos and screen masks (by step number), with Energi's screens in steps 03 and
+// 04. From 1 January step 04 and the heading say the standing offer.
+export const DECEMBER_STEPS = {
+  title: 'Fire trin til 3\u00a0måneders gratis elabonnement',
+  standingTitle: 'Fire trin til gebyrfri strøm',
+  steps: [
+    STEPS.steps[0],
+    // The start flow's own bank step (the app's golden connect_bank_alone, with the status bar of a
+    // simulator capture): what the bank shows you, the saving still to find and the MitID button.
+    // Its card in focus says "Elregningen steg 112 kr." with "Skift" instead of the app's fitness
+    // example (Thor 6 Dec 2026: about power), rendered by the app with those words.
+    {
+      ...STEPS.steps[1],
+      screens: ['/site/app/energi-forbind-banken.webp'],
+      body: 'Log ind med MitID. Så kan appen se, hvad du betaler for strøm i dag.',
+      alt: 'To hænder holder telefonen med Altid Hjem: Spar ? kr. om året. Forbind banken sikkert via Subaio, godkendt af Finanstilsynet, og knappen Forbind bank med MitID.',
+    },
+    {
+      ...STEPS.steps[2],
+      screens: ['/site/app/energi-besparelse.webp'],
+      title: 'Se din personlige besparelse',
+      body: 'Appen regner ud, hvad du sparer om året hos Altid Energi i forhold til dit elselskab i dag.',
+      alt: 'En hånd holder telefonen med Altid Hjem: samme strøm, lavere pris, Norlys mod Altid Energi. I sparer ca. 601 kr. om året.',
+    },
+    // Thor 6 Dec 2026: not the front page's couple; one phone, with Energi in the app as you see it
+    // every day, the price right now and when power costs least. The photo is from the same series
+    // as the other steps (round 8's sofa photo: the same woman and home, over her shoulder), closer
+    // on the phone and warmer, as the others (Thor 6 Dec 2026).
+    {
+      ...STEPS.steps[3],
+      // The screen is baked into this photo (trin4_bake.py in the session's notes folder: true
+      // perspective, sharp), as step 01's is, so no screen is laid on it here.
+      photo: '/site/people/trin-4-energi.webp',
+      photoFocus: '62% 50%',
+      screens: [],
+      title: 'Få 3\u00a0måneders gratis elabonnement',
+      body: 'Bliv kunde hos Altid Energi direkte i appen senest 31.\u00a0december.',
+      alt: 'En kvinde i sofaen holder telefonen med Altid Hjem: Energi i appen, 1,44 kr. pr. kWh lige nu, og hvornår strømmen koster mindst i morgen.',
+    },
+  ],
+  standingStep3: {
+    screens: ['/site/app/energi-besparelse-standing.webp'],
+    alt: 'En hånd holder telefonen med Altid Hjem: samme strøm, lavere pris, Andel Energi mod Altid Energi. I sparer ca. 353 kr. om året.',
+  },
+  standingStep4: { title: 'Bliv kunde hos Altid Energi', body: 'Direkte i appen, med den første måned af elabonnementet gratis.' },
+} as const
+
+// The bill check on the December page (BillCheck, Thor 5 Dec 2026: Altid Energi's own bill check
+// rebuilt "without saving peoples PDF's", kept as simple and clean as theirs, in Altid Hjem's
+// look). The words are the tested prototype's (drafts/energi-december/regningstjek/index.html),
+// the layout Altid Energi's: the upload beside a phone with the saving, then "Ingen regning ved
+// hånden?" opening their calculator ("Vælg forbrug", the slider, "Vælg selskab", "Vælg produkt",
+// "Data fra uvildig 3. part"). No eyebrow, no extra words, no route to a person. Never "billigst"
+// or "gratis strøm"; where Altid Energi costs more, it says so.
+export const BILL_CHECK = {
+  title: 'Tjek din elregning',
+  body: 'Se på et øjeblik, hvad dit elselskab tager i tillæg og gebyrer, og hvad du kan spare hos Altid Energi.',
+  pick: 'Vælg din regning',
+  /** Shown only where a file can be dragged (a mouse), before the formats. */
+  drop: 'Eller træk den hertil.',
+  formats: 'PDF, foto eller screenshot.',
+  /** Step 02's table photo beside the upload, with the app's saving in the phone. */
+  photo: { n: '02', photo: '/site/people/trin-2-bord.webp', photoFocus: '67% 50%' },
+  photoAlt: 'To hænder holder telefonen med Altid Hjem.',
+  trust: ['Regningen bliver på din enhed', 'Gratis og uforpligtende'],
+  privacy: 'Vi læser regningen her i din browser. Den sendes ikke til os eller andre, og den gemmes ikke.',
+  reading: 'Læser din regning her på din enhed …',
+  failed: 'Vi kunne ikke læse filen. Prøv et skarpere foto, eller vælg selskab og forbrug selv.',
+  altidCustomer: 'Det ligner en regning fra Altid Energi. Så har du allerede strøm til indkøbspris.',
+  // Under the upload: opens the calculator in the photo's place.
+  noBill: 'Ingen regning ved hånden?',
+  open: 'Beregn manuelt',
+  usage: 'Vælg forbrug',
+  presets: [
+    { label: '1-2 personer i lejlighed', kwh: 3000 },
+    { label: '2-3 personer i hus op til 150 kvm', kwh: 5000 },
+    { label: '3-5 personer i hus over 150 kvm', kwh: 8000 },
+    { label: '4-6 personer i hus over 200 kvm', kwh: 12000 },
+  ],
+  yearly: 'Mit årlige forbrug',
+  company: 'Vælg selskab',
+  product: 'Vælg produkt',
+  companyMissing: 'Vi kunne ikke se selskabet. Vælg det her.',
+  productMissing: 'Vi kunne ikke se, hvilket produkt du har. Vælg det her.',
+  productGuess: 'Vi kunne ikke læse produktet, så vi har valgt det mest almindelige. Ret det, hvis det er et andet.',
+  yearOnBill: 'Årsforbruget står på regningen',
+  /** {kwh} and {days}: the bill's consumption and its period, made into a year. */
+  yearFromPeriod: '{kwh} kWh på {days} dage, regnet om til et år',
+  /** {kwh} and {days}: the period, when the bill's yearly figure did not fit it. */
+  yearUnsure: 'Regningen viser to tal, der ikke passer sammen, så vi har regnet året ud fra {kwh} kWh på {days} dage. Ret det, hvis det ikke passer.',
+  /** {kwh}: the consumption read, when the period is not on the bill. */
+  periodQuestion: 'Vi læste {kwh} kWh, men ikke hvor lang tid det gælder. Er det for',
+  periods: [
+    { months: 1, label: '1 måned' },
+    { months: 3, label: '3 måneder' },
+    { months: 12, label: 'et helt år' },
+  ],
+  /** {kwh} and {period}: the answer to the period question, made into a year. */
+  yearFromAnswer: '{kwh} kWh for {period}, regnet om til et år',
+  kwhMissing: 'Vi kunne ikke se dit forbrug. Brug skyderen, eller vælg din bolig.',
+  /** A yearly figure below 500 or above 50.000 kWh: not a home's year, so taken as misread. */
+  kwhOff: 'Forbruget ligner ikke et års forbrug i et hjem, så vi har nok læst forkert. Brug skyderen, eller vælg din bolig.',
+  prompt: 'Vælg dit elselskab, så regner vi efter.',
+  usagePrompt: 'Vælg dit forbrug, så regner vi efter.',
+  table: { perYear: 'Pr. år', surcharge: 'Tillæg til spotpris', trading: 'Handelsomkostninger', payment: 'Betalingsservice', subscription: 'Abonnement', power: 'Selve strømmen', same: 'den samme', total: 'I alt' },
+  saving: 'Du sparer ca.',
+  perYearUnit: 'kr. om året',
+  /** {company}: where Altid Energi does not come out cheaper. */
+  notCheaper: 'Med dit forbrug er Altid Energi ikke billigere end {company} på tillæg og abonnement. Du kan stadig følge elprisen time for time i Altid Hjem.',
+  thirdParty: 'Data fra uvildig 3. part',
+  stromligning: { label: 'Strømligning', href: 'https://stromligning.dk' },
+  /** {date}: the price snapshot's date. */
+  source: 'Priser fra Strømligning via Altid Energi, {date}. Med moms. Spotpris, nettarif og elafgift er de samme hos alle selskaber og er ikke med.',
+  getApp: 'Hent Altid Hjem og få 3\u00a0måneders gratis elabonnement',
+  getAppStanding: 'Hent Altid Hjem og få den første måned gratis',
+} as const
+
+// The December page's FAQ (FaqSection with these questions), only about the campaign. Every answer
+// is said elsewhere already: the ads' terms (and the deck's terms for Mikkel), which the hero no
+// longer prints since the FAQ says them (Thor 6 Dec 2026),
+// the app's sign-up screens (drafts/energi-december/kilde/app-flow), Altid Energi's sign-up form
+// and altidenergi.dk. Left out until Altid Energi answers (the deck's open questions for Mikkel):
+// when the 3 months start, and whether a yes in December counts when MitID is approved in January.
+export const DECEMBER_FAQ: { title: string; items: readonly FaqItem[] } = {
+  title: 'Spørgsmål om tilbuddet',
+  items: [
+    {
+      q: 'Hvem kan få 3 måneders gratis elabonnement?',
+      a: 'Nye elkunder hos Altid Energi, der tilmelder sig via Altid Hjem senest 31. december 2026 kl. 23.59. Så er elabonnementet gratis de første 3 måneder.',
+    },
+    {
+      q: 'Hvad koster det efter de 3 måneder?',
+      a: 'Herefter koster elabonnementet fra 18 kr. om måneden afhængigt af forbrug (18 kr. op til 5.000 kWh om året). Du betaler fortsat for strøm, nettarif, afgifter og moms. Der er ingen binding.',
+    },
+    {
+      q: 'Kan jeg få tilbuddet, hvis jeg allerede er kunde hos Altid Energi?',
+      a: 'Nej, tilbuddet er til nye elkunder. Er du allerede kunde, kan du forbinde din konto i appen og se dit forbrug og dine priser dér.',
+    },
+    {
+      q: 'Hvorfor skal jeg forbinde banken?',
+      a: 'Så kan appen finde dine betalinger til dit elselskab og regne din personlige besparelse ud. Du logger ind med MitID, og det er frivilligt. Vi kan kun læse dine transaktioner og kan aldrig flytte dine penge.',
+    },
+    {
+      q: 'Hvad er min personlige besparelse?',
+      a: 'Det, du sparer om året i tillæg, gebyrer og abonnement hos Altid Energi i forhold til dit elselskab i dag, regnet ud fra dine betalinger og priser fra Strømligning. Selve strømmen koster det samme. Det er et skøn, og din besparelse kan blive en anden.',
+    },
+    {
+      q: 'Hvordan bliver jeg kunde?',
+      a: 'Du tilmelder dig via Altid Hjem og bekræfter med MitID. Altid Energi klarer resten, også opsigelsen hos dit nuværende elselskab, når du bliver boende.',
+    },
+    {
+      q: 'Kan jeg tilmelde mig uden appen?',
+      a: 'Ja, du kan også tilmelde dig direkte hos Altid Energi.',
+      link: { text: 'tilmelde dig direkte hos Altid Energi', href: DECEMBER_PAGE.direct.href },
+    },
+    {
+      q: 'Kan jeg opsige igen?',
+      a: 'Ja. Der er ingen binding hos Altid Energi, så du kan skifte, når du vil.',
+    },
+  ],
+}
 
 export const LEAVE = {
   title: 'Gå ikke glip af overblikket over hjemmets økonomi',

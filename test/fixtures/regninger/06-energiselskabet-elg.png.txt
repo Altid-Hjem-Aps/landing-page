@@ -1,0 +1,29 @@
+ENERGISELSKABET ELG
+Fakturadato: 03.12.2024
+Forfaldsdato: 01.01.2025
+Faktura nr:
+LSE Side: 2af 2
+see
+Specifikation
+Måler
+Installationsadresse: JRO, Webaccesskode: Cece
+Aftagenummer: DK KKK KKK Arligt estimeret forbrug: xxx x4
+Malernummer: <<
+Energiselskabet Elg ApS beregner dit forbrug for den kommende periode
+Periode 01.01.2025 til 31.01.2025 Mængde Enhedspris Pris i DKK
+Strøm til indkøbspris 991 kWh 200,00 øre/kWh 1.981,87
+Abonnement 1,00 måned 23,20 kr/måned 23,20
+Betalingsgebyr 1,00 måned 7,80 kr/måned 7,80
+Moms (25 %) 503,22
+Afgifter og skatter til nethåndtering
+og staten
+Aconto Reduceret elafgift 658 kWh 0,80 øre/kWh 5,26
+Aconto Transmissions nettarif 991 kWh 6,10 øre/kWh 60,45
+Aconto Systemtarif 991 kwh 7,40 øre/kWh 73,33
+Aconto TSO - System Abonnement 1,00 måned 15,17 kr/måned 15,17
+Aconto Nettarif C 991 kwh 30,76 øre/kWh 304,80
+Aconto Net abo C forbrug skabelon 1,00 måned 40,00 kr/måned 40,00
+Aconto Elafgift 333 kWh 72,00 øre/kWh 239,90
+Moms (25 %) 184,72
+Samlet for perioden DKK 3.439,72
+Gennemsnitspris 3,47 kr. pr. kWh. inkl. moms

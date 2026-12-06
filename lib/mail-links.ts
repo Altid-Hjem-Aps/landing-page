@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import { APP_STORE_PROVIDER_TOKEN, APP_STORE_URL, PLAY_STORE_URL } from '@/lib/store-links'
+import { APP_STORE_PROVIDER_TOKEN, APP_STORE_REVIEW_APP_URL, APP_STORE_URL, PLAY_STORE_URL, appStoreReviewUrl } from '@/lib/store-links'
 
 // Tracked links in the Altid Hjem launch mails (ALT-605).
 //
@@ -34,7 +34,24 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // waitlist without an account, h1b ("Nyt i version 1.1") to people with one.
 // Each has one button per place that follows the phone (open, end) and a QR
 // code on desktop (qr): see MAIL_LINK_OVERRIDES. Counted as hard-launch.
-export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b'] as const
+// af1 and af2 (30 Nov 2026, AF-142) mail the Altid Forsikring waitlist again:
+// af1 "Nu virker dit forsikringstjek" (day 0), af2 the day 3 reminder "Dit
+// forsikringstjek venter stadig". Each has one button (open), the hero image
+// (header), a QR code on desktop (qr) and the pink Tryg card (tryg); af1 also
+// has the three steps image (steps). All follow the phone: see
+// MAIL_LINK_OVERRIDES. Counted as forsikringstjek-igen, not as a launch mail.
+// n1 and n1t are the NPS mails of Dec 2026 (the answers are stored by the Hjem API): n1 is the news
+// mail with the question (its numbers go to /anbefal/<n>, not through here). n1 is sliced into
+// one picture per block, each with its own link to the store of the phone: header (the generic
+// header code every mail has), open, budget, navigation, tryg, energi and end. It has no QR code.
+// n1t is the thank-you mail to people who gave 9 or 10 and did not rate the app (bedom to the
+// store of the phone, del to the share page). Counted as nps.
+// vl1 is the mail of Dec 2026 to the people on the altidhjem.dk and altidmad.dk waitlists who have no
+// account and said yes to news about Altid Hjem: one picture per block as in n1, and a share button
+// (del) instead of the question. Counted as venteliste-dec.
+// vm1 goes to those on the same waitlists who said yes to news about Altid Mad only, so it has
+// food blocks and nothing else. Counted as venteliste-dec too.
+export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1', 'vm1'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
 
 export type Store = 'appstore' | 'play'
@@ -63,8 +80,10 @@ const MAIL_SET = new Set<string>(MAIL_CODES)
 const LINK_SET = new Set<string>(LINK_CODES)
 
 /** A link that only one mail has. `phone`: the store of the phone, with that
- * mail's campaign, like the header image. `web`: a fixed page on the site. */
-export type LinkOverride = { kind: 'phone' } | { kind: 'web'; url: string }
+ * mail's campaign, like the header image; with `review`, the App Store opens
+ * its write-a-review sheet (Play has no review deep link: its listing). `web`:
+ * a fixed page on the site. */
+export type LinkOverride = { kind: 'phone'; review?: true } | { kind: 'web'; url: string }
 
 /**
  * Links that exist for one mail only, keyed by mail code, then link code.
@@ -88,6 +107,17 @@ const HARD_LAUNCH_LINKS: Readonly<Record<string, LinkOverride>> = {
   qr: { kind: 'phone' },
 }
 
+/** The Forsikring waitlist mails' button (open), desktop QR code (qr), the
+ * three steps image (steps, af1 only) and the pink Tryg card (tryg), each its
+ * own link so a tap on a picture is counted apart from the button (1 Dec 2026).
+ * One object, so af1 and af2 never drift apart. They have no end button. */
+const FORSIKRINGSTJEK_LINKS: Readonly<Record<string, LinkOverride>> = {
+  open: { kind: 'phone' },
+  qr: { kind: 'phone' },
+  steps: { kind: 'phone' },
+  tryg: { kind: 'phone' },
+}
+
 export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Record<string, LinkOverride>>>>> = {
   m0: {
     open: { kind: 'phone' },
@@ -97,6 +127,76 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
   // (end) and the desktop QR code (qr), all to the store of the phone.
   h1a: HARD_LAUNCH_LINKS,
   h1b: HARD_LAUNCH_LINKS,
+  // The Forsikring waitlist mails of 30 Nov 2026 (AF-142): the button under
+  // the intro (open), the desktop QR code (qr), the steps image (steps) and the
+  // Tryg card (tryg), all to the store of the phone.
+  af1: FORSIKRINGSTJEK_LINKS,
+  af2: FORSIKRINGSTJEK_LINKS,
+  // The NPS news mail, one picture per block, every one to the store of the phone: the button
+  // under the intro (open), the Budget, Navigation, Altid Forsikring (Tryg) and Altid Energi
+  // blocks (budget, navigation, tryg, energi: the app is where a member uses them) and the end
+  // button (end). The header picture uses the generic `header` code, valid on every mail, so it
+  // is not listed here. The desktop QR codes under the intro and the end button (qr), as in
+  // Figma's desktop frame (1 Dec 2026), go to the store of the phone that scans them. In an object of its own, so a change to
+  // one campaign's links never moves another's.
+  n1: {
+    open: { kind: 'phone' },
+    qr: { kind: 'phone' },
+    budget: { kind: 'phone' },
+    navigation: { kind: 'phone' },
+    tryg: { kind: 'phone' },
+    energi: { kind: 'phone' },
+    end: { kind: 'phone' },
+  },
+  // The NPS thank-you mail: "Bedøm Altid Hjem" to the store of the phone, on the App Store
+  // straight to the write-a-review sheet like the /anbefal page, the QR code a computer shows
+  // (qr) to the same place on the phone that scans it, and the share block to /del with via=nps
+  // (the /del page counts the share itself).
+  n1t: {
+    bedom: { kind: 'phone', review: true },
+    qr: { kind: 'phone', review: true },
+    del: { kind: 'web', url: 'https://www.altidhjem.dk/del?via=nps' },
+  },
+  // The waitlist mail: every block and button to the store of the phone, with this mail's own
+  // campaign in the store (ah_1_mail_vl1), and the share block to /del with via=venteliste-dec.
+  vl1: {
+    open: { kind: 'phone' },
+    qr: { kind: 'phone' },
+    budget: { kind: 'phone' },
+    mad: { kind: 'phone' },
+    navigation: { kind: 'phone' },
+    tryg: { kind: 'phone' },
+    energi: { kind: 'phone' },
+    end: { kind: 'phone' },
+    del: { kind: 'web', url: 'https://www.altidhjem.dk/del?via=venteliste-dec' },
+  },
+  // The food-only waitlist mail: the plan (madplan), the shopping list (indkob) and the dish picker
+  // (mad), all to the store of the phone.
+  vm1: {
+    open: { kind: 'phone' },
+    qr: { kind: 'phone' },
+    madplan: { kind: 'phone' },
+    indkob: { kind: 'phone' },
+    mad: { kind: 'phone' },
+    end: { kind: 'phone' },
+  },
+}
+
+/**
+ * The n1 answer codes, svar-0 to svar-10: one per number in the NPS question. They are not /m
+ * links: the numbers link to /anbefal/<n> (proxy.ts), and the answer route (app/api/nps/answer)
+ * counts the tap as n1/svar-<n> once the Hjem API has stored the answer. So they are in neither
+ * LINK_CODES nor MAIL_LINK_OVERRIDES: /m/n1/svar-<n> stays an unknown link (to the store of the
+ * phone, X-Altid-Mail-Link: invalid). Never remove a code: the admin's mail funnel reads them.
+ */
+export const NPS_ANSWER_LINK_CODES: readonly string[] = Array.from({ length: 11 }, (_, n) => `svar-${n}`)
+
+/** The answer code of a score from 0 to 10. Throws for anything else: the answer route only
+ * counts a score it has already checked. */
+export function npsAnswerLinkCode(score: number): string {
+  const code = Number.isInteger(score) ? NPS_ANSWER_LINK_CODES[score] : undefined
+  if (code === undefined) throw new Error(`no NPS answer code for score ${score}`)
+  return code
 }
 
 function overrideFor(mail: string, link: string): LinkOverride | undefined {
@@ -130,6 +230,15 @@ export function storeOfLink(link: string): Store | null {
   return null
 }
 
+/** The write-a-review sheet for a mail's link. An iPhone or iPad gets the App Store app's own
+ * scheme, since an https link from a mail app can land on the listing without the sheet. It
+ * carries no campaign: the person already has the app, and the tap is counted here. Any other
+ * device has no app for that scheme, so it gets the web listing (an iPad that reports a Mac user
+ * agent too: only a script could tell it from a Mac). */
+function reviewUrl(storeUrl: string, userAgent: string | null): string {
+  return userAgent && /iphone|ipad|ipod/i.test(userAgent) ? APP_STORE_REVIEW_APP_URL : appStoreReviewUrl(storeUrl)
+}
+
 function storeForDevice(userAgent: string | null): Store {
   return userAgent && /android/i.test(userAgent) ? 'play' : 'appstore'
 }
@@ -152,15 +261,24 @@ export function storeUrl(store: Store, mail: string, link: string): string {
 }
 
 /** The Amplitude `campaign` of a tap. ALT-605's mails and the invite link
- * are `alt605`, and so is an unknown code (as before). A hard launch code
- * gets one line here. */
+ * are `alt605`, and so is an unknown code (as before). A code of a later
+ * campaign gets one line here: the hard launch, the Forsikring waitlist
+ * mails of AF-142 (forsikringstjek-igen, the same name as their Resend tag),
+ * the NPS mails (nps) and the waitlist mails of Dec 2026 (venteliste-dec).
+ */
 const CAMPAIGN_OF_MAIL: Readonly<Partial<Record<MailCode, string>>> = {
   'li-werner': 'hard-launch',
   h1a: 'hard-launch',
   h1b: 'hard-launch',
+  af1: 'forsikringstjek-igen',
+  af2: 'forsikringstjek-igen',
+  n1: 'nps',
+  n1t: 'nps',
+  vl1: 'venteliste-dec',
+  vm1: 'venteliste-dec',
 }
 
-export function mailCampaign(mail: string): string {
+function mailCampaign(mail: string): string {
   return Object.hasOwn(CAMPAIGN_OF_MAIL, mail) ? CAMPAIGN_OF_MAIL[mail as MailCode]! : 'alt605'
 }
 
@@ -184,7 +302,24 @@ export function resolveMailLink(rawMail: string, rawLink: string, userAgent: str
     return { mail, link, valid, store: 'web', location: override.url }
   }
   const store = storeOfLink(link) ?? storeForDevice(userAgent)
-  return { mail, link, valid, store, location: storeUrl(store, mail, link) }
+  const location = storeUrl(store, mail, link)
+  const review = override?.kind === 'phone' && override.review === true && store === 'appstore'
+  return { mail, link, valid, store, location: review ? reviewUrl(location, userAgent) : location }
+}
+
+/** The properties of a MAIL_LINK_EVENT, from what the tap resolved to. The one place they are
+ * built, so a tap on /m/<mail>/<link> and an NPS answer (counted as the tap on its number) are
+ * counted with the same properties. */
+export function mailLinkEventProps(target: Pick<MailLink, 'mail' | 'link' | 'store' | 'valid'>): Record<string, string | boolean> {
+  return {
+    campaign: mailCampaign(target.mail),
+    mail: target.mail,
+    link: target.link,
+    mail_link: `${target.mail}/${target.link}`,
+    store: target.store,
+    valid: target.valid,
+    env: process.env.VERCEL_ENV ?? 'development',
+  }
 }
 
 /**

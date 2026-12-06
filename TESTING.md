@@ -25,6 +25,7 @@ A PR can't merge green with failing tests or a broken build.
 - **Unit tests** — pure functions in `lib/` (e.g. `test/survey-token.test.ts`).
 - **Component/page tests** — render App Router pages and components with Testing Library (e.g. `test/slet-konto.test.tsx`). Mock client components with browser-only side effects (Nav, Amplitude).
 - **Smoke/E2E** — not set up yet; the dev-server + Playwright screenshot flow is run manually via /verify or /design-review.
+  QA of the NPS page (`/anbefal/<n>`) needs a real browser profile: the page refuses an automated browser (`navigator.webdriver`), and the answer route refuses a user agent with "headless" in it, so a headless or driven browser only ever sees "Vi kunne ikke gemme dit svar".
 
 ## Conventions
 

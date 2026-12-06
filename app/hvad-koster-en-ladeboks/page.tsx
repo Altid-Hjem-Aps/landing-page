@@ -251,7 +251,7 @@ export default function HvadKosterEnLadeboks() {
         </p>
         <GuideApp
           tone="sky"
-          src="/site/app/energi-home.webp"
+          src="/site/app/energi-home-hub.webp"
           alt="Energi i Altid Hjem: elprisen lige nu, priserne time for time med den billigste time markeret, og forbruget de seneste tre måneder"
           caption="I appen: elprisen time for time med den billigste time markeret, og husstandens forbrug de seneste måneder."
         />

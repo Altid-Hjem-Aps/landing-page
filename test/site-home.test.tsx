@@ -134,6 +134,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
@@ -170,6 +171,14 @@ describe('the page', () => {
       'Social',
       'Hent appen',
     ])
+  })
+
+  // Steps and HeroOrbit take props for the December page (only Energi circling, no Psst there):
+  // the front page keeps its four services and its Psst.
+  it('circles all four services in the hero and keeps the steps’ Psst', async () => {
+    const { container } = render(await Home())
+    expect([...container.querySelectorAll('.h-orb img')].map((img) => img.getAttribute('src'))).toHaveLength(4)
+    expect(container.textContent).toContain(PSST)
   })
 
   it('has no banned word, no dash, no service outside the app and no invented proof', async () => {
@@ -409,6 +418,8 @@ describe('what is in the app', () => {
   })
 
   it('shows Energi with the question, its screen and the first month free as a link to the visitor’s app store', async () => {
+    // The standing offer; December's own is in test/december-offer.test.tsx.
+    vi.setSystemTime('2027-01-05T12:00:00+01:00')
     const { container } = render(await Home())
     const card = within(container.querySelector('#energi') as HTMLElement)
     expect(card.getByRole('heading', { level: 3 })).toHaveTextContent('“Hvornår skal opvasken sættes over?”')

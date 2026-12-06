@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { storeLink } from '@/lib/store-links'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -126,6 +127,10 @@ describe('the sticky QR code', () => {
 })
 
 describe('the Altid Energi offer over the Energi card’s phone', () => {
+  // The standing offer; December's own is in test/december-offer.test.tsx.
+  beforeEach(() => void vi.setSystemTime('2027-01-05T12:00:00+01:00'))
+  afterEach(() => void vi.useRealTimers())
+
   const OFFER_TEXT = ['Bliv kunde hos Altid Energi', 'Gebyrfri strøm til indkøbspris', 'Første måned gratis', '100 % rabat på elabonnementet den første måned, når du bliver kunde via Altid Hjem.']
 
   it('is a link to the visitor’s app store, with its fine print, on a phone', () => {
@@ -300,7 +305,7 @@ describe('the final block’s store pills', () => {
 })
 
 describe('the final block’s gallery', () => {
-  it('is Thor’s Figma frame on a computer: every tile at his place, the screens without their beta badge', () => {
+  it('is Thor’s Figma frame on a computer: every tile at his place, each screen with its own picture', () => {
     const { container } = renderFinal()
     const tiles = Array.from(container.querySelectorAll<HTMLElement>('.e-tile[data-view="wall"]'))
     expect(tiles.map((t) => t.dataset.tile)).toEqual(['bamse', 'familie', 'maleri', 'droem', 'hjem', 'energi', 'besked', 'elbil', 'strand', 'madplan', 'tacos', 'okonomi'])
@@ -309,9 +314,10 @@ describe('the final block’s gallery', () => {
     expect(at('madplan')).toEqual([1136, 358, 160, 320])
     expect(at('besked')).toEqual([446.8, 130.1, 329, 160])
     const sources = tiles.map((tile) => decodeURIComponent(tile.querySelector('img')?.getAttribute('src') ?? ''))
-    for (const screen of ['hjem-top', 'okonomi-top', 'mad-meal_plan']) {
-      expect(sources.some((src) => src.includes(`${screen}-uden-beta`))).toBe(true)
-      expect(sources.some((src) => src.includes(`${screen}.webp`))).toBe(false)
+    const screens = { hjem: 'hjem-top-hub', okonomi: 'okonomi-top-hub', madplan: 'mad-meal_plan-hub', energi: 'energi-home-hub', droem: 'droemme-detail-dec' }
+    for (const [id, file] of Object.entries(screens)) {
+      expect(sources[tiles.findIndex((t) => t.dataset.tile === id)]).toContain(`/site/app/${file}.webp`)
+      expect(existsSync(`public/site/app/${file}.webp`)).toBe(true)
     }
     expect(sources.filter((src) => src.includes('/site/plates/'))).toHaveLength(1)
     for (const tile of container.querySelectorAll('[data-view="wall"].e-screen')) expect(tile.getAttribute('data-tone')).toBeTruthy()

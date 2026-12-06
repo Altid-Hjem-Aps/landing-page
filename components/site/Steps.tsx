@@ -8,7 +8,21 @@ import { STEPS } from './copy'
 import GetAppButton from './GetAppButton'
 import { STEP_SCREENS, STEP_VIEW } from './stepScreens'
 
-type Step = (typeof STEPS.steps)[number]
+/** One step: its number (which also picks the photo's screen masks in stepScreens.ts), photo,
+ * the app screens laid on it, tone, title, body and the photo's alt text. */
+export type Step = {
+  n: string
+  photo: string
+  photoFocus: string
+  screens: readonly string[]
+  tone: string
+  title: string
+  body: string
+  alt: string
+}
+/** The block's heading and its four steps: the front page's STEPS, or a page's own (the December
+ * page's, DecemberSteps). */
+export type StepsCopy = { title: string; steps: readonly Step[] }
 
 // One step photo with its app screens. The photo is exported without a screen (step 1 has its
 // own baked in); the screenshot is laid on here, in an SVG that shares the photo's box, so a
@@ -16,9 +30,27 @@ type Step = (typeof STEPS.steps)[number]
 // sized to cover its slot and placed by photoFocus the way object-fit and object-position
 // would, and the SVG scales with it. Each display has Thor's mask from the PSD and a mesh of
 // triangles that puts the screenshot in the phone's perspective (stepScreens.ts).
-function StepPhoto({ step, slot, alt, sizes, quality, shown }: { step: Step; slot: 'inline' | 'visual'; alt: string; sizes: string; quality: number; shown?: boolean }) {
+// The bill check (BillCheck) shows step 02's photo with its own screen, as slot 'bill': the slot
+// also names the masks, so the two copies of the photo on one page do not share an id.
+export function StepPhoto({
+  step,
+  slot,
+  alt,
+  sizes,
+  quality,
+  shown,
+}: {
+  step: Pick<Step, 'n' | 'photo' | 'photoFocus' | 'screens'>
+  slot: 'inline' | 'visual' | 'bill'
+  alt: string
+  sizes: string
+  quality: number
+  shown?: boolean
+}) {
   const [fx, fy] = step.photoFocus.split(' ')
-  const displays = STEP_SCREENS[step.n] ?? []
+  // Only the displays that get a screen: a page's own photo for a step (the December page's 04,
+  // its screen baked in) has none of the front page's masks.
+  const displays = (STEP_SCREENS[step.n] ?? []).slice(0, step.screens.length)
   return (
     <div className={slot === 'visual' ? 'st-frame st-photo' : 'st-frame'} data-shown={shown ? 'true' : undefined} style={{ '--fx': fx, '--fy': fy } as CSSProperties}>
       <Image src={step.photo} alt={alt} fill sizes={sizes} quality={quality} />
@@ -27,7 +59,13 @@ function StepPhoto({ step, slot, alt, sizes, quality, shown }: { step: Step; slo
           {displays.map((display, k) => {
             const id = `st-${slot}-${step.n}-${k}`
             // a 640 px wide copy is enough for a phone in a photo, and scales down cleanly
-            const href = getImageProps({ src: step.screens[k], alt: '', width: 320, height: 694, quality: 90 }).props.src
+            const href = getImageProps({
+              src: step.screens[k],
+              alt: '',
+              width: 320,
+              height: 694,
+              quality: 90,
+            }).props.src
             const { mask } = display
             return (
               <g key={id}>
@@ -165,7 +203,9 @@ const PAST_STEPS = 0.985
 // step from one to four while the photo changes with it. Each photo is seen from the user's
 // side: a hand holding a phone with that step's screen in it. Clicking a step scrolls to it.
 // On a phone the steps stack, each open with its own photo.
-export default function Steps() {
+/** `psst`: step 03's "Psst" icon and step 04's partner (the front page's story); off where the
+ * steps tell another story. */
+export default function Steps({ copy = STEPS, psst = true }: { copy?: StepsCopy; psst?: boolean } = {}) {
   const [active, setActive] = useState(0)
   const [pastSteps, setPastSteps] = useState(false)
   const [psstNarrow, setPsstNarrow] = useState(false)
@@ -176,11 +216,12 @@ export default function Steps() {
 
   // On a phone: step 03's photo at least 60 % in view.
   useEffect(() => {
+    if (!psst) return
     const photo = psstPhoto.current as HTMLDivElement
     const watch = new IntersectionObserver(([entry]) => setPsstNarrow(entry.intersectionRatio >= 0.6), { threshold: [0, 0.6, 1] })
     watch.observe(photo)
     return () => watch.disconnect()
-  }, [])
+  }, [psst])
 
   useEffect(() => {
     let frame = 0
@@ -192,12 +233,12 @@ export default function Steps() {
       const travel = box.height - window.innerHeight
       if (travel <= 0) return
       const progress = Math.min(0.999, Math.max(0, -box.top / travel))
-      const step = Math.floor(progress * STEPS.steps.length)
+      const step = Math.floor(progress * copy.steps.length)
       setActive(step)
       // Folded, a step opens as the visitor scrolls while the block holds still in the window.
       // Each step once per page view; one not sent before consent goes out when seen again.
       const holding = box.top <= 0 && box.bottom >= window.innerHeight
-      if (holding && readFolded() && !opened.current.has(step) && trackEvent('Step Opened', { step: STEPS.steps[step].n })) {
+      if (holding && readFolded() && !opened.current.has(step) && trackEvent('Step Opened', { step: copy.steps[step].n })) {
         opened.current.add(step)
       }
       // The block starts to scroll away (the next section is coming): the icons leave.
@@ -214,7 +255,7 @@ export default function Steps() {
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
     }
-  }, [])
+  }, [copy.steps])
 
   const folded = useSyncExternalStore(subscribeFolded, readFolded, foldedOnServer)
 
@@ -230,18 +271,18 @@ export default function Steps() {
     const travel = el.offsetHeight - window.innerHeight
     if (travel <= 0) return
     const top = el.getBoundingClientRect().top + window.scrollY
-    window.scrollTo({ top: top + travel * ((i + 0.5) / STEPS.steps.length) })
+    window.scrollTo({ top: top + travel * ((i + 0.5) / copy.steps.length) })
   }
 
   return (
     <section ref={section} data-b="steps" className="sec st" aria-labelledby="st-title">
       <div className="st-stage">
         <h2 id="st-title" className="t-h2 st-title">
-          {STEPS.title}
+          {copy.title}
         </h2>
         <div className="st-left">
           <ol className="st-list">
-            {STEPS.steps.map((step, i) => (
+            {copy.steps.map((step, i) => (
               <li key={step.n} className="st-step" data-tone={step.tone} data-active={i === active ? 'true' : undefined}>
                 <h3 className="st-card-title">
                   <button
@@ -271,22 +312,22 @@ export default function Steps() {
                     ) : null}
                     <div className="st-inline" ref={i === PSST_STEP ? psstPhoto : undefined}>
                       <StepPhoto step={step} slot="inline" alt={step.alt} sizes="(max-width: 767px) 120vw, 1px" quality={75} />
-                      {i === PSST_STEP ? <Psst level={psstNarrow ? 1 : 0} /> : null}
+                      {psst && i === PSST_STEP ? <Psst level={psstNarrow ? 1 : 0} /> : null}
                     </div>
                   </div>
                 </div>
               </li>
             ))}
           </ol>
-          <Psst level={active === PSST_STEP ? 1 : active === PSST_STEP + 1 && !pastSteps ? 2 : 0} />
+          {psst ? <Psst level={active === PSST_STEP ? 1 : active === PSST_STEP + 1 && !pastSteps ? 2 : 0} /> : null}
         </div>
         <div className="st-visual" aria-hidden="true">
-          {STEPS.steps.map((step, i) => (
+          {copy.steps.map((step, i) => (
             <StepPhoto key={step.photo} step={step} slot="visual" alt="" sizes="(max-width: 767px) 1px, 70vw" quality={90} shown={i === active} />
           ))}
         </div>
         <p className="sr-only" aria-live="polite">
-          {STEPS.steps[active].alt}
+          {copy.steps[active].alt}
         </p>
       </div>
     </section>
