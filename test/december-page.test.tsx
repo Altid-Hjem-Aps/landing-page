@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import DecemberPage, { generateMetadata } from '@/app/december/page'
@@ -12,6 +13,7 @@ import { HERO } from '@/components/site/copy'
 import { MotionPrefs } from '@/components/site/MotionPrefs'
 import BillCheck from '@/components/site/BillCheck'
 import QrImage from '@/components/site/QrImage'
+import SiteNav from '@/components/site/SiteNav'
 import { DecemberAdProvider, resetDecemberAd } from '@/components/site/useDecemberAd'
 import { resetDecemberClock } from '@/components/site/useDecemberOffer'
 import { decemberOfferSecondsLeft } from '@/lib/energi-offer'
@@ -224,6 +226,59 @@ describe('the December page', () => {
     expect(await html(['s1_f20_x', 's2_j13'])).toContain('utm_content%3Ds1_f20')
     // Which values are an ad code is test/store-links.test.ts's table; here only that the page uses it.
     for (const none of [undefined, 'brand']) expect(await html(none)).not.toContain('utm_content%3D')
+  })
+
+  it('counts the visit with the Meta ad the server read, the same one its store taps send', async () => {
+    const visits = async () =>
+      (await Promise.all(beacon.mock.calls.filter(([url]) => url === '/api/forside/count').map(async ([, body]) => JSON.parse(await body.text())))).filter((c) => c.event === 'Page Visited')
+    // jsdom has no layout: the nav's light-or-dark read finds nothing under it.
+    document.elementsFromPoint = () => []
+    window.history.replaceState(null, '', '/december?utm_content=s1_f6_smid-gebyrerne-ud')
+    render(
+      <DecemberAdProvider ad="s1_f6" named>
+        <SiteNav base="/" />
+      </DecemberAdProvider>,
+    ).unmount()
+    expect(await visits()).toEqual([{ event: 'Page Visited', props: { page: 'december', slug: 'december', ad: 's1_f6' } }])
+
+    // Opened without an ad of ours: the visit is counted without one.
+    beacon.mockClear()
+    window.history.replaceState(null, '', '/december?utm_content=brand')
+    render(
+      <DecemberAdProvider ad={null} named>
+        <SiteNav base="/" />
+      </DecemberAdProvider>,
+    ).unmount()
+    expect(await visits()).toEqual([{ event: 'Page Visited', props: { page: 'december', slug: 'december' } }])
+  })
+
+  it('counts the visit with the ad when the server’s HTML wakes up, as a visitor from an ad opens the page', async () => {
+    document.elementsFromPoint = () => []
+    window.history.replaceState(null, '', '/december?utm_content=s1_f6_smid-gebyrerne-ud')
+    const tree = (
+      <DecemberAdProvider ad="s1_f6" named>
+        <SiteNav base="/" />
+      </DecemberAdProvider>
+    )
+    const host = document.createElement('div')
+    host.innerHTML = renderToString(tree)
+    document.body.append(host)
+    const root = await act(async () => hydrateRoot(host, tree))
+    const visits = (await Promise.all(beacon.mock.calls.filter(([url]) => url === '/api/forside/count').map(async ([, body]) => JSON.parse(await body.text())))).filter((c) => c.event === 'Page Visited')
+    expect(visits).toEqual([{ event: 'Page Visited', props: { page: 'december', slug: 'december', ad: 's1_f6' } }])
+    act(() => root.unmount())
+    host.remove()
+  })
+
+  it('sends no ad with a visit off the December page, even after a visit from an ad', async () => {
+    document.elementsFromPoint = () => []
+    window.history.replaceState(null, '', '/december')
+    renderHero('s1_f20').unmount()
+    pathname = '/'
+    window.history.replaceState(null, '', '/')
+    render(<SiteNav />)
+    const [visit] = await Promise.all(beacon.mock.calls.filter(([url]) => url === '/api/forside/count').map(async ([, body]) => JSON.parse(await body.text())))
+    expect(visit).toEqual({ event: 'Page Visited', props: { page: 'front', slug: 'front' } })
   })
 
   it('sends no ad with a store tap off the December page, even after a visit from an ad', async () => {

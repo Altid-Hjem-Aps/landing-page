@@ -5,10 +5,11 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { STORE_MARK } from '@/components/StoreBadges'
 import { countEvent } from '@/lib/count'
 import { pageGroup, sitePage } from '@/lib/site-counts'
-import { STORE_ANCHOR } from '@/lib/store-links'
+import { isDecemberPage, STORE_ANCHOR } from '@/lib/store-links'
 import { NAV } from './copy'
 import GetAppButton from './GetAppButton'
 import StoreLink from './StoreLink'
+import { readDecemberAd } from './useDecemberAd'
 
 // Fixed floating pill. A sibling of main on purpose: backdrop-filter on an ancestor of the
 // Altid Mad section's fixed phones would break them. The sheet is a native modal dialog,
@@ -30,10 +31,14 @@ export default function SiteNav({ base = '', getApp = false, storesHere = false 
   const [heroPassed, setHeroPassed] = useState(false)
 
   // One cookie-free count per page view (lib/site-counts.ts, Page Visited): the nav is on every
-  // page of the new site, so this is the site's full visitor count.
+  // page of the new site, so this is the site's full visitor count. On the December page the visit
+  // also carries the Meta ad it came from, the one the store taps send (useDecemberAd.ts: the
+  // server's, set in a layout effect, so before this effect runs), so visits and store taps can be
+  // divided per ad.
   useEffect(() => {
     const path = window.location.pathname
-    countEvent('Page Visited', { page: pageGroup(path), slug: sitePage(path) })
+    const ad = isDecemberPage(path) ? readDecemberAd() : null
+    countEvent('Page Visited', { page: pageGroup(path), slug: sitePage(path), ...(ad ? { ad } : {}) })
   }, [])
 
   useEffect(() => {

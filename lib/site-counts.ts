@@ -1,4 +1,4 @@
-import { isDecemberPage, STORE_POSITIONS } from '@/lib/store-links'
+import { isDecemberAdCode, isDecemberPage, STORE_POSITIONS } from '@/lib/store-links'
 
 // Anonymous counts from the site's own pages, sent with countEvent (lib/count.ts) to
 // app/api/forside/count and passed on to Amplitude by our server with no person behind them, as
@@ -101,6 +101,8 @@ export const SITE_COUNTS = {
   // Every page view on the new site, for every visitor, no cookie (D6 of the old vs new
   // conversion plan): the full visitor count the cookie-accepting count cannot give.
   // `slug` (ALT-1713): the guide's own name, so visits and store taps can be divided per guide.
+  // On the December page a visit may also carry `ad`, the Meta ad it came from (parseSiteCount),
+  // so visits and store taps can be divided per ad.
   'Page Visited': { page: PAGE_GROUPS, slug: SITE_PAGES },
   // The December page's bill check (Thor 6 Dec 2026: all tracking on the page): how it was used,
   // never what the bill said. `read`: a bill read and priced; `failed`: a file not read;
@@ -128,7 +130,15 @@ export function parseSiteCount(body: unknown): { event: SiteCount; props: Record
   if (typeof event !== 'string' || !Object.hasOwn(SITE_COUNTS, event)) return null
   if (typeof props !== 'object' || props === null || Array.isArray(props)) return null
   const allowed: Record<string, readonly string[]> = SITE_COUNTS[event as SiteCount]
-  const given = props as Record<string, unknown>
+  const given = { ...(props as Record<string, unknown>) }
+  // The December page's Meta ad ("s1_f20") on a visit, as on a store tap
+  // (app/api/forside/store-click): not one of the fixed lists, so it is taken out before them and
+  // kept only on a December visit in its exact shape. Any other value is dropped, the visit counted.
+  let ad: unknown
+  if (event === 'Page Visited' && Object.hasOwn(given, 'ad')) {
+    ad = given.ad
+    delete given.ad
+  }
   const optional = OPTIONAL[event as SiteCount] ?? []
   if (Object.keys(given).some((key) => !Object.hasOwn(allowed, key))) return null
   const out: Record<string, string> = {}
@@ -138,5 +148,6 @@ export function parseSiteCount(body: unknown): { event: SiteCount; props: Record
     if (typeof value !== 'string' || !allowed[key].includes(value)) return null
     out[key] = value
   }
+  if (out.page === 'december' && out.slug === 'december' && isDecemberAdCode(ad)) out.ad = ad
   return { event: event as SiteCount, props: out }
 }

@@ -8,6 +8,10 @@
     "description": "Fires server-side when an App Store or Google Play badge is clicked (store, position, slug: the page it came from, a guide by its own name; ad: on the December page, the Meta ad code the visit came from, e.g. s1_f20)."
   },
   {
+    "name": "Page Visited",
+    "description": "Fires server-side, without cookies, once per page view on the new site (page: the page group; slug: the page, a guide by its own name; ad: on the December page, the Meta ad code the visit came from, e.g. s1_f20, the same code its store taps carry)."
+  },
+  {
     "name": "Newsletter Signup",
     "description": "Fires server-side when the newsletter form is accepted (scope). The address is never sent."
   },
