@@ -1,18 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import CookieBanner from '@/components/CookieBanner'
 import CookieSettingsLink from '@/components/CookieSettingsLink'
 import { readCookieChoice, saveCookieChoice } from '@/lib/cookie-consent'
 
 const analytics = vi.hoisted(() => ({ startAnalytics: vi.fn(), stopAnalytics: vi.fn() }))
 vi.mock('@/lib/analytics', () => analytics)
+let pathname = '/'
+vi.mock('next/navigation', () => ({ usePathname: () => pathname }))
 
 beforeEach(() => {
   window.localStorage.clear()
   analytics.startAnalytics.mockClear()
   analytics.stopAnalytics.mockClear()
 })
-afterEach(() => window.localStorage.clear())
+afterEach(() => {
+  window.localStorage.clear()
+  pathname = '/'
+})
 
 describe('cookie banner', () => {
   it('asks a first-time visitor and starts nothing before an answer', () => {
@@ -91,5 +96,53 @@ describe('cookie banner', () => {
     unmount()
     act(() => saveCookieChoice('all'))
     expect(analytics.startAnalytics).not.toHaveBeenCalled()
+  })
+})
+
+// On the Meta ads' page the banner is shorter so it does not hide the offer on a phone. The risk:
+// a shorter banner that drops one of the answers, or information a visitor can no longer reach.
+describe('cookie banner on the December page', () => {
+  const FULL = 'De cookies, siden skal bruge for at virke, bruger vi altid.'
+
+  it('asks the same question with both answers, says what for and that only on a yes, and the full text is one tap away', async () => {
+    pathname = '/december'
+    render(<CookieBanner />)
+    const banner = screen.getByRole('dialog', { name: 'Må vi bruge cookies?' })
+    expect(banner).toHaveTextContent('Til statistik og til at huske, hvilke pop-up-beskeder du har set. Kun hvis du siger ja.')
+    expect(banner).not.toHaveTextContent(FULL)
+    expect(screen.getByRole('button', { name: 'Kun nødvendige' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Accepter alle' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Læs mere' }))
+    expect(banner).toHaveTextContent('Vi vil gerne bruge cookies til statistik, så vi kan se, hvordan siden bliver brugt')
+    expect(banner).toHaveTextContent(FULL)
+    expect(screen.getByRole('link', { name: 'privatlivspolitik' }).getAttribute('href')).toBe('/privatlivspolitik#cookies')
+    // The button is gone: focus moves to the text it opened, not to the page.
+    await waitFor(() => expect(document.activeElement?.tagName).toBe('P'))
+    expect(document.activeElement).toHaveTextContent(FULL)
+    expect(analytics.startAnalytics).not.toHaveBeenCalled()
+  })
+
+  it('answers from the short banner as from the full one: a yes starts statistics, a no saves without', () => {
+    pathname = '/december'
+    const { unmount } = render(<CookieBanner />)
+    fireEvent.click(screen.getByRole('button', { name: 'Accepter alle' }))
+    expect(readCookieChoice()).toBe('all')
+    expect(analytics.startAnalytics).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    unmount()
+    localStorage.clear()
+    analytics.startAnalytics.mockClear()
+    render(<CookieBanner />)
+    fireEvent.click(screen.getByRole('button', { name: 'Kun nødvendige' }))
+    expect(readCookieChoice()).toBe('necessary')
+    expect(analytics.startAnalytics).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('shows the full text from the start on every other page', () => {
+    render(<CookieBanner />)
+    expect(screen.getByRole('dialog')).toHaveTextContent(FULL)
+    expect(screen.queryByRole('button', { name: 'Læs mere' })).not.toBeInTheDocument()
   })
 })

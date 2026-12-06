@@ -4,7 +4,7 @@
 One-off tool, run by hand, not part of the build. Needs Pillow, numpy, scipy;
 the qr step also needs qrcode (a throwaway venv is enough, no package.json change).
 
-Usage: site-assets.py <screens|cutouts|crops|pieces|icons|plates|brand|qr|guide-qr|all>
+Usage: site-assets.py <screens|cutouts|crops|pieces|icons|plates|brand|qr|guide-qr|december-qr|december-screens|all>
 
 Inputs live outside this repo: the captures in ~/altid-worktrees/site-captures,
 the app worktree ~/altid-hjem-app-worktrees/site-captures (read only), and the
@@ -77,6 +77,10 @@ APP_QR_SOURCES = ["sticky", "side-offer", "leave", "offer", "energi", "footer"]
 GUIDE_QR_SOURCES = ["footer", "offer"]
 
 
+# lib/store-links.ts DECEMBER_CAMPAIGN.
+DECEMBER_CAMPAIGN = "ah_1_meta_dec"
+
+
 def guide_slugs() -> list:
     # The one list of guides is GUIDE_PATHS in lib/site-counts.ts.
     text = (ROOT / "lib" / "site-counts.ts").read_text(encoding="utf-8")
@@ -90,7 +94,11 @@ def guide_slugs() -> list:
 
 def guide_store_link(store: str, slug: str) -> str:
     # Must match storeLink(store, slug) in lib/store-links.ts; test/guide-qr.test.ts checks it.
-    campaign = "ah_1_guide_" + slug.replace("-", "_")
+    return campaign_store_link(store, "ah_1_guide_" + slug.replace("-", "_"))
+
+
+def campaign_store_link(store: str, campaign: str) -> str:
+    # Must match campaignStoreLink(store, campaign) in lib/store-links.ts.
     if store == "appstore":
         return f"https://apps.apple.com/dk/app/altid-hjem/id6794330094?pt=129212732&ct={campaign}&mt=8"
     return "https://play.google.com/store/apps/details?id=dk.altidhjem.app&referrer=" + quote(f"utm_source=altidhjem_dk&utm_campaign={campaign}", safe="")
@@ -453,6 +461,51 @@ def build_guide_qr() -> None:
     (ROOT / "test" / "fixtures" / "guide-qr-links.json").write_text(json.dumps(links, indent=2) + "\n", encoding="utf-8")
 
 
+def build_december_qr() -> None:
+    # The Meta ads' page (/december): its store pills' codes carry its own campaign, as its links do.
+    links = {f"december-{store}": campaign_store_link(store, DECEMBER_CAMPAIGN) for store in ["appstore", "play"]}
+    # The footer's code goes through /qr, as everywhere else, with the page in ?p= (app/qr/route.ts).
+    links["december-footer"] = "https://www.altidhjem.dk/qr?src=footer&p=december"
+    for name, url in links.items():
+        (OUT / "qr" / f"{name}.svg").write_text(qr_svg(url, version=None), encoding="utf-8")
+    # What each code says, for test/december-page.test.tsx.
+    (ROOT / "test" / "fixtures" / "december-qr-links.json").write_text(json.dumps(links, indent=2) + "\n", encoding="utf-8")
+
+
+# The Altid Energi screens from the December campaign's app flow (5 Dec 2026), for the December
+# page's hero phones and step guide. They are drawn without a status bar, so the white time and
+# icons and the camera's black pill are lifted off energi-home-hub.webp and laid on.
+# The work folder's drafts (drafts/ in the team's shared Altid Hjem folder), given in ALTID_DRAFTS:
+# the December app flow's captures and the 19 Nov pop-up receipt.
+def _drafts() -> Path:
+    root = os.environ.get("ALTID_DRAFTS")
+    if not root:
+        raise SystemExit("set ALTID_DRAFTS to the work folder's drafts/ directory")
+    return Path(root)
+DECEMBER_SCREENS = {"i-x-bliv601": "energi-besparelse", "i-x-connect": "energi-forbind", "i-x-usage": "energi-saldo"}
+
+
+def build_december_screens() -> None:
+    flow = _drafts() / "energi-december" / "kilde" / "app-flow"
+    hub = Image.open(OUT / "app" / "energi-home-hub.webp").convert("RGB")
+    width, height = hub.size
+    band = hub.crop((0, 0, width, round(height * 0.055)))
+    # White glyphs only: how far each pixel is above the band's own Forest, as the alpha.
+    lum = np.asarray(band.convert("L"), dtype=np.float32)
+    white = np.clip((lum - 110) * (255 / 120), 0, 255).astype(np.uint8)
+    # And the camera's black pill, which the captures carry and the drawn screens do not.
+    black = np.clip((40 - lum) * (255 / 25), 0, 255).astype(np.uint8)
+    for source, name in DECEMBER_SCREENS.items():
+        screen = Image.open(flow / f"{source}.png").convert("RGB").resize((width, height), Image.LANCZOS)
+        screen.paste(Image.new("RGB", band.size, (255, 255, 255)), (0, 0), Image.fromarray(white))
+        screen.paste(Image.new("RGB", band.size, (0, 0, 0)), (0, 0), Image.fromarray(black))
+        screen.save(OUT / "app" / f"{name}.webp", quality=90, method=6)
+    # From 1 January the saving shows the standing offer: the pop-up's receipt (19 Nov 2026) with its
+    # "1. md. gratis abonnement" sticker, a capture with its own status bar.
+    standing = Image.open(_drafts() / "energi-popup-receipt-19nov" / "1-kvittering-skaerm.png").convert("RGB")
+    standing.resize((width, height), Image.LANCZOS).save(OUT / "app" / "energi-besparelse-standing.webp", quality=90, method=6)
+
+
 # Real crops for the floating cards. name -> (frame, box, corner radius in source px, output width).
 PIECES = {
     "piece-bars": ("hjem/hjem.top", (40, 590, 1140, 890), 44, 520),
@@ -555,7 +608,7 @@ def build_icons() -> None:
         shutil.copyfile(source, target / source.name.replace("_filled", ""))
 
 
-STEPS = {"pieces": build_pieces, "icons": build_icons, "screens": build_screens, "cutouts": build_cutouts, "crops": build_crops, "plates": build_plates, "brand": build_brand, "qr": build_qr, "guide-qr": build_guide_qr}
+STEPS = {"pieces": build_pieces, "icons": build_icons, "screens": build_screens, "cutouts": build_cutouts, "crops": build_crops, "plates": build_plates, "brand": build_brand, "qr": build_qr, "guide-qr": build_guide_qr, "december-qr": build_december_qr, "december-screens": build_december_screens}
 
 if __name__ == "__main__":
     step = sys.argv[1]

@@ -13,6 +13,7 @@ describe('pageGroup', () => {
     expect(pageGroup('/presse')).toBe('presse')
     expect(pageGroup('/privatlivspolitik')).toBe('legal')
     expect(pageGroup('/slet-konto')).toBe('legal')
+    expect(pageGroup('/december')).toBe('december')
     expect(pageGroup('/bekraeft')).toBe('other')
   })
 
