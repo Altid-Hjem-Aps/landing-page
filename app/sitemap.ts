@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/hvad-koster-en-ladeboks`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/hvad-koster-en-tyverialarm`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/hvad-koster-indboforsikring`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${base}/hvilke-forsikringer-familie`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/billigste-elselskab`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/opsig-abonnementer`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/gennemsnitligt-elforbrug`, changeFrequency: 'monthly', priority: 0.7 },

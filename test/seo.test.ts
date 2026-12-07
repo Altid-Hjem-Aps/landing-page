@@ -34,6 +34,7 @@ describe('sitemap.xml', () => {
       'https://www.altidhjem.dk/hvad-koster-en-ladeboks',
       'https://www.altidhjem.dk/hvad-koster-en-tyverialarm',
       'https://www.altidhjem.dk/hvad-koster-indboforsikring',
+      'https://www.altidhjem.dk/hvilke-forsikringer-familie',
       'https://www.altidhjem.dk/billigste-elselskab',
       'https://www.altidhjem.dk/opsig-abonnementer',
       'https://www.altidhjem.dk/gennemsnitligt-elforbrug',

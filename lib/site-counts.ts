@@ -40,6 +40,7 @@ export const GUIDE_PATHS = [
   '/hvad-koster-en-tyverialarm',
   '/hvad-koster-forsikring',
   '/hvad-koster-indboforsikring',
+  '/hvilke-forsikringer-familie',
   '/hvorfor-er-elregningen-hoej',
   '/hvornar-er-strommen-billigst',
   '/jul-paa-budget',
