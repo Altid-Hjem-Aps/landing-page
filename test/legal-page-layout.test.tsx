@@ -101,7 +101,7 @@ describe('/privatlivspolitik', () => {
     render(<Privatlivspolitik />)
     const h2s = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
     expect(h2s).toEqual(privacyPolicy.sections.map((s) => s.title))
-    expect(screen.getByText('Senest opdateret: 6. december 2026')).toBeInTheDocument()
+    expect(screen.getByText('Senest opdateret: 7. december 2026')).toBeInTheDocument()
   })
 
   // ALT-2171: Alexander approved these two sentences word for word (27/11) for small questions

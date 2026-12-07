@@ -51,7 +51,7 @@ export function parseInline(text: string): InlineSegment[] {
 }
 
 export const privacyPolicy: PrivacyPolicy = {
-  updated: '2026-12-06',
+  updated: '2026-12-07',
   sections: [
     {
       title: '1. Vi er den dataansvarlige',
@@ -238,7 +238,7 @@ export const privacyPolicy: PrivacyPolicy = {
             { text: 'Oplysninger indsamlet på baggrund af samtykke slettes, når samtykket trækkes tilbage, medmindre andet retsgrundlag gælder.' },
             { text: 'Koden til din telefon gemmer vi, indtil du logger ud eller sletter din konto. Oplysningerne om hver notifikation, og om hvornår du slog dem fra, sletter vi efter 90 dage.' },
             { text: 'Dit profilbillede gemmer vi, indtil du fjerner det i appen eller sletter din konto. Derefter findes det kun i vores sikkerhedskopier, som slettes løbende inden for 8 uger.' },
-            { label: 'Bankoplysninger og dine valg', text: 'Vi gemmer det, til du fjerner det eller sletter din konto. Afbryder du en bank, sletter vi kategorier, noter og svar på dens konti. Sletter du din konto, beder vi Subaio om at slette dig hos dem. Din telefon gemmer de seneste tal krypteret og bruger dem i højst 7 dage. Sikkerhedskopier slettes inden for 8 uger. Dine bankdata kan du se i appen, så længe banken er forbundet.' },
+            { label: 'Bankoplysninger og dine valg', text: 'Vi gemmer det, til du fjerner det eller sletter din konto. Afbryder du en bank, beder vi Subaio om at slette dens konti og posteringer, og efter [Subaios egne regler](https://subaio.com/legal/finance-data/privacy-policy/business-da) sker det som udgangspunkt inden for 30 dage. Vi sletter selv kategorier, noter og svar på dens konti. Sletter du din konto, beder vi Subaio om at slette dig hos dem. Din telefon gemmer de seneste tal krypteret og bruger dem i højst 7 dage. Sikkerhedskopier slettes inden for 8 uger.' },
             { text: 'Fælles drømme og fælles regler hører til husstanden. Sletter du din konto eller forlader husstanden, mens din partner bliver, bliver det, partneren allerede kunne se, i husstanden uden dit navn og din konto på. Er du alene i husstanden, slettes det sammen med husstanden.' },
             { text: 'Vi gemmer oplysningerne om, at appen er åbnet, og hvilke tjenester der er brugt en bestemt dag, per bruger i 13 måneder. Derefter gemmer vi kun samlede tal.' },
             { text: 'Oplysningen om, hvor din konto kom fra, og koblingen til din ventelistetilmelding gemmer vi, så længe du har en konto. Sletter du din konto, slettes de sammen med den.' },
