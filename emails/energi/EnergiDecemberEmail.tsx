@@ -3,9 +3,10 @@ import React from 'react'
 
 // The Altid Energi December campaign's mails to members (Figma file cY3J3j3vgOdvNXOGZRWy6G, page
 // 13081:2, section G "Mails og notifikationer"): mail 1 "Julegaven" and mail 2 "Gaven udløber",
-// each in two variants. Variant B (mail 1 13442:457, mail 2 13443:687) shows the comparison from
-// the ad and goes to everyone; variant A (mail 1 13442:453, mail 2 13443:683) shows the member's
-// own bill and is sent only once the API's switch for it is on. The Hjem API sends them through
+// each in two variants. Variant B (mail 1 13442:457, mail 2 13443:687) shows the ad's comparison
+// as a block of its own and goes to everyone; variant A (mail 1 13442:453, mail 2 13443:683) shows
+// the member's own bill with a button to the saving in the app, and is sent only once the API's
+// switch for it is on. The Hjem API sends them through
 // Resend with the variables in ./templates.ts; nothing here sends anything.
 //
 // Table layout with inline styles, as in our other mails: Outlook ignores most CSS and some Gmail
@@ -34,6 +35,9 @@ body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
   .btn { width:100% !important; }
   .stack { display:block !important; width:auto !important; }
   .stack-pad { padding:24px 26px 0 26px !important; }
+  .cmp { padding:28px !important; }
+  .cmp-claim { font-size:24px !important; text-align:center !important; }
+  .cmp-source { text-align:center !important; }
 }
 `
 
@@ -94,14 +98,16 @@ function Gap({ px }: { px: number }) {
   return <div style={{ height: px, lineHeight: `${px}px`, fontSize: px }}>&nbsp;</div>
 }
 
-function OpenGiftButton({ mail }: { mail: MailCode }) {
+/** The green button, full width on a phone (.btn). Both of the mails' buttons go to the store of
+ * the phone, where the member, who has the app, opens it (lib/mail-links.ts). */
+function AppButton({ href, width, children }: { href: string; width: number; children: React.ReactNode }) {
   return (
-    <table role="presentation" className="btn" align="center" cellPadding={0} cellSpacing={0} width={260} style={{ margin: '0 auto', width: 260 }}>
+    <table role="presentation" className="btn" align="center" cellPadding={0} cellSpacing={0} width={width} style={{ margin: '0 auto', width }}>
       <tbody>
         <tr>
           <td align="center" height={52} style={{ backgroundColor: GREEN_BUTTON, borderRadius: 20, height: 52, textAlign: 'center' }}>
-            <a href={link(mail, 'open')} target="_blank" style={{ display: 'block', fontFamily: BODY, fontSize: 16, fontWeight: 500, lineHeight: '52px', color: INK, textDecoration: 'none' }}>
-              Åbn gaven
+            <a href={href} target="_blank" style={{ display: 'block', fontFamily: BODY, fontSize: 16, fontWeight: 500, lineHeight: '52px', color: INK, textDecoration: 'none' }}>
+              {children}
             </a>
           </td>
         </tr>
@@ -136,7 +142,9 @@ function Intro({ mail, children }: { mail: MailCode; children: React.ReactNode }
         <Gap px={16} />
         {children}
         <Gap px={32} />
-        <OpenGiftButton mail={mail} />
+        <AppButton href={link(mail, 'open')} width={260}>
+          Åbn gaven
+        </AppButton>
         <QrCard mail={mail} />
       </td>
     </tr>
@@ -387,46 +395,64 @@ function SavingBlock() {
  * (variant A). */
 export type Bill = 'ad' | 'own'
 
-/** Variant B's picture: the ad's comparison, unchanged (Figma 13443:462), at 2x. */
-function AdBlock() {
+/** The ad's claim (m1_h) and its source, word for word as Figma has them. A no-break space keeps
+ * "450 kr." on one line. */
+const AD_CLAIM = 'Hvert andet elselskab tager over 450\u00a0kr. mere om året end Altid Energi i tillæg, gebyrer og abonnement.'
+const AD_SOURCE =
+  'Gælder 28 af 55 elselskaber hos Strømligning 3. december 2026. ' +
+  'Beregnet på tillæg, gebyrer og abonnement ved 4.000 kWh om året på selskabets billigste variable elaftale. ' +
+  'Altid Energi: fra 18 kr. om måneden. Selve elprisen er ikke med.'
+
+/** Variant B's comparison from the ad, in the mails' own blue block (Figma 13473:109184, phone
+ * 13473:109187): the claim large, the source as small print under it. Left-aligned on a computer,
+ * centred on a phone. */
+function ComparisonBlock() {
   return (
-    <Img
-      src={`${IMG}/ad-450-kroner-comparison.jpg`}
-      alt="Hvert andet elselskab tager over 450 kroner mere om året end Altid Energi: Sådan tjekker du dit"
-      width={536}
-      style={{ display: 'block', width: '100%', maxWidth: 536, height: 'auto', border: 0, borderRadius: 24 }}
-    />
+    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ borderCollapse: 'separate' }}>
+      <tbody>
+        <tr>
+          <td className="cmp" style={{ backgroundColor: BLUE, borderRadius: 24, padding: '32px 28px' }}>
+            <p className="cmp-claim" style={{ ...blockTitle, fontSize: 28, letterSpacing: '-0.98px' }}>
+              {AD_CLAIM}
+            </p>
+            <Gap px={16} />
+            <p className="cmp-source" style={{ fontFamily: BODY, fontSize: 13, lineHeight: 1.5, color: INK, margin: 0 }}>
+              {AD_SOURCE}
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   )
 }
 
-/** The ad's claim and source, word for word as Figma has it under the picture. */
-const AD_CLAIM =
-  'Hvert andet elselskab tager over 450 kr. mere om året end Altid Energi i tillæg, gebyrer og abonnement. ' +
-  'Gælder 28 af 55 elselskaber hos Strømligning 3. december 2026. ' +
-  'Beregnet på tillæg, gebyrer og abonnement ved 4.000 kWh om året på selskabets billigste variable elaftale. ' +
-  'Altid Energi: fra 18 kr. om måneden. Selve elprisen er ikke med. Billedet er lavet med AI.'
-
 /**
- * The blocks under the intro, the same in both mails but for the yellow block: the bill, the
- * deadline and the small print. Figma's own-bill small print ends "Tallene her er et eksempel.",
+ * The blocks under the intro, the same in both mails but for the yellow block: the bill (the own
+ * bill with its button to the saving in the app), the deadline and the small print. Figma's own-bill small print ends "Tallene her er et eksempel.",
  * which is left out, since the numbers are the member's own.
  */
-function Blocks({ bill, deadline }: { bill: Bill; deadline: { title: string; line: string } }) {
+function Blocks({ mail, bill, deadline }: { mail: MailCode; bill: Bill; deadline: { title: string; line: string } }) {
   return (
     <tr>
       <td className="pad" style={{ padding: '32px 32px 0 32px' }}>
-        {bill === 'own' ? <SavingBlock /> : <AdBlock />}
+        {bill === 'own' ? (
+          <>
+            <SavingBlock />
+            <Gap px={16} />
+            <AppButton href={link(mail, 'saving')} width={332}>
+              Se din personlige besparelse i appen
+            </AppButton>
+          </>
+        ) : (
+          <ComparisonBlock />
+        )}
         <Gap px={16} />
         <Block fill={YELLOW} softInk={ON_YELLOW} title={deadline.title} line={deadline.line} />
         <Gap px={16} />
         {bill === 'own' ? (
           <p style={smallPrint}>{`${TERMS} Regningen er regnet ud fra jeres betalinger til ${v('company')} og priser fra Strømligning.`}</p>
         ) : (
-          <>
-            <p style={smallPrint}>{TERMS}</p>
-            <Gap px={20} />
-            <p style={smallPrint}>{AD_CLAIM}</p>
-          </>
+          <p style={smallPrint}>{TERMS}</p>
         )}
       </td>
     </tr>
@@ -445,7 +471,7 @@ export function EnergiGiftEmail({ bill }: { bill: Bill }) {
         <Gap px={26} />
         <p style={paragraph}>I får strøm til indkøbspris uden tillæg og gebyrer.</p>
       </Intro>
-      <Blocks bill={bill} deadline={{ title: 'Tilmeld jer senest 31. december', line: 'Derefter er det 1 gratis måned igen.' }} />
+      <Blocks mail="ed1" bill={bill} deadline={{ title: 'Tilmeld jer senest 31. december', line: 'Derefter er det 1 gratis måned igen.' }} />
       <SignOff />
       <Footer />
     </Shell>
@@ -460,7 +486,7 @@ export function EnergiGiftEndsEmail({ bill }: { bill: Bill }) {
       <Intro mail="ed2">
         <p style={paragraph}>Tilmeld jer Altid Energi i Altid Hjem senest i morgen, så får I 3 måneders gratis elabonnement.</p>
       </Intro>
-      <Blocks bill={bill} deadline={{ title: '31. december kl. 23.59', line: 'Så slutter tilbuddet. Derefter er det 1 gratis måned igen.' }} />
+      <Blocks mail="ed2" bill={bill} deadline={{ title: '31. december kl. 23.59', line: 'Så slutter tilbuddet. Derefter er det 1 gratis måned igen.' }} />
       <SignOff />
       <Footer />
     </Shell>

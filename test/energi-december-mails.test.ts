@@ -41,7 +41,7 @@ async function html(alias: Alias) {
 const placeholders = (page: string) => new Set([...page.matchAll(/\{\{\{(\w+)\}\}\}/g)].map((m) => m[1]))
 /** What a reader sees: the body's text, a line break read as a space. */
 const text = (page: string) =>
-  page.slice(page.indexOf('<body')).replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')
+  page.slice(page.indexOf('<body')).replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ')
 /** Where the mail's links go. */
 const hrefs = (page: string) => [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])
 /** The site's images the mail shows. */
@@ -50,7 +50,12 @@ const images = (page: string) => [...page.matchAll(/src="https:\/\/www\.altidhje
 const TERMS =
   'Tilbuddet gælder nye kunder hos Altid Energi, der tilmelder sig via Altid Hjem senest 31. december 2026 kl. 23.59. ' +
   'Elabonnementet koster 0 kr. de første 3 måneder og derefter fra 18 kr. om måneden. I betaler selv for strøm, afgifter og transport.'
-const AD_PICTURE = 'email/energi/ad-450-kroner-comparison.jpg'
+const AD_CLAIM = 'Hvert andet elselskab tager over 450 kr. mere om året end Altid Energi i tillæg, gebyrer og abonnement.'
+const AD_SOURCE =
+  'Gælder 28 af 55 elselskaber hos Strømligning 3. december 2026. ' +
+  'Beregnet på tillæg, gebyrer og abonnement ved 4.000 kWh om året på selskabets billigste variable elaftale. ' +
+  'Altid Energi: fra 18 kr. om måneden. Selve elprisen er ikke med.'
+const SAVING_BUTTON = 'Se din personlige besparelse i appen'
 /** Figma's old example household and its "Eksempel" marks, and a subscription price but "fra 18 kr.". */
 const STALE = /Norlys|FlexEl|Sofie|Eksempel|et eksempel|(?<!fra )18 kr\./
 
@@ -102,27 +107,27 @@ describe('the Altid Energi December mails', () => {
     ]) expect(seen, line).toContain(line)
   })
 
-  // Variant B, sent to everyone: the ad's picture and its claim, source and AI line, and no bill
-  // of anyone's. Risk: a receipt with empty numbers to every member, or the ad's claim without its
-  // source.
-  it.each(AD)('%s shows the ad\'s comparison with its small print, and no bill', async (alias) => {
+  // Variant B, sent to everyone: the ad's claim with its source right under it, as the mail's own
+  // block and not the ad's picture, and no bill of anyone's. Risks: a receipt with empty numbers to
+  // every member, the ad's claim without its source, or the ad (and its AI line) back in the mail.
+  it.each(AD)('%s shows the ad\'s comparison as its own block with the source, and no bill', async (alias) => {
     const { html: page } = await html(alias)
     const seen = text(page)
+    const mail = MAIL_OF[alias]
 
-    expect(images(page)).toContain(AD_PICTURE)
-    expect(seen).toContain(
-      `${TERMS} ` +
-        'Hvert andet elselskab tager over 450 kr. mere om året end Altid Energi i tillæg, gebyrer og abonnement. ' +
-        'Gælder 28 af 55 elselskaber hos Strømligning 3. december 2026. ' +
-        'Beregnet på tillæg, gebyrer og abonnement ved 4.000 kWh om året på selskabets billigste variable elaftale. ' +
-        'Altid Energi: fra 18 kr. om måneden. Selve elprisen er ikke med. Billedet er lavet med AI.',
+    expect(seen).toContain(`${AD_CLAIM} ${AD_SOURCE} ${mail === 'ed1' ? 'Tilmeld jer senest 31. december' : '31. december kl. 23.59'}`)
+    // The small print is the terms alone: the ad's claim and source moved up into the block.
+    expect(seen.split(TERMS)[1].trimStart()).toMatch(/^Mange hilsner/)
+    expect(images(page).sort()).toEqual(
+      [`email/energi/${mail === 'ed1' ? 'gift' : 'gift-ends'}-header-desk.png`, `email/energi/${mail === 'ed1' ? 'gift' : 'gift-ends'}-header-mob.png`, `email/energi/${mail}-qr.png`, 'email/energi/app-icon.png'].sort(),
     )
-    for (const line of ['Samme strøm', 'I sparer', 'PR. ÅR', 'Bonus', 'Regningen', 'regning']) expect(seen, line).not.toContain(line)
+    for (const line of ['Samme strøm', 'I sparer', 'PR. ÅR', 'Bonus', 'Regningen', 'regning', SAVING_BUTTON, 'AI']) expect(seen, line).not.toContain(line)
     expect(seen).not.toMatch(STALE)
   })
 
-  // Variant A: the member's own bill, filled in by the API, as the app prints it. Risks: the ad's
-  // picture or claim on a member's own numbers, or a bill line that names no company.
+  // Variant A: the member's own bill, filled in by the API, as the app prints it, and the button to
+  // the saving in the app right under it. Risks: the ad's claim on a member's own numbers, a bill
+  // line that names no company, or the button missing or moved off the bill.
   it.each(OWN)('%s shows the member\'s own bill, and not the ad', async (alias) => {
     const { html: page } = await html(alias)
     const seen = text(page)
@@ -137,17 +142,16 @@ describe('the Altid Energi December mails', () => {
       'I alt {{{times_dearer}}}x dyrere{{{total_company}}} kr.{{{total_altid}}} kr.',
       'I sparer ca.{{{yearly}}} kr. om året',
       'Bonus det første år+{{{bonus}}} kr.',
-      '3 mdr. gratis abonnement, derefter fra 18 kr./md.',
+      `3 mdr. gratis abonnement, derefter fra 18 kr./md. ${SAVING_BUTTON} ${MAIL_OF[alias] === 'ed1' ? 'Tilmeld jer senest 31. december' : '31. december kl. 23.59'}`,
       `${TERMS} Regningen er regnet ud fra jeres betalinger til {{{company}}} og priser fra Strømligning.`,
     ]) expect(seen, line).toContain(line)
-    expect(images(page)).not.toContain(AD_PICTURE)
     for (const line of ['Hvert andet elselskab', 'Billedet er lavet med AI', '450']) expect(seen, line).not.toContain(line)
     expect(seen).not.toMatch(STALE)
   })
 
   // Every mail's Afmeld is the member's own link from the API, and every other link is a counted
-  // /m link of that mail or one of our fixed pages. Risk: an Afmeld to nowhere, or a QR or button
-  // counted as an unknown link.
+  // /m link of that mail or one of our fixed pages; the own bill's saving button is its own link.
+  // Risk: an Afmeld to nowhere, or a QR or button counted as an unknown link.
   it('links Afmeld to the member\'s own unsubscribe link, and the rest to counted links of the mail', async () => {
     for (const alias of ALIASES) {
       const mail = MAIL_OF[alias]
@@ -155,7 +159,8 @@ describe('the Altid Energi December mails', () => {
 
       expect(links.filter((h) => h === '{{{unsubscribe_url}}}')).toHaveLength(1)
       const counted = links.filter((h) => h.startsWith('https://www.altidhjem.dk/m/'))
-      expect(counted.sort()).toEqual([`https://www.altidhjem.dk/m/${mail}/header`, `https://www.altidhjem.dk/m/${mail}/open`, `https://www.altidhjem.dk/m/${mail}/qr`])
+      const codes = OWN.includes(alias) ? ['header', 'open', 'qr', 'saving'] : ['header', 'open', 'qr']
+      expect(counted.sort()).toEqual(codes.map((code) => `https://www.altidhjem.dk/m/${mail}/${code}`).sort())
       for (const href of counted) {
         const [, , , , m, l] = href.split('/')
         expect(resolveMailLink(m, l, null).valid, href).toBe(true)

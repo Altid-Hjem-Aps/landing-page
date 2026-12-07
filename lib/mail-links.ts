@@ -53,9 +53,10 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // food blocks and nothing else. Counted as venteliste-dec too.
 // ed1 and ed2 are the Altid Energi December campaign's mails to members (sent by the Hjem API from
 // the templates in emails/energi/): ed1 "Vi har en tidlig julegave til jer", ed2 "Gaven udløber i
-// morgen". Each has the header picture (header), the "Åbn gaven" button (open) and the desktop QR
-// code (qr), which Figma names /m/ed1/qr and /m/ed2/qr. All go to the store of the phone, where
-// the member, who has the app, can open it. Counted as energi-december.
+// morgen". Each has the header picture (header), the "Åbn gaven" button (open), the desktop QR
+// code (qr), which Figma names /m/ed1/qr and /m/ed2/qr, and in the own-bill variant the "Se din
+// personlige besparelse i appen" button (saving). All go to the store of the phone, where the
+// member, who has the app, can open it. Counted as energi-december.
 export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1', 'vm1', 'ed1', 'ed2'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
 
@@ -123,10 +124,11 @@ const FORSIKRINGSTJEK_LINKS: Readonly<Record<string, LinkOverride>> = {
   tryg: { kind: 'phone' },
 }
 
-/** The Altid Energi December mails' button (open) and desktop QR code (qr). One object, so ed1 and
- * ed2 never drift apart. */
+/** The Altid Energi December mails' buttons (open, saving) and desktop QR code (qr). One object, so
+ * ed1 and ed2 never drift apart. */
 const ENERGI_DECEMBER_LINKS: Readonly<Record<string, LinkOverride>> = {
   open: { kind: 'phone' },
+  saving: { kind: 'phone' },
   qr: { kind: 'phone' },
 }
 
@@ -192,8 +194,8 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
     mad: { kind: 'phone' },
     end: { kind: 'phone' },
   },
-  // The Altid Energi December mails: "Åbn gaven" (open) and the desktop QR code (qr), to the store
-  // of the phone.
+  // The Altid Energi December mails: "Åbn gaven" (open), "Se din personlige besparelse i appen"
+  // (saving) and the desktop QR code (qr), to the store of the phone.
   ed1: ENERGI_DECEMBER_LINKS,
   ed2: ENERGI_DECEMBER_LINKS,
 }

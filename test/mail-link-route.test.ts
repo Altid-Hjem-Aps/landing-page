@@ -443,12 +443,12 @@ describe('/m/<mail>/<link>', () => {
     }
   })
 
-  // Figma section G: "Åbn gaven" and the desktop QR code of the Altid Energi December mails, whose QR
-  // codes encode /m/ed1/qr and /m/ed2/qr. Risk: a sent mail's button or QR counted as invalid, or
-  // under another campaign than the mails' own Resend tag.
-  it('sends the Altid Energi December mails (ed1, ed2: open, qr, header) to the store of the phone, counted as energi-december', async () => {
+  // Figma section G: "Åbn gaven", "Se din personlige besparelse i appen" and the desktop QR code of
+  // the Altid Energi December mails, whose QR codes encode /m/ed1/qr and /m/ed2/qr. Risk: a sent
+  // mail's button or QR counted as invalid, or under another campaign than the mails' own Resend tag.
+  it('sends the Altid Energi December mails (ed1, ed2: open, saving, qr, header) to the store of the phone, counted as energi-december', async () => {
     for (const mail of ['ed1', 'ed2']) {
-      for (const link of ['open', 'qr', 'header']) {
+      for (const link of ['open', 'saving', 'qr', 'header']) {
         tracked.length = 0
         const iphone = await get(mail, link, IPHONE)
         expect(iphone.headers.get('x-altid-mail-link'), `${mail}/${link}`).toBe('valid')
