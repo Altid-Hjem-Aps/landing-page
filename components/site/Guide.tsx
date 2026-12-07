@@ -86,12 +86,12 @@ export function GuideFigure({ tone = 'sand', kind = 'example', caption, children
 /** The landing page's store buttons, for the section that tells how Altid Hjem helps: the two
  * pills (a QR code each on a computer) and on a phone the one button to the visitor's own store,
  * counted under position `help` and carrying the guide's own campaign, like every store link on
- * a guide (Thor 16/11). */
-export function GuideStores() {
+ * a guide (Thor 16/11). The app block under a Mad guide's answer uses them too, counted as `hero`. */
+export function GuideStores({ position = 'help', size = 'lg' }: { position?: 'help' | 'hero'; size?: 'md' | 'lg' }) {
   return (
     <div className="gd-stores">
-      <StoreBadges position="help" variant="cream" size="lg" className="store-row" motion qr />
-      <GetAppButton position="help" />
+      <StoreBadges position={position} variant="cream" size={size} className="store-row" motion qr />
+      <GetAppButton position={position} />
     </div>
   )
 }
@@ -207,7 +207,7 @@ export default function Guide({
   answer: GuideAnswer
   factors?: GuideFactors
   faq: GuideFaq[]
-  cta: { eyebrow: string; heading: string; subtitle: string }
+  cta: { eyebrow: string; heading: string; subtitle: string; underAnswer?: boolean }
   /** The page's address, description and dates: shows the dates and the breadcrumb, and adds the
    * Article and BreadcrumbList data. Required for new guides (docs/guide-recipe.md). */
   page?: GuidePage
@@ -327,6 +327,17 @@ export default function Guide({
             </p>
             {answer.range ? <RangeBar range={answer.range} /> : null}
             {answer.note ? <p className="gd-answer-note">{keepBrands(answer.note)}</p> : null}
+            {/* A cta with underAnswer (the Mad guides' MAD_GUIDE_CTA) shows the app right under the
+                answer (Thor 7/12/2026): readers got the number here and left before the help
+                section and the end panel, which got almost no store taps. Counted as position hero
+                ("Toppen"). data-nosnippet keeps the app line out of Google's snippet. */}
+            {cta.underAnswer ? (
+              <div className="gd-answer-app" data-nosnippet>
+                <p className="gd-eyebrow">{cta.eyebrow}</p>
+                <p className="gd-answer-app-line">{cta.subtitle}</p>
+                <GuideStores position="hero" size="md" />
+              </div>
+            ) : null}
           </div>
         </header>
 

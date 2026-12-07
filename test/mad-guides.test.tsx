@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
-import { render } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fireEvent, render } from '@testing-library/react'
 import type { Metadata } from 'next'
 import { MAD_GUIDE_CTA, MAD_REPORT_HREF } from '@/components/mad/madGuide'
 
@@ -13,6 +13,8 @@ vi.mock('@/components/site/SiteNav', () => ({ default: () => null }))
 vi.mock('@/components/site/SiteFooter', () => ({ default: () => null }))
 vi.mock('@/components/site/Reveal', () => ({ default: () => null }))
 vi.mock('@/components/site/GuideOfferPopup', () => ({ default: () => null }))
+// A guide outside Altid Mad shows the app card, whose rating reads the App Store on the server.
+vi.mock('@/components/site/AppRating', () => ({ default: () => null }))
 
 import Madbudget, { metadata as madbudgetMeta } from '@/app/madbudget/page'
 import BilligsteSupermarked, { metadata as supermarkedMeta } from '@/app/billigste-supermarked/page'
@@ -23,6 +25,7 @@ import MadpakkerPaaBudget, { metadata as madpakkerMeta } from '@/app/madpakker-p
 import SparPengePaaDagligvarer, { metadata as sparMeta } from '@/app/spar-penge-paa-dagligvarer/page'
 import GraensehandelBeregner, { metadata as graenseMeta } from '@/app/graensehandel-beregner/page'
 import JulPaaBudget, { metadata as julMeta } from '@/app/jul-paa-budget/page'
+import HvadKosterBredbaand from '@/app/hvad-koster-bredbaand/page'
 
 // [route, page, metadata, H1 as on altidmad.dk]
 const PAGES: [string, React.ComponentType, Metadata, string][] = [
@@ -71,6 +74,15 @@ describe.each(PAGES)('%s', (route, Page, metadata, h1) => {
     expect(String(metadata.description)).not.toMatch(STALE)
     expect(container.querySelector('a[href*="venteliste"]')).toBeNull()
     expect(container.querySelector('a[href*="altidmad.dk"]')).toBeNull()
+  })
+
+  it('shows the app with its store links right under the answer, before the article', () => {
+    const { container } = render(<Page />)
+    const card = container.querySelector('.gd-answer .gd-answer-app')
+    expect(card?.textContent).toContain(MAD_GUIDE_CTA.subtitle)
+    const links = Array.from(card?.querySelectorAll('a[href]') ?? []).map((a) => a.getAttribute('href')!)
+    expect(links.some((href) => href.includes('apps.apple.com'))).toBe(true)
+    expect(links.some((href) => href.includes('play.google.com'))).toBe(true)
   })
 
   it('ends on the Altid Mad app call to action', () => {
@@ -123,6 +135,38 @@ describe('the front page blog section', () => {
     const { container } = render(<Blog />)
     const linked = new Set(Array.from(container.querySelectorAll('a[href^="/"]')).map((a) => a.getAttribute('href')))
     for (const [route] of PAGES) expect(linked, route).toContain(route)
+  })
+})
+
+// The app under the answer (Thor 7/12/2026): only the Mad guides get it, and its taps count as
+// the top ("hero"), apart from the help section and the end panel.
+describe('the app under the answer', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    window.history.replaceState(null, '', '/')
+  })
+
+  it('counts a tap on it as the top of the guide', async () => {
+    const beacon = vi.fn((url: string, data: Blob) => {
+      void url
+      void data
+      return true
+    })
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { sendBeacon: beacon }))
+    window.history.replaceState(null, '', '/madbudget')
+    const { container } = render(<Madbudget />)
+    const link = container.querySelector<HTMLAnchorElement>('.gd-answer-app a.get-btn')!
+    link.addEventListener('click', (e) => e.preventDefault())
+    fireEvent.click(link)
+    const [url, body] = beacon.mock.calls[0]
+    expect(url).toBe('/api/forside/store-click')
+    expect(JSON.parse(await body.text())).toMatchObject({ position: 'hero', slug: 'madbudget' })
+  })
+
+  it('is not on a guide outside Altid Mad', () => {
+    const { container } = render(<HvadKosterBredbaand />)
+    expect(container.querySelector('.gd-answer')).not.toBeNull()
+    expect(container.querySelector('.gd-answer-app')).toBeNull()
   })
 })
 

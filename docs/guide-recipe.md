@@ -67,6 +67,7 @@ one template across all) and the old Altid Hjem guides, in the new site's look
 | 3b | Meta line | One small line under the short answer, e.g. "Opdateret november 2026 · Kilde: Tænk". Until the dates and Kilder parts are built, this is where they go. | `meta` (Built, required) |
 | 4 | Short answer | 2 to 3 sentences: the number first, with its source named in the sentence. The same text is the meta description (cut to 155 characters). | `lead` (Built) |
 | 5 | Answer card | The key number with its unit and one line of context; a range bar for price ranges. | `answer` (Built) |
+| 5b | App under the answer (Mad guides) | On a Mad guide, under a line in the answer card: the call to action's eyebrow and subtitle and the store buttons, counted under position `hero` ("Toppen" in the admin). Food readers got their number here and left before the help section (Thor, 7 Dec 2026). Kept out of Google's snippet. | `cta.underAnswer`, set in `MAD_GUIDE_CTA` (Built) |
 | 6 | Dates | "Udgivet" and "Opdateret" dates. No named author (Thor, 16 Nov 2026): the guides are Altid Hjem's. | `page.published`, `page.updated` (Built) |
 | 7 | What it depends on | 3 to 5 factors as short cards. | `factors` (Built) |
 | 8 | Body | 6 to 9 sections, 60 to 200 words each, about 900 to 1,300 words in all. At least 4 of 5 headings are questions people ask. One table or figure where a comparison helps. | children: `<section>` with `<h2>`, `GuideFigure`, `.gd-table` (Built) |
@@ -127,7 +128,8 @@ address, `openGraph.type: 'article'`, `openGraph.images: [SITE_IMAGE]` and
 8. A Mad guide uses the `MAD_REPORT_*` constants from `components/mad/madGuide.ts` and links its
    report figures to `/madrapport`. Its call to action is `MAD_GUIDE_CTA`, which says "Altid Mad":
    Mad's copy moved from altidmad.dk word for word and Thor and Alex own it, so it is the one
-   exception to the brand rule in section 5.
+   exception to the brand rule in section 5. Passing `MAD_GUIDE_CTA` also shows the app under the
+   answer (part 5b).
 
 ## 5. Writing rules
 
@@ -277,6 +279,9 @@ Built 16 Nov 2026: every guide's visuals are labelled (the live price chart, the
 electricity benchmarks as "Tal fra", the rest as "I appen" or "Eksempel"), and
 `test/guide-checks.test.tsx` checks sources, labels and markedsføringsloven on every guide in CI
 (section 6).
+
+Built 7 Dec 2026: the app under a Mad guide's answer (part 5b), switched on by `underAnswer` in
+the guide's call to action, tested in `test/mad-guides.test.tsx`.
 
 Built 16 Nov 2026 for ALT-1715 (Homebase writing pages): the date, length and question-heading
 checks for every guide after the first 25 (`test/guide-checks.test.tsx`), the Danish word list

@@ -8,6 +8,9 @@ export const MAD_GUIDE_CTA = {
   eyebrow: 'Altid Mad i Altid Hjem',
   heading: 'Hent Altid Hjem, og få styr på madbudgettet',
   subtitle: 'Appen er gratis. Få en madplan for ugen og en indkøbsliste, der viser, hvor varerne er billigst.',
+  // The eyebrow, subtitle and store buttons also sit under the guide's answer (Guide), because
+  // food readers got their number there and left before the end panel (Thor 7/12/2026).
+  underAnswer: true,
 }
 
 /** Where every price-check figure (782,70 kr., 27.624 kr., 37.135 kr. ...) comes from. A fixed

@@ -71,6 +71,9 @@ export default function Madbudget() {
             For 2 voksne med børn er gennemsnittet 65.775 kr. om året, svarende til ca. 5.481 kr. om måneden. Tallene er et nyttigt pejlemærke, men jeres realistiske budget
             afhænger også af børnenes alder, madvaner og hvor I handler.
           </p>
+          <p>
+            Vil I holde budgettet, kan I begynde med en <A href="/madplan-efter-tilbud">madplan efter ugens tilbud</A>.
+          </p>
         </>
       }
       meta={
