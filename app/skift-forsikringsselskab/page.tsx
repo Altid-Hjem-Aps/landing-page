@@ -125,7 +125,7 @@ export default function SkiftForsikringsselskab() {
           { publisher: 'Forsikringsguiden', title: 'Uvildig og nem sammenligning af forsikringer', href: FORSIKRINGSGUIDEN, note: 'Sammenligner pris og dækning hos 86 procent af selskaberne i Danmark, læst 16. november 2026' },
         ],
       }}
-      related={['/hvad-koster-en-husforsikring', '/hvad-koster-en-bilforsikring', '/hvad-koster-indboforsikring']}
+      related={['/hvad-koster-en-husforsikring', '/hvilke-forsikringer-familie', '/hvad-koster-indboforsikring']}
     >
       <section>
         <h2>Hvornår kan I skifte forsikringsselskab?</h2>

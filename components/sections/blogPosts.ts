@@ -253,4 +253,12 @@ export const POSTS: Post[] = [
     excerpt: 'Elafgiften er næsten væk i 2026, så svaret ligger et andet sted: vinterens forbrug, de dyre timer om aftenen og elaftalen. Sådan finder I årsagen.',
     meta: '6 min læsning · 17. nov 2026',
   },
+  {
+    href: '/hvilke-forsikringer-familie',
+    icon: '/services/icon-forsikring.svg',
+    category: 'Forsikring',
+    title: 'Hvilke forsikringer har en familie brug for?',
+    excerpt: 'Loven kræver kun ansvar på bil og hund. Se, hvilke forsikringer en familie bør have, hvad børnene er dækket af, og hvor dobbeltdækning gemmer sig.',
+    meta: '6 min læsning · 7. dec 2026',
+  },
 ]

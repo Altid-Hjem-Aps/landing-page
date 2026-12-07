@@ -129,7 +129,7 @@ export default function HvadKosterIndboforsikring() {
           { publisher: 'Forsikringsguiden', title: 'Uvildig og nem sammenligning af forsikringer', href: FORSIKRINGSGUIDEN, note: 'Sammenligner pris og dækning hos 86 procent af selskaberne i Danmark, læst 16. november 2026' },
         ],
       }}
-      related={['/hvad-koster-en-husforsikring', '/hvad-koster-en-bilforsikring', '/skift-forsikringsselskab']}
+      related={['/hvad-koster-en-husforsikring', '/hvilke-forsikringer-familie', '/skift-forsikringsselskab']}
     >
       <section>
         <h2>Hvad koster en indboforsikring i 2026?</h2>

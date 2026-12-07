@@ -31,6 +31,7 @@ import BedsteBudgetApp, { metadata as budgetappMeta } from '@/app/bedste-budget-
 import SkiftForsikringsselskab, { metadata as skiftMeta } from '@/app/skift-forsikringsselskab/page'
 import HvadKosterForsikring, { metadata as forsikringMeta } from '@/app/hvad-koster-forsikring/page'
 import HvorforErElregningenHoej, { metadata as elregningMeta } from '@/app/hvorfor-er-elregningen-hoej/page'
+import HvilkeForsikringerFamilie, { metadata as familieforsikringMeta } from '@/app/hvilke-forsikringer-familie/page'
 
 const PAGES: [string, React.ComponentType, Metadata][] = [
   ['/billigste-mobilabonnement', BilligsteMobilabonnement, mobilMeta],
@@ -48,6 +49,7 @@ const PAGES: [string, React.ComponentType, Metadata][] = [
   ['/skift-forsikringsselskab', SkiftForsikringsselskab, skiftMeta],
   ['/hvad-koster-forsikring', HvadKosterForsikring, forsikringMeta],
   ['/hvorfor-er-elregningen-hoej', HvorforErElregningenHoej, elregningMeta],
+  ['/hvilke-forsikringer-familie', HvilkeForsikringerFamilie, familieforsikringMeta],
 ]
 
 describe.each(PAGES)('%s', (route, Page, metadata) => {
