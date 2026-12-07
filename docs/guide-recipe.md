@@ -27,8 +27,8 @@ code lacks it; see section 8), **Decision** (Thor decides, open).
    the problem behind it, then how to choose and buy. For us: "billigste elselskab" before
    "hvorfor er min elregning så høj".
 5. **Battle-test, do not guess.** Publish, then read per page which ones get seen and which ones
-   bring app downloads (section 7). Impressions without clicks means the title or answer is
-   wrong; clicks without store taps means the page is wrong. Fix the page or drop the topic.
+   bring app downloads (section 7). Impressions without clicks on Google's page 1 means the title
+   or answer is wrong (further down, the ranking holds clicks back); clicks without store taps means the page is wrong. Fix the page or drop the topic.
 6. **Expect months, not weeks.** Organic search on a new domain can take about a year (same
    source). SEO is the channel that keeps working after paid and press stop, so it runs always,
    with checks instead of a person reading every page (marketing plan, SEO row).
@@ -251,7 +251,8 @@ its sums) go in `OWN_FIGURES`.
    www.altidhjem.dk). The SEO-kørsel (section 11) replaces these manual steps: every run reads
    the figures below from the admin and acts on them by the same rules, so nobody has to measure
    by hand. They stay here as the rules the run follows:
-   - Search Console views and clicks: views without clicks, rewrite the title and short answer.
+   - Search Console views and clicks: views without clicks while the guide's average position is
+     under 11 (page 1), rewrite the title and short answer. Further down, a new title cannot help.
    - Visits, store taps and QR scans per guide: visits without taps, rewrite the page.
    - Queries on page 2 of Google (positions 11 to 20) are the next H2s and FAQ answers, or new
      topics (prompt #2 in Thor's `seo-prompts` file).
@@ -359,8 +360,8 @@ never the only one):
 
 1. **Search Console:** every query in the run issue's figures (guide queries and the other pages'
    queries).
-2. **Competitors' questions:** for each service with guides (Energi, Forsikring and Økonomi; never
-   Mad, whose copy Thor and Alex own), up to 4 seed searches: the title questions of its live
+2. **Competitors' questions:** for each service with guides (Energi, Forsikring, Mad and
+   Økonomi), up to 4 seed searches: the title questions of its live
    guides and of its section 9 topics, chosen by season (section 2), then by closeness to the
    service. Research the top 5 results of each seed (below) and
    list every question they answer as a heading or a FAQ question. A question at least 3 of those
@@ -412,16 +413,29 @@ The fixes are the to-do list's items, up to the budget, one per guide. Sort each
 - a guide whose `updated` date in `lib/guides.ts` is less than 4 weeks before the run, so the last
   change has time to show. Every guide's date is 16 Nov 2026 today, so no fix is possible before
   14 Dec 2026;
-- a Mad guide (section 4, step 8: a page that uses `MAD_GUIDE_CTA`, today `/billigste-supermarked`,
+- one of the nine Mad guides from before 7 Dec 2026 (`/billigste-supermarked`,
   `/graensehandel-beregner`, `/jul-paa-budget`, `/mad-for-3000-om-maaneden`, `/madbudget`,
   `/madbudget-familie-paa-4`, `/madpakker-paa-budget`, `/madplan-efter-tilbud` and
-  `/spar-penge-paa-dagligvarer`): Thor and Alex own that copy.
+  `/spar-penge-paa-dagligvarer`): Thor and Alex own that copy. A to-do item on one of them, or a
+  page-2 query that the word rule above makes a fix of one of them, is left alone: it never turns
+  into a new guide instead, which would compete with that page in Google. A Mad guide a run wrote itself is fixed like any other guide.
+
+A new Mad guide is allowed (Thor, 7 Dec 2026: the Mad guides rank best on Google, so the run may
+write more of them). It follows section 4, step 8: `MAD_GUIDE_CTA` and the `MAD_REPORT_*` figures
+as they are, never reworded, and its smoke test goes in `test/mad-guides.test.tsx`. Everything
+else on the page is written by the rules of sections 3 to 6, not copied from the nine Mad guides:
+"Altid Mad" appears only in `MAD_GUIDE_CTA` and as the publisher of the report figures, the rest
+says Mad (section 5), and "Hvordan kan Altid Hjem hjælpe?" is its own text, without the two
+sentences kept only on those nine pages ("til de bedste priser" and "Danmarks første gebyrfrie
+energiselskab", which `test/guide-checks.test.tsx` fails on any other page). Adding it to the
+`related` of 2 or 3 of the nine pages is allowed, as for any new guide. The pull request says that
+it adds a Mad guide, so Thor or Alex reads its Danish, and Thor merges it (section 7, step 6).
 
 A fix follows its to-do kind:
 
 | Kind | Fix |
 |---|---|
-| `fewClicks` (views, few clicks) | Rewrite the title (in `lib/guides.ts` and the page's `metadata`) and the short answer (which is also the meta description), aimed at the queries the guide is seen for |
+| `fewClicks` (views, few clicks, average position under 11) | Rewrite the title (in `lib/guides.ts` and the page's `metadata`) and the short answer (which is also the meta description), aimed at the queries the guide is seen for |
 | `noTaps` (visits, no store taps) | Rewrite the page: the answer first and complete, then "Hvordan kan Altid Hjem hjælpe?" and the end panel tied to the page's pain point |
 | `page2` (a query on positions 11 to 20) | Add a section with the query's question as its H2, or a question to the FAQ, that answers the query |
 | `notInGoogle` | Not a writing fix; not picked |
