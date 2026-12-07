@@ -1074,6 +1074,12 @@
       margin-top: 18px;
       padding-inline: 0;
     }
+    /* Under a Mad guide's answer: the card's own padding is enough, and the button lines up
+       with the text above it. */
+    .gd-answer-app .get {
+      align-items: stretch;
+      padding-inline: 0;
+    }
   }
   .get-btn {
     display: flex;
@@ -3634,6 +3640,11 @@
     p + p {
       margin-top: 12px;
     }
+    a {
+      color: var(--forest);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
   }
   .gd-meta {
     max-width: 48em;
@@ -3852,6 +3863,38 @@
   }
   .gd-answer-note {
     margin-top: 18px;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  /* A Mad guide's app link under its answer, on the same mint card. Its label is quieter than
+     the answer's, so the answer stays the card's header. On mint the pills' Signal hover fill
+     would melt into the card, so it fills Cream with a Forest edge here, and the outlined Play
+     pill gets a darker edge (3:1 against mint). */
+  .gd-answer-app {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(0, 60, 22, 0.16);
+
+    .gd-eyebrow {
+      opacity: 0.72;
+    }
+    .gd-stores {
+      margin-top: 18px;
+    }
+    .sp::before {
+      background: var(--cream);
+    }
+    .sp.store-badge-play {
+      border-color: rgba(0, 60, 22, 0.6) !important;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .gd-answer-app .sp:hover {
+      border-color: var(--forest) !important;
+    }
+  }
+  .gd-answer-app-line {
+    margin-top: 8px;
     font-size: 17px;
     line-height: 1.45;
   }
