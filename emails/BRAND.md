@@ -56,6 +56,8 @@ This means:
 - Editing a `.tsx` file does **nothing** until you run `npm run sync-templates`
 - Editing in the Resend dashboard works for one-off fixes but gets overwritten next sync — always commit the React source
 - The same template can be referenced from anywhere in the app via its alias
+- `npm run sync-templates -- <alias>` syncs only the aliases named, so the others in Resend are left as they are
+- Templates the Hjem API sends (`emails/energi/`) take the API's variables; `emails/energi/templates.ts` lists them, and the API's alias config must name the same aliases
 
 ---
 
