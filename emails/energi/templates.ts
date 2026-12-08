@@ -2,8 +2,8 @@ import React from 'react'
 import { EnergiGiftEmail, EnergiGiftEndsEmail } from './EnergiDecemberEmail'
 
 // The Altid Energi December mails as Resend templates, each mail in two variants: the ad's
-// comparison (the default, to everyone) and the member's own bill (only once the API's switch for
-// it is on). The Hjem API names each alias in its config (EnergiCampaign:GiftMailTemplate,
+// comparison (to everyone else) and the member's own bill (to a member whose own saving is at
+// least 100 kr. a year, worked out from their payments). The Hjem API names each alias in its config (EnergiCampaign:GiftMailTemplate,
 // GiftMailOwnBillTemplate, ReminderTemplate, ReminderOwnBillTemplate) and sends the variables below
 // (services/EnergiCampaignMail.cs in altid-hjem-api): the two lists are one contract, and a name
 // changed on one side only makes Resend refuse the mail.
@@ -26,7 +26,7 @@ const RECEIPT: Variable[] = [
     'subscription_company', 'subscription_strike', 'subscription_altid',
     'green_display', 'administration_display',
     'total_company', 'total_altid', 'times_dearer',
-    'yearly', 'bonus',
+    'yearly',
   ),
   { key: 'green_company', type: 'string', fallbackValue: '' },
   { key: 'administration_company', type: 'string', fallbackValue: '' },

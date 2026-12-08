@@ -14,7 +14,7 @@ const OWN_BILL = [
   'payment_fee_company', 'payment_fee_strike',
   'subscription_company', 'subscription_strike', 'subscription_altid',
   'green_display', 'green_company', 'administration_display', 'administration_company',
-  'total_company', 'total_altid', 'times_dearer', 'yearly', 'bonus',
+  'total_company', 'total_altid', 'times_dearer', 'yearly',
 ]
 const API_SENDS = {
   'energi-december-gift': COMMON,
@@ -125,9 +125,10 @@ describe('the Altid Energi December mails', () => {
     expect(seen).not.toMatch(STALE)
   })
 
-  // Variant A: the member's own bill, filled in by the API, as the app prints it, and the button to
-  // the saving in the app right under it. Risks: the ad's claim on a member's own numbers, a bill
-  // line that names no company, or the button missing or moved off the bill.
+  // Variant A: the member's own bill, filled in by the API, as the app prints it, the free months as
+  // its last row, and the button to the saving in the app right under it. Risks: the ad's claim on a
+  // member's own numbers, a bill line that names no company, the free months back as a "bonus" band
+  // with an amount, or the button missing or moved off the bill.
   it.each(OWN)('%s shows the member\'s own bill, and not the ad', async (alias) => {
     const { html: page } = await html(alias)
     const seen = text(page)
@@ -138,15 +139,15 @@ describe('the Altid Energi December mails', () => {
       'PR. ÅR{{{company}}} Altid Energi',
       'Tillæg til spotpris{{{markup_company}}} kr.0 kr.',
       'Abonnement{{{subscription_company}}} kr.{{{subscription_altid}}} kr.',
-      'Strømmen betaler I selvsom i dag',
+      'Strømmensamme pris',
       'I alt {{{times_dearer}}}x dyrere{{{total_company}}} kr.{{{total_altid}}} kr.',
-      'I sparer ca.{{{yearly}}} kr. om året',
-      'Bonus det første år+{{{bonus}}} kr.',
-      `3 mdr. gratis abonnement, derefter fra 18 kr./md. ${SAVING_BUTTON} ${MAIL_OF[alias] === 'ed1' ? 'Tilmeld jer senest 31. december' : '31. december kl. 23.59'}`,
+      // The free months are the bill's last row, the same for everyone, with no amount filled in.
+      `I sparer ca.{{{yearly}}} kr. om året + 3 måneders gratis elabonnementDerefter fra 18 kr./md. efter forbrug ${SAVING_BUTTON} ${MAIL_OF[alias] === 'ed1' ? 'Tilmeld jer senest 31. december' : '31. december kl. 23.59'}`,
       `${TERMS} Regningen er regnet ud fra jeres betalinger til {{{company}}} og priser fra Strømligning.`,
     ]) expect(seen, line).toContain(line)
     for (const line of ['Hvert andet elselskab', 'Billedet er lavet med AI', '450']) expect(seen, line).not.toContain(line)
     expect(seen).not.toMatch(STALE)
+    expect(page, 'the word bonus, seen or as a variable').not.toMatch(/bonus/i)
   })
 
   // Every mail's Afmeld is the member's own link from the API, and every other link is a counted

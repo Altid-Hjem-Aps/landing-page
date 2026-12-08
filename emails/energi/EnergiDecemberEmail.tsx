@@ -4,10 +4,11 @@ import React from 'react'
 // The Altid Energi December campaign's mails to members (Figma file cY3J3j3vgOdvNXOGZRWy6G, page
 // 13081:2, section G "Mails og notifikationer"): mail 1 "Julegaven" and mail 2 "Gaven udløber",
 // each in two variants. Variant B (mail 1 13442:457, mail 2 13443:687) shows the ad's comparison
-// as a block of its own and goes to everyone; variant A (mail 1 13442:453, mail 2 13443:683) shows
-// the member's own bill with a button to the saving in the app, and is sent only once the API's
-// switch for it is on. The Hjem API sends them through
-// Resend with the variables in ./templates.ts; nothing here sends anything.
+// as a block of its own and goes to everyone else; variant A (mail 1 13442:453, mail 2 13443:683)
+// shows the member's own bill with a button to the saving in the app, and goes to a member whose
+// own saving is at least 100 kr. a year, worked out from their payments. The Hjem API picks the
+// variant and sends them through Resend with the variables in ./templates.ts; nothing here sends
+// anything.
 //
 // Table layout with inline styles, as in our other mails: Outlook ignores most CSS and some Gmail
 // apps strip <style>. The <style> block only swaps the desktop and phone versions (.desk/.mob at
@@ -38,6 +39,8 @@ body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
   .cmp { padding:28px !important; }
   .cmp-claim { font-size:24px !important; text-align:center !important; }
   .cmp-source { text-align:center !important; }
+  .mob-center { text-align:center !important; }
+  .desk-br { display:none !important; }
 }
 `
 
@@ -159,7 +162,7 @@ function Block({ fill, softInk, title, line }: { fill: string; softInk: string; 
     <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ borderCollapse: 'separate' }}>
       <tbody>
         <tr>
-          <td style={{ backgroundColor: fill, borderRadius: 24, padding: '26px 28px 28px 28px' }}>
+          <td className="mob-center" style={{ backgroundColor: fill, borderRadius: 24, padding: '26px 28px 28px 28px' }}>
             <p style={blockTitle}>{title}</p>
             <Gap px={8} />
             <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, color: softInk, margin: 0 }}>{line}</p>
@@ -227,12 +230,12 @@ function Footer() {
 }
 
 // The receipt, as Bliv kunde prints it at Figma's two-thirds scale (13097:176): the member's own
-// numbers, filled in by the Hjem API. Figma's "Eksempel" under "I sparer ca." marks its example
-// numbers, so it is left out here, where the numbers are the member's own.
+// numbers, filled in by the Hjem API, and the gift's free months as its last row. Figma's
+// "Eksempel" under "I sparer ca." marks its example numbers, so it is left out here, where the
+// numbers are the member's own.
 const RED = '#CF3A3C'
 const RECEIPT_GREY = '#6B6861'
 const SAVING_GREEN = '#2D914B'
-const BONUS_GREEN = '#1F7A3F'
 const r: React.CSSProperties = { fontFamily: HEAD, fontSize: '10.67px', lineHeight: '14px', color: INK, padding: '4px 0', whiteSpace: 'nowrap' }
 const rCompany: React.CSSProperties = { ...r, color: RECEIPT_GREY, textAlign: 'right', paddingRight: 10 }
 
@@ -268,6 +271,28 @@ function OptionalRow({ label, keyName }: { label: string; keyName: string }) {
   )
 }
 
+/** The gift's free months, the receipt's last row (Figma 13592:607): the same for every member, no
+ * amount filled in. The gift icon is exported from Figma 13592:609. */
+function FreeMonths() {
+  return (
+    <table role="presentation" cellPadding={0} cellSpacing={0}>
+      <tbody>
+        <tr>
+          <td width={28} style={{ width: 28, verticalAlign: 'top', fontSize: 0, lineHeight: 0 }}>
+            <Img src={`${IMG}/receipt-gift.png`} alt="" width={20} height={22} style={{ display: 'block', width: 20, height: 22, border: 0 }} />
+          </td>
+          <td style={{ verticalAlign: 'top' }}>
+            <p style={{ fontFamily: HEAD, fontWeight: 700, fontSize: '9.86px', lineHeight: '13px', color: INK, margin: 0 }}>+ 3 måneders gratis elabonnement</p>
+            <p style={{ fontFamily: HEAD, fontWeight: 400, fontSize: '8.67px', lineHeight: '12px', color: RECEIPT_GREY, margin: 0 }}>
+              Derefter fra 18 kr./md. efter forbrug
+            </p>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  )
+}
+
 function Receipt() {
   return (
     <table role="presentation" width={228} cellPadding={0} cellSpacing={0} style={{ width: 228, margin: '0 auto' }}>
@@ -292,8 +317,8 @@ function Receipt() {
                 <ReceiptRow label="Abonnement" keyName="subscription" altid={`${v('subscription_altid')} kr.`} />
                 <OptionalRow label="Administration" keyName="administration" />
                 <tr>
-                  <td style={r}>Strømmen betaler I selv</td>
-                  <td colSpan={2} style={{ ...r, color: RECEIPT_GREY, textAlign: 'right' }}>som i dag</td>
+                  <td style={r}>Strømmen</td>
+                  <td colSpan={2} style={{ ...r, color: RECEIPT_GREY, textAlign: 'right' }}>samme pris</td>
                 </tr>
                 <tr>
                   <td colSpan={3} style={{ padding: '6px 0', fontSize: 0, lineHeight: 0 }}>
@@ -323,20 +348,13 @@ function Receipt() {
                   </td>
                 </tr>
                 <tr>
-                  <td colSpan={3} style={{ backgroundColor: '#FFE7A8', borderRadius: 6, padding: '4px 7px 5px 7px' }}>
-                    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0}>
-                      <tbody>
-                        <tr>
-                          <td style={{ fontFamily: HEAD, fontWeight: 700, fontSize: '10.33px', lineHeight: '14px', color: INK }}>Bonus det første år</td>
-                          <td style={{ fontFamily: HEAD, fontWeight: 800, fontSize: '10.33px', lineHeight: '14px', color: BONUS_GREEN, textAlign: 'right' }}>{`+${v('bonus')} kr.`}</td>
-                        </tr>
-                        <tr>
-                          <td colSpan={2} style={{ fontFamily: HEAD, fontWeight: 500, fontSize: '8.33px', lineHeight: '11px', color: INK }}>
-                            3 mdr. gratis abonnement, derefter fra 18 kr./md.
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
+                  <td colSpan={3} style={{ padding: 0, fontSize: 0, lineHeight: 0 }}>
+                    <div style={{ borderTop: '1px dashed #C9C5BB', fontSize: 0, lineHeight: 0 }}>&nbsp;</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td colSpan={3} style={{ padding: '8px 0 6px 0' }}>
+                    <FreeMonths />
                   </td>
                 </tr>
               </tbody>
@@ -367,10 +385,10 @@ function SavingBlock() {
             <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} dir="rtl">
               <tbody>
                 <tr>
-                  <td className="stack stack-pad" dir="ltr" width="50%" style={{ width: '50%', verticalAlign: 'middle', padding: '24px 16px 24px 28px' }}>
+                  <td className="stack stack-pad mob-center" dir="ltr" width="50%" style={{ width: '50%', verticalAlign: 'middle', padding: '24px 16px 24px 28px' }}>
                     <p style={blockTitle}>
-                      Samme strøm,
-                      <br />
+                      {'Samme strøm, '}
+                      <br className="desk-br" />
                       lavere pris
                     </p>
                     <Gap px={16} />
@@ -471,7 +489,7 @@ export function EnergiGiftEmail({ bill }: { bill: Bill }) {
         <Gap px={26} />
         <p style={paragraph}>I får strøm til indkøbspris uden tillæg og gebyrer.</p>
       </Intro>
-      <Blocks mail="ed1" bill={bill} deadline={{ title: 'Tilmeld jer senest 31. december', line: 'Derefter er det 1 gratis måned igen.' }} />
+      <Blocks mail="ed1" bill={bill} deadline={{ title: 'Tilmeld jer senest 31.\u00a0december', line: 'Derefter er det 1 gratis måned igen.' }} />
       <SignOff />
       <Footer />
     </Shell>
@@ -486,7 +504,7 @@ export function EnergiGiftEndsEmail({ bill }: { bill: Bill }) {
       <Intro mail="ed2">
         <p style={paragraph}>Tilmeld jer Altid Energi i Altid Hjem senest i morgen, så får I 3 måneders gratis elabonnement.</p>
       </Intro>
-      <Blocks mail="ed2" bill={bill} deadline={{ title: '31. december kl. 23.59', line: 'Så slutter tilbuddet. Derefter er det 1 gratis måned igen.' }} />
+      <Blocks mail="ed2" bill={bill} deadline={{ title: '31.\u00a0december kl. 23.59', line: 'Så slutter tilbuddet. Derefter er det 1 gratis måned igen.' }} />
       <SignOff />
       <Footer />
     </Shell>
