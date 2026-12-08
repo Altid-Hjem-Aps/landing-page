@@ -43,28 +43,28 @@ export type EnergiTemplate = {
 export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
   {
     alias: 'energi-december-gift',
-    name: 'Altid Energi december · Mail 1 Julegaven (annoncen)',
+    name: 'Energi december · Mail 1 Julegaven (annoncen)',
     subject: 'Vi har en tidlig julegave til jer',
     variables: COMMON,
     react: React.createElement(EnergiGiftEmail, { bill: 'ad' }),
   },
   {
     alias: 'energi-december-gift-own-bill',
-    name: 'Altid Energi december · Mail 1 Julegaven (egen regning)',
+    name: 'Energi december · Mail 1 Julegaven (egen regning)',
     subject: 'Vi har en tidlig julegave til jer',
     variables: [...COMMON, ...RECEIPT],
     react: React.createElement(EnergiGiftEmail, { bill: 'own' }),
   },
   {
     alias: 'energi-december-gift-ends',
-    name: 'Altid Energi december · Mail 2 Gaven udløber (annoncen)',
+    name: 'Energi december · Mail 2 Udløber (annoncen)',
     subject: 'Gaven udløber i morgen',
     variables: COMMON,
     react: React.createElement(EnergiGiftEndsEmail, { bill: 'ad' }),
   },
   {
     alias: 'energi-december-gift-ends-own-bill',
-    name: 'Altid Energi december · Mail 2 Gaven udløber (egen regning)',
+    name: 'Energi december · Mail 2 Udløber (egen regning)',
     subject: 'Gaven udløber i morgen',
     variables: [...COMMON, ...RECEIPT],
     react: React.createElement(EnergiGiftEndsEmail, { bill: 'own' }),

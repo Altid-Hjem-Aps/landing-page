@@ -60,6 +60,13 @@ const SAVING_BUTTON = 'Se din personlige besparelse i appen'
 const STALE = /Norlys|FlexEl|Sofie|Eksempel|et eksempel|(?<!fra )18 kr\./
 
 describe('the Altid Energi December mails', () => {
+  // Risk: Resend refuses to create a template whose name is longer than 50 characters, and the
+  // sync stops before the mail exists.
+  it.each(ALIASES)('%s has a name Resend accepts', (alias) => {
+    const template = ENERGI_DECEMBER_TEMPLATES.find((t) => t.alias === alias)!
+    expect(template.name.length).toBeLessThanOrEqual(50)
+  })
+
   // Risk: a name used in the template that the API does not send (Resend refuses the mail, or it
   // shows a raw placeholder), or one the API sends that the template does not declare.
   it.each(ALIASES)('%s uses and declares exactly what the API sends', async (alias) => {
