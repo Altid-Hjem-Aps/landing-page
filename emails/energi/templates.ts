@@ -1,5 +1,6 @@
 import React from 'react'
 import { EnergiGiftEmail, EnergiGiftEndsEmail } from './EnergiDecemberEmail'
+import { EnergiMitidReminderEmail, EnergiSignupReceiptEmail } from './EnergiSignupEmail'
 
 // The Altid Energi December mails as Resend templates, each mail in two variants: the ad's
 // comparison (to everyone else) and the member's own bill (to a member whose own saving is at
@@ -68,5 +69,50 @@ export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
     subject: 'Gaven udløber i morgen',
     variables: [...COMMON, ...RECEIPT],
     react: React.createElement(EnergiGiftEndsEmail, { bill: 'own' }),
+  },
+]
+
+// The in-app Altid Energi sign-up's mails as Resend templates (ALT-2502): mail 3, the receipt right
+// after the swipe, and mail 4, the reminder to approve with MitID. They are service mails, sent to
+// the member who signed up, so they have no unsubscribe link. Resend templates fill in variables
+// and cannot branch, so the API picks the receipt's alias by the sign-up's situation: switching
+// gets energi-signup-receipt, movingIn gets energi-signup-receipt-moving.
+//
+// What the API sends (names as Resend takes them):
+// - first_name: the member's first name. Left out when blank, and the mail greets "Hej med dig,".
+// - free_period: the free months as the receipt's row reads them, "de første 3 måneder", or "den
+//   første måned" when the offer had ended at the swipe (offerFreeMonths 1).
+// - move_in_date (moving only): the move-in date as Danish text, as B7b writes it: "1. februar".
+// - old_company (moving only): the company the member leaves, as the app names it ("Norlys"). Left
+//   out when unknown, and the mail says "dit gamle elselskab".
+// The reminder takes first_name only.
+
+const FIRST_NAME: Variable = { key: 'first_name', type: 'string', fallbackValue: 'med dig' }
+
+export const ENERGI_SIGNUP_TEMPLATES: EnergiTemplate[] = [
+  {
+    alias: 'energi-signup-receipt',
+    name: 'Energi tilmelding · Mail 3 Kvittering (skifter)',
+    subject: 'Tak for din tilmelding til Altid Energi',
+    variables: [FIRST_NAME, ...required('free_period')],
+    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'switching' }),
+  },
+  {
+    alias: 'energi-signup-receipt-moving',
+    name: 'Energi tilmelding · Mail 3 Kvittering (flytter)',
+    subject: 'Tak for din tilmelding til Altid Energi',
+    variables: [
+      FIRST_NAME,
+      ...required('free_period', 'move_in_date'),
+      { key: 'old_company', type: 'string', fallbackValue: 'dit gamle elselskab' },
+    ],
+    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'movingIn' }),
+  },
+  {
+    alias: 'energi-signup-mitid-reminder',
+    name: 'Energi tilmelding · Mail 4 Husk MitID',
+    subject: 'Husk at godkende med MitID',
+    variables: [FIRST_NAME],
+    react: React.createElement(EnergiMitidReminderEmail),
   },
 ]

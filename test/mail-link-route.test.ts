@@ -464,6 +464,27 @@ describe('/m/<mail>/<link>', () => {
     }
   })
 
+  // Figma section G: the button and the desktop QR code of the Altid Energi sign-up mails, whose QR
+  // codes encode /m/ed3/qr and /m/ed4/qr. Risk: a sent mail's button or QR counted as invalid, or
+  // under the December campaign.
+  it('sends the Altid Energi sign-up mails (ed3, ed4: open, qr, header) to the store of the phone, counted as energi-signup', async () => {
+    for (const mail of ['ed3', 'ed4']) {
+      for (const link of ['open', 'qr', 'header']) {
+        tracked.length = 0
+        const iphone = await get(mail, link, IPHONE)
+        expect(iphone.headers.get('x-altid-mail-link'), `${mail}/${link}`).toBe('valid')
+        expect(iphone.headers.get('location')).toBe(appStore(mail))
+        const android = await get(mail, link, ANDROID)
+        expect(android.headers.get('location')).toBe(play(mail, link))
+        expect(tracked.map((t) => [t.props.campaign, t.props.mail_link, t.props.store])).toEqual([
+          ['energi-signup', `${mail}/${link}`, 'appstore'],
+          ['energi-signup', `${mail}/${link}`, 'play'],
+        ])
+      }
+      expect((await get(mail, 'saving', IPHONE)).headers.get('x-altid-mail-link'), `${mail}/saving`).toBe('invalid')
+    }
+  })
+
   it('keeps af1 and af2 to their own links: no end button, and no af code on the hard launch campaign', async () => {
     for (const mail of ['af1', 'af2']) {
       const res = await get(mail, 'end', ANDROID)
