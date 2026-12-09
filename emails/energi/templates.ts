@@ -14,7 +14,9 @@ type Variable = { key: string; type: 'string'; fallbackValue?: string }
 const required = (...keys: string[]): Variable[] => keys.map((key) => ({ key, type: 'string' }))
 
 /** Every mail greets by name; a member without one gets "Hej med dig,". */
-const COMMON: Variable[] = [{ key: 'first_name', type: 'string', fallbackValue: 'med dig' }, ...required('unsubscribe_url')]
+// Left out when blank, and the mail greets "Hej med dig,".
+const FIRST_NAME: Variable = { key: 'first_name', type: 'string', fallbackValue: 'med dig' }
+const COMMON: Variable[] = [FIRST_NAME, ...required('unsubscribe_url')]
 
 /** The member's own bill. Grøn strøm and Administration are left out by the API when the company
  * does not charge them, and their rows are hidden then. */
@@ -87,7 +89,6 @@ export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
 //   out when unknown, and the mail says "dit gamle elselskab".
 // The reminder takes first_name only.
 
-const FIRST_NAME: Variable = { key: 'first_name', type: 'string', fallbackValue: 'med dig' }
 
 export const ENERGI_SIGNUP_TEMPLATES: EnergiTemplate[] = [
   {
