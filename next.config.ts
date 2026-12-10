@@ -64,6 +64,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/ever", destination: "https://ever-preview.vercel.app/ever" },
       { source: "/ever/:path*", destination: "https://ever-preview.vercel.app/:path*" },
+      // Slides for Fordelspension, hosted outside this public repo. Shared by link.
+      { source: "/fordelspension", destination: "https://fordelspension-slides.vercel.app/fordelspension" },
+      { source: "/fordelspension/:path*", destination: "https://fordelspension-slides.vercel.app/fordelspension/:path*" },
     ];
   },
 };
