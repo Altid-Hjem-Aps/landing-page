@@ -1147,6 +1147,56 @@
     line-height: 18px;
     color: var(--stone);
   }
+  /* The December page's customer count under the promises (DecemberHero): centred like the lines
+     above it, the tick in the text, so on a phone the two lines stay centred and off the edge. */
+  .dh-trust {
+    margin-top: 12px;
+    padding-inline: 16px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    text-wrap: balance;
+    color: var(--forest);
+
+    svg {
+      display: inline-block;
+      margin-right: 7px;
+      vertical-align: -3px;
+      color: var(--forest);
+    }
+  }
+  /* Altid Energi's three promises under the store button: one line of ticks, wrapping whole. */
+  .dh-promises {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 16px;
+    margin: 12px 0 0;
+    padding: 0 16px;
+    list-style: none;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: var(--forest);
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    /* On a phone all three on one line. */
+    @media (max-width: 767px) {
+      gap: 4px 10px;
+      padding: 0 8px;
+      font-size: 13px;
+
+      li {
+        gap: 3px;
+      }
+    }
+  }
   /* Stars then the text on one line; a phone puts the stars above (below). */
   .h-rating-text {
     white-space: nowrap;
@@ -1379,6 +1429,128 @@
     .ph {
       --w: calc(var(--u) * 320);
     }
+  }
+  /* The price ads' hero (DecemberPhones): the clay figure peeks in at the screen's edges, from the
+     left beside the headline and from the right by the small phone's Spar button (ClayPeek). Each
+     picture ends where the screen ends, so the rest of the figure is beyond the edge. */
+  .h-peeks {
+    position: absolute;
+    inset: calc(var(--u) * -360) 0 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .h-peek {
+    position: absolute;
+    height: calc(var(--u) * 242);
+    background: no-repeat 0 0 / 400% 400%;
+    visibility: hidden;
+  }
+  .h-peek-left {
+    left: calc(50% - 50vw);
+    top: calc(var(--u) * 10);
+    aspect-ratio: 336 / 484;
+  }
+  .h-peek-right {
+    right: calc(50% - 50vw);
+    top: calc(var(--u) * 787);
+    aspect-ratio: 176 / 484;
+  }
+  .h-peeks[data-side='left'] .h-peek-left,
+  .h-peeks[data-side='right'] .h-peek-right {
+    visibility: visible;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .h-peeks[data-side='none'] .h-peek-left {
+      visibility: visible;
+    }
+  }
+  /* Beside the ad the two phones stand apart, so the ad's phone is turned the small phone's way
+     mirrored, and shows as much of its titanium side (Thor 10 Dec 2026: the same phone twice).
+     The pair is centred on the page. */
+  .h-phones[data-ad] .h-phone {
+    --tilt: perspective(calc(var(--u) * 900)) rotateX(4deg) rotateY(-24deg) rotateZ(5deg);
+    left: calc(50% + var(--u) * -329);
+  }
+  .h-phones[data-ad] .h-second {
+    left: calc(50% + var(--u) * 31);
+  }
+  /* The notifications stay left of the big phone, which stands further left here. */
+  .h-bottom:has(.h-phones[data-ad]) .dh-notes .hl-note-fly {
+    left: calc(50% - var(--u) * 659);
+    top: calc(var(--u) * 150);
+  }
+  /* A phone has no room for both phones at full size: beside the film both are a little smaller,
+     side by side, and the film's phone stands in front, so only the small phone's edge is hidden. */
+  @media (max-width: 767px) {
+    .h-phones[data-ad] {
+      .h-phone {
+        z-index: 1;
+        left: calc(var(--u) * -3);
+
+        .ph {
+          --w: calc(var(--u) * 198);
+        }
+      }
+      .h-second {
+        left: calc(var(--u) * 185);
+
+        .ph {
+          --w: calc(var(--u) * 192);
+        }
+      }
+    }
+  }
+  /* The service ring's bulb would circle into the ad's phone and the walking figure: the ads' hero goes without it. */
+  .h-bottom:has(.h-phones[data-ad]) .h-orbit {
+    display: none;
+  }
+  /* The film's sound button, in the band at the top of the screen that the 9x16 film leaves
+     (FilmPhone), clear of the island. 44 px tall to tap, a smaller pill to see. */
+  .ph-sound {
+    position: absolute;
+    top: 8%;
+    left: 50%;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 14px;
+    transform: translateX(-50%);
+    border: 0;
+    background: none;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 8px 0;
+      z-index: -1;
+      border-radius: 999px;
+      background: rgb(0 0 0 / 0.45);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    &:focus-visible::before {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+  .ph-film {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* The ad's film fills the whole screen with nothing cut (Thor 10 Dec 2026: no black band, no
+       text off the edge): each 9x16 film is made as tall as the screen by carrying its top edge
+       up, so any rounding takes only that edge. */
+    object-fit: cover;
+    object-position: 50% 100%;
   }
   /* About the size of the first phone, in front of it, turned the other way. */
   .h-second {
@@ -2000,6 +2172,16 @@
       .ph {
         --w: calc(var(--u) * 236);
       }
+    }
+    .h-peek {
+      height: calc(var(--u) * 140);
+    }
+    /* Under the film's phone, so it never covers the film, and beside the small phone's Spar button. */
+    .h-peek-left {
+      top: calc(var(--u) * 776);
+    }
+    .h-peek-right {
+      top: calc(var(--u) * 692);
     }
     .h-second {
       left: calc(var(--u) * 158);
@@ -6002,19 +6184,431 @@
     }
   }
 
+  /* altidenergi.dk's "Sammenlign med andre elselskaber" under the December page's voices
+     (DecemberCompare): its layout and sizes 1:1, in our palette (Thor 11 Dec 2026): Forest for
+     the choices and text, Signal lime for our bar, Honey for the tags, Sand for the tracks. */
+  .cmp {
+    --cmp-ink: var(--forest);
+    --cmp-accent: var(--forest);
+    --cmp-soft: var(--stone);
+    --cmp-line: rgba(0, 60, 22, 0.14);
+    padding: 60px 20px 90px;
+    color: var(--cmp-ink);
+    font-family: var(--text);
+  }
+  .cmp-title {
+    width: min(100% - 34px, 16em);
+    margin: 0 auto 40px;
+    text-align: center;
+  }
+  .cmp-chart {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .cmp-homes {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .cmp-home {
+    flex: 1;
+    max-width: 180px;
+    padding: 16px 12px;
+    border: 2px solid var(--cmp-line);
+    border-radius: 12px;
+    background: #fff;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      border-color: color-mix(in srgb, var(--forest) 40%, transparent);
+    }
+    &[data-on='true'] {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--mint) 45%, #fff);
+    }
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--cmp-accent);
+      outline-offset: 3px;
+    }
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    b {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    i {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      font-style: normal;
+      color: var(--cmp-soft);
+    }
+  }
+  .cmp-menu {
+    display: none;
+    justify-content: center;
+    margin-bottom: 12px;
+
+    select {
+      appearance: none;
+      padding: 12px 44px 12px 24px;
+      border: none;
+      border-radius: 30px;
+      background: var(--cmp-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none'%3E%3Cpath d='M1 1l7 7 7-7' stroke='%23fdfaf4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat calc(100% - 20px) center;
+      font: 600 16px var(--text);
+      color: var(--cream);
+      cursor: pointer;
+    }
+    option {
+      background: #fff;
+      color: var(--cmp-ink);
+    }
+  }
+  .cmp-adds {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+  }
+  .cmp-add {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+    &:has(input:focus-visible) .cmp-switch {
+      outline: 2px solid var(--cmp-accent);
+      outline-offset: 3px;
+    }
+  }
+  .cmp-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--stone) 35%, #fff);
+    transition: background 0.2s;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+    }
+    input:checked ~ & {
+      background: var(--cmp-accent);
+    }
+    input:checked ~ &::after {
+      transform: translateX(20px);
+    }
+  }
+  .cmp-add-name {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .cmp-add-kwh {
+    font-size: 12px;
+    color: var(--cmp-soft);
+  }
+  .cmp-total {
+    margin: 10px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cmp-accent);
+    text-align: center;
+  }
+  .cmp-graph {
+    position: relative;
+    margin-top: 40px;
+  }
+  .cmp-unit {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--cmp-soft);
+  }
+  .cmp-bars,
+  .cmp-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cmp-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 24px;
+    min-height: 380px;
+    padding: 20px 0 0 80px;
+  }
+  .cmp-bar {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    max-width: 120px;
+
+    &:hover .cmp-col {
+      opacity: 0.75;
+    }
+    .cmp-tag {
+      margin-bottom: 4px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .cmp-price {
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .cmp-name {
+      min-height: 20px;
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .cmp-product {
+      max-width: 120px;
+      height: 32px;
+      margin-top: 2px;
+      overflow: hidden;
+      font-size: 11px;
+      text-align: center;
+      text-overflow: ellipsis;
+    }
+  }
+  .cmp-tag {
+    background: var(--honey);
+    font-weight: 600;
+    color: var(--cmp-ink);
+    white-space: nowrap;
+  }
+  .cmp-price {
+    white-space: nowrap;
+  }
+  .cmp-product {
+    color: var(--cmp-soft);
+    white-space: nowrap;
+  }
+  .cmp-col {
+    width: 100%;
+    max-width: 80px;
+    min-height: 4px;
+    border-radius: 6px 6px 0 0;
+    background: color-mix(in srgb, var(--forest) 18%, var(--sand));
+    transition: height 0.6s ease;
+  }
+  [data-ours='true'] {
+    .cmp-col,
+    .cmp-fill {
+      background: var(--signal);
+    }
+    .cmp-name {
+      color: var(--cmp-accent);
+    }
+  }
+  .cmp-rows {
+    display: none;
+  }
+  .cmp-row {
+    margin-bottom: 20px;
+
+    &:hover .cmp-fill {
+      opacity: 0.75;
+    }
+    .cmp-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .cmp-product {
+      margin-top: 1px;
+      font-size: 12px;
+    }
+    .cmp-tag {
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+    }
+    .cmp-price {
+      font-size: 15px;
+      font-weight: 700;
+    }
+  }
+  .cmp-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .cmp-row-who {
+    display: flex;
+    flex-direction: column;
+  }
+  .cmp-row-what {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+  }
+  .cmp-track {
+    height: 36px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--sand);
+  }
+  .cmp-fill {
+    display: block;
+    height: 100%;
+    min-width: 4px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--forest) 18%, var(--sand));
+    transition: width 0.6s ease;
+  }
+  .cmp-done {
+    margin: 16px 0 0;
+    font-size: 14px;
+    color: var(--cmp-ink);
+    text-align: center;
+
+    strong {
+      font-weight: 600;
+    }
+    a {
+      color: var(--cmp-accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  /* The note on how the prices are worked out, as one of our FAQ questions (.q-item): the
+     question, the lime plus that turns to a cross, a hairline under it. */
+  .cmp-fold {
+    max-width: 640px;
+    margin: 56px auto 0;
+    border-bottom: 1px solid rgba(0, 60, 22, 0.16);
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: clamp(14px, 1.2vw, 20px) 0;
+      list-style: none;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: clamp(17px, 15px + 0.3vw, 20px);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      color: var(--forest);
+      cursor: pointer;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--forest);
+        outline-offset: 4px;
+      }
+      svg {
+        flex: none;
+        box-sizing: content-box;
+        padding: 9px;
+        border-radius: 50%;
+        background: var(--signal);
+        transition: transform 0.5s;
+      }
+    }
+    &[open] summary svg {
+      transform: rotate(45deg);
+    }
+  }
+  .cmp-fold-body {
+    max-width: 34em;
+    margin: 0;
+    padding: 0 48px 18px 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--forest);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cmp-fold summary svg {
+      transition: none;
+    }
+  }
+  @media (max-width: 680px) {
+    .cmp {
+      padding: 48px 16px 64px;
+    }
+    .cmp-homes,
+    .cmp-bars,
+    .cmp-unit {
+      display: none;
+    }
+    .cmp-menu {
+      display: flex;
+    }
+    .cmp-adds {
+      gap: 0 24px;
+    }
+    .cmp-rows {
+      display: block;
+    }
+    .cmp-done {
+      margin-top: 32px;
+      font-size: 13px;
+    }
+    .cmp-fold {
+      margin-top: 32px;
+    }
+  }
+
   /* The Meta ads' page (/december): the front page's hero (.h) made over for Altid Energi's December
      offer (DecemberHero), then the bill check with its calculator (BillCheck). */
   .dh .h-text {
     padding-top: 100px;
   }
-  /* The app's notifications (DecemberNotes), coming out from behind the phones, over them and
-     the ring. */
+  /* The app's notifications (DecemberNotes), coming in from the left to beside the big phone,
+     clear of both phones (Thor 11 Dec 2026: from the left, not from the bill, never touching
+     a phone). A little narrower than the front page's, so they fit there at every width. */
   .dh-notes {
     z-index: 3;
+    /* Its box covers the top of the phones: only the notes themselves take a tap, so the film's
+       sound button under it does too. */
+    pointer-events: none;
+
+    .hl-note {
+      width: calc(var(--u) * 300);
+      pointer-events: auto;
+    }
 
     .hl-note-fly {
-      left: calc(50% + var(--u) * 175);
+      left: calc(50% - var(--u) * 600);
       top: calc(var(--u) * 210);
+
+      &[data-phase='leave'] {
+        animation-name: site-dh-note-out;
+      }
     }
     /* Done is plain text with its tick, not a pill (Thor 3 Dec 2026: no pills). */
     .hl-done {
@@ -6070,7 +6664,11 @@
     line-height: 1.4;
     color: var(--stone);
 
+    /* A thumb-sized tap area (44px) around the link without moving the line. */
     a {
+      display: inline-block;
+      padding-block: 12px;
+      margin-block: -12px;
       color: var(--forest);
       text-decoration: underline;
       text-underline-offset: 2px;
@@ -6084,28 +6682,140 @@
     color: var(--stone);
     text-wrap: pretty;
   }
+  /* Until the offer ends the film card (HeroFilm) sits centred right under the heading (Thor 10 Dec 2026),
+     the offer's lines centred around it as on the front page. */
+  .dh-media {
+    width: min(100% - 32px, 760px);
+    margin: 28px auto 0;
+  }
+  .dh-film {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 28px;
+    background: #9ea3a6;
+    box-shadow: 0 1px 2px rgba(22, 50, 35, 0.05), 0 40px 80px -48px rgba(22, 50, 35, 0.55);
+  }
+  .dh-film-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* The whole film is the button; its pill sits bottom left, where the film's own text never is. */
+  .dh-film-play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 18px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+
+      .dh-film-pill {
+        outline: 3px solid var(--forest);
+        outline-offset: 3px;
+      }
+    }
+  }
+  .dh-film-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 18px 0 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.4);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--forest);
+    transition: transform 0.2s ease;
+  }
+  .dh-film-play:hover .dh-film-pill {
+    transform: scale(1.03);
+  }
+  .dh-film-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: #fff;
+  }
+  .dh-film-length {
+    position: absolute;
+    right: 18px;
+    bottom: 27px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.36);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+    color: #fff;
+    pointer-events: none;
+  }
+  .dh-film[data-heard='true'] .dh-film-length {
+    display: none;
+  }
+  /* The 3 months marked like a highlighter, in the lime of the film's ending, low behind the letters. */
+  .dh-mark {
+    padding: 0 0.04em;
+    background: linear-gradient(transparent 64%, #aff193 64% 90%, transparent 90%);
+    color: inherit;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .dh-media + .dh-line {
+    width: min(100% - 34px, 30em);
+    margin-top: 26px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  @media (max-width: 767px) {
+    .dh-media {
+      width: auto;
+      margin: 20px 12px 0;
+    }
+    .dh-media + .dh-line {
+      margin-top: 18px;
+      font-size: 16px;
+    }
+    .dh-film {
+      border-radius: 20px;
+    }
+    .dh-film-play {
+      padding: 10px;
+    }
+    .dh-film-pill {
+      height: 40px;
+      font-size: 14px;
+    }
+    .dh-film-length {
+      right: 10px;
+      bottom: 17px;
+    }
+  }
   @media (max-width: 767px) {
     .dh .h-text {
       padding-top: 88px;
     }
-    /* On a phone the notifications drop in over the top of the app's phone, as a push banner. */
+    /* A phone's screen has no room beside the phones, and the notifications never touch a
+       phone (Thor 11 Dec 2026), so they stay away there. */
     .dh-notes {
-      display: block;
-      inset: 0 0 auto;
-
-      .hl-note-fly {
-        left: calc(50% - var(--u) * 160);
-        top: calc(var(--u) * 28);
-
-        &[data-phase='note'] {
-          animation-name: site-dh-note-drop;
-        }
-      }
-      /* Over the phones' screens it must read as a solid banner, not show them through. */
-      .hl-note {
-        width: calc(var(--u) * 320);
-        background: rgba(255, 255, 255, 0.97);
-      }
+      display: none;
     }
     /* The December step guide's longer title wraps on a phone instead of running off it (the
        front page's short one stays on one line). */
@@ -7730,13 +8440,9 @@ body:has(.site) {
     transform: rotate(360deg);
   }
 }
-@keyframes site-dh-note-drop {
-  from {
-    translate: 0 calc(var(--u) * -60);
-    opacity: 0;
-  }
+@keyframes site-dh-note-out {
   to {
-    translate: 0 0;
-    opacity: 1;
+    translate: calc(var(--u) * -40) calc(var(--u) * -30);
+    opacity: 0;
   }
 }

@@ -1,4 +1,5 @@
 // All copy for the new altidhjem.dk front page (ALT-1420). Alt texts are written here too, so nothing Danish lives in the components.
+import type { AdCreative } from '@/lib/store-links'
 
 export const NAV = {
   home: 'Altid Hjem, til forsiden',
@@ -273,6 +274,8 @@ export const STORY = {
 // One FAQ, one source: the visible answers and the JSON-LD both read this. `link` names
 // the words in `a` that link somewhere.
 export type FaqItem = { q: string; a: string; link?: { text: string; href: string } }
+/** One ad's creative on the December hero's big phone: a film (with its poster) or a picture. */
+export type AdScreen = { film?: string; poster: string; label: string }
 
 // The old site's FAQ (components/sections/Faq.tsx), as Thor asked 10/11, with two answers changed
 // on his 11/11 rules: plain service names, and no savings claim except the sourced Mad figure.
@@ -458,7 +461,94 @@ export const DECEMBER_PAGE = {
     standingDescription: 'Bliv kunde hos Altid Energi via Altid Hjem, og få den første måned af elabonnementet gratis. Hent appen gratis i App Store og Google Play.',
   },
   title: '3\u00a0måneders gratis elabonnement',
+  // The part of the title marked like a highlighter in the hero's offer card (Thor 10 Dec 2026: the 3 months stand out).
+  titleMark: '3\u00a0måneders gratis',
   deadline: 'Tilmeld dig senest 31.\u00a0december',
+  // The hero's line under the heading: how to get the offer, in two steps and with its deadline (Thor 10 Dec
+  // 2026: clear text that explains it, worded through ChatGPT). It replaces the deadline line in the hero.
+  explainer: 'Hent Altid Hjem-appen gratis og bliv kunde hos Altid Energi gennem appen senest 31.\u00a0december. Så får du 3\u00a0måneders gratis elabonnement.',
+  // Trust under the promises on every December visit (Thor 10 Dec 2026), in Altid Energi's own words
+  // from altidenergi.dk (read 10 Dec 2026: "15.000+ danskere har allerede skiftet til Altid Energi").
+  trust: '15.000+ danskere har allerede skiftet til Altid Energi',
+  // Altid Energi's own promises, under the store button (Thor 10 Dec 2026: more trust and value; in
+  // altidenergi.dk's words, read 10 Dec 2026: "Ingen gebyrer / Intet spottillæg / Ingen binding").
+  promises: ['Intet spottillæg', 'Ingen gebyrer', 'Ingen binding'],
+  // The button on the ad film's phone that lets the film be heard (FilmPhone).
+  sound: { on: 'Tænd lyd', off: 'Slå lyden fra' },
+  // The hero's film (HeroFilm, Thor 10 Dec 2026: altidenergi.dk's hero on our page): Altid Energi's own film
+  // "Vi fører ikke kunderne bag lyset" from altidenergi.dk to "nul gebyrer", then our ads' ending opening out
+  // of its light bulb: the 3 months and the app's Energi page, where a finger presses Bliv kunde.
+  heroFilm: {
+    src: '/site/december/hero-film.mp4',
+    poster: '/site/december/hero-film.webp',
+    label: 'Film: Altid Energi har 0 kr. i spottillæg, ingen binding og nul gebyrer. Så 3 måneders gratis elabonnement i Altid Hjem-appen, hvor man trykker Bliv kunde.',
+    play: 'Se filmen',
+    mute: 'Slå lyden fra',
+    length: '26 sek.',
+  },
+  // The block under the hero (Proof): Altid Energi customers' own words, quoted as they wrote them
+  // on Trustpilot (trustpilot.com/review/altidenergi.dk, read 10 Dec 2026), whole sentences, the
+  // first name Trustpilot shows. None that call Altid Energi the cheapest or cite a test (Thor
+  // 10 Dec 2026: the page is about Altid Energi, so the quotes are too).
+  // The heading over them, the front page's in Altid Energi's customer count (Thor 10 Dec 2026).
+  voicesTitle: 'Hør, hvorfor over 15.000 danskere har Altid Energi',
+  voices: [
+    { quote: 'De har gjort elregningen overskuelig, og samtidig er det strøm til indkøbspris.', name: 'Dennis', job: 'Trustpilot, november 2026', initials: 'D' },
+    { quote: 'Overflytning fra tidligere selskab gik hurtigt og nemt helt uden problemer. Det kører rigtig godt.', name: 'Tim', job: 'Trustpilot, september 2026', initials: 'T' },
+    { quote: 'Retfærdige priser og gebyrer. Er fuldt ud tilfreds med deres kundeservice.', name: 'Ulla', job: 'Trustpilot, september 2026', initials: 'U' },
+    { quote: 'Her spiller det bare. Gode priser og ingen snyd og humbuk.', name: 'Agger', job: 'Trustpilot, november 2026', initials: 'A' },
+    { quote: 'Jeg har nu haft Altid Energi i 3/4 år, og jeg er fuldt ud tilfreds med min oplevelse af Altid Energi.', name: 'Iversen', job: 'Trustpilot, september 2026', initials: 'I' },
+  ],
+  // Under the voices, altidenergi.dk's own "Sammenlign med andre elselskaber" 1:1 (Thor 11 Dec
+  // 2026), with Strømligning's prices (lib/elselskaber.ts). Its words as there, except "det
+  // billigste elprodukt", which the campaign does not say.
+  compare: {
+    title: 'Sammenlign med andre elselskaber',
+    homeChoice: 'Vælg bolig',
+    ev: 'Elbil',
+    heatPump: 'Varmepumpe',
+    total: 'Samlet forbrug:',
+    perYear: 'Kr./år',
+    slightly: 'Lidt dyrere',
+    dearer: 'dyrere',
+    done: 'Sammenligning foretaget',
+    source: 'baseret på prisinformation fra',
+    sourceName: 'Strømligning.dk',
+    sourceUrl: 'https://stromligning.dk/',
+    // The leaf fold-out about green certificates is left out (Thor 11 Dec 2026).
+    fold: {
+      title: 'Sådan har vi regnet prisen ud.',
+      body: 'Prissammenligningen vurderer kun omkostningerne til elselskabet. Det er nemlig det eneste, du kan påvirke ved at skifte, da de markedsbestemte omkostninger til strøm, Energinet, netselskab og stat er de samme hos alle elselskaber.',
+    },
+  },
+  // What a visitor from one of the ads sees on the hero's big phone (Thor 10 Dec 2026: the ad they
+  // clicked plays again on the page, and its sound is a tap away): the ad's own 9x16 film, made as
+  // tall as the phone's screen and looped (each film's end blends into its start), or the ad's
+  // picture. Which films have sound: AD_SOUND_FILMS. The clay figure from the price ads peeks in
+  // at the screen's edges.
+  adScreens: {
+    f1: { film: '/site/december/annonce/f1.mp4', poster: '/site/december/annonce/f1.webp', label: 'Filmen fra annoncen: Træk i snoren.' },
+    f2: { film: '/site/december/annonce/f2.mp4', poster: '/site/december/annonce/f2.webp', label: 'Filmen fra annoncen: Sådan lyder elprisen.' },
+    f5: { film: '/site/december/annonce/f5.mp4', poster: '/site/december/annonce/f5.webp', label: 'Filmen fra annoncen: Hele hjemmet i én app.' },
+    f6: { film: '/site/december/annonce/f6.mp4', poster: '/site/december/annonce/f6.webp', label: 'Filmen fra annoncen: Smid gebyrerne ud.' },
+    f7: { film: '/site/december/annonce/f7.mp4', poster: '/site/december/annonce/f7.webp', label: 'Filmen fra annoncen: Stikkontakterne.' },
+    f9: { film: '/site/december/annonce/f9.mp4', poster: '/site/december/annonce/f9.webp', label: 'Filmen fra annoncen: Kaffe til 30 kr.' },
+    f10: { film: '/site/december/annonce/f10.mp4', poster: '/site/december/annonce/f10.webp', label: 'Filmen fra annoncen: Se din besparelse.' },
+    f11: { film: '/site/december/annonce/f11.mp4', poster: '/site/december/annonce/f11.webp', label: 'Filmen fra annoncen: 3 måneders gratis elabonnement.' },
+    f20: { film: '/site/december/annonce/f20.mp4', poster: '/site/december/annonce/f20.webp', label: 'Filmen fra annoncen: Alt for mange regninger.' },
+    f22: { film: '/site/december/annonce/f22.mp4', poster: '/site/december/annonce/f22.webp', label: 'Filmen fra annoncen: Sådan lyder elprisen juleaften.' },
+    f23: { film: '/site/december/annonce/f23.mp4', poster: '/site/december/annonce/f23.webp', label: 'Filmen fra annoncen: Hør, hvornår strømmen er dyrest.' },
+    j12: { film: '/site/december/annonce/j12.mp4', poster: '/site/december/annonce/j12.webp', label: 'Filmen fra annoncen: Julelysene.' },
+    j13: { film: '/site/december/annonce/j13.mp4', poster: '/site/december/annonce/j13.webp', label: 'Filmen fra annoncen: Elregningen under træet.' },
+    j14: { film: '/site/december/annonce/j14.mp4', poster: '/site/december/annonce/j14.webp', label: 'Filmen fra annoncen: Huset som julekalender.' },
+    b1: { poster: '/site/december/annonce/b1.webp', label: 'Billedet fra annoncen: Hvornår skal opvasken sættes over?' },
+    b2: { poster: '/site/december/annonce/b2.webp', label: 'Billedet fra annoncen: Følg elprisen i Altid Hjem.' },
+    b3: { poster: '/site/december/annonce/b3.webp', label: 'Billedet fra annoncen: Lerfiguren med pæren.' },
+    b4: { poster: '/site/december/annonce/b4.webp', label: 'Billedet fra annoncen: Lerfiguren med pæren og 3 måneders gratis elabonnement.' },
+    b5: { poster: '/site/december/annonce/b5.webp', label: 'Billedet fra annoncen: Lerfiguren med pæren, der viser, hvornår strømmen er dyrest.' },
+  } satisfies Record<AdCreative, AdScreen>,
+  clay: { left: '/site/december/ler-kik-venstre.webp', right: '/site/december/ler-kik-hoejre.webp' },
+
   // The hero's two phones (Thor 5 Dec 2026: "only energi related screenshots and the bill saving"):
   // the big one Energi in the app, the small one the saving and the new agreement. The saving's
   // 601 kr. is the Meta ad film's own example (Norlys, 4.000 kWh).
@@ -476,10 +566,17 @@ export const DECEMBER_PAGE = {
     { note: 'Dyr strøm kl. 17-20. Vent med vasketøjet til efter kl. 20.', action: 'Påmind mig', done: 'Vi siger til kl. 20.' },
     { note: 'Kør vaskemaskinen kl. 13 i morgen, spar 3 kr.', action: 'Påmind mig', done: 'Vi siger til i morgen kl. 13.' },
   ],
-  // The hero's small phone, and the first one the bill check's photo too (BillCheck).
+  // The hero's small phone: only the bill, with the 3 months as a gift on the receipt. The app's
+  // average of three of the largest companies, so no single company is named (Thor 11 Dec 2026;
+  // the app's golden dont_know_da after app pull request 1627, with the status bar from the
+  // screen before and no island of its own, so only the phone's island shows).
+  billScreen: {
+    src: '/site/app/energi-besparelse-gennemsnit.webp',
+    alt: 'Samme strøm, lavere pris: tre af de største elselskaber mod Altid Energi pr. år, 999 kr. mod 216 kr. Typisk sparer I ca. 783 kr. om året, og 3 mdr. gratis abonnement ligger som en gave på kvitteringen.',
+  },
+  // The bill check's photo (BillCheck) shows the first, whose 601 kr. is the calculator's own example.
   secondScreens: [
     { src: '/site/app/energi-besparelse.webp', alt: 'Samme strøm, lavere pris: Norlys mod Altid Energi pr. år, 817 kr. mod 216 kr. I sparer ca. 601 kr., med 3 mdr. gratis abonnement.' },
-    { src: '/site/app/energi-forbind.webp', alt: 'Forbind din nye elaftale: ordrebekræftelsen fra Altid Energi og knappen til at åbne mailen.' },
   ],
   // From 1 January the saving screen without the 3 months: the pop-up's receipt with its first
   // month free (DecemberPhones, BillCheck).

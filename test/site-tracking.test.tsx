@@ -231,6 +231,44 @@ describe('how far a visitor reads', () => {
     ])
   })
 
+  it('counts each December block once when it comes into view, for every visitor, with the kind of device and no cookie', async () => {
+    window.history.pushState({}, '', '/december')
+    try {
+      render(
+        <>
+          <section data-b="hero" />
+          <section data-b="steps" />
+          <section data-b="values" />
+          <footer data-b="footer" />
+          <EngagementTracker />
+        </>,
+      )
+      setSeen('[data-b="hero"]', true)
+      setSeen('[data-b="steps"]', true)
+      setSeen('[data-b="steps"]', false)
+      setSeen('[data-b="steps"]', true)
+      setSeen('[data-b="values"]', true)
+      setSeen('[data-b="footer"]', true)
+      expect(await beaconBodies('/api/forside/count')).toEqual([
+        { event: 'Section Seen', props: { section: 'hero', device: 'computer' } },
+        { event: 'Section Seen', props: { section: 'steps', device: 'computer' } },
+        { event: 'Section Seen', props: { section: 'footer', device: 'computer' } },
+      ])
+      // Nothing went to the browser's own analytics without consent.
+      await sdkSettled()
+      expect(track).not.toHaveBeenCalled()
+    } finally {
+      window.history.pushState({}, '', '/')
+    }
+  })
+
+  it('sends no free block count off the December page', async () => {
+    page()
+    setSeen('[data-b="hero"]', true)
+    setSeen('[data-b="steps"]', true)
+    expect(await beaconBodies('/api/forside/count')).toEqual([])
+  })
+
   it('sends the scroll depth at 25, 50, 75 and 100 %, each once', async () => {
     accept()
     vi.useFakeTimers()

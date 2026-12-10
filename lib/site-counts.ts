@@ -1,4 +1,4 @@
-import { isDecemberAdCode, isDecemberPage, STORE_POSITIONS } from '@/lib/store-links'
+import { AD_SOUND_FILMS, isDecemberAdCode, isDecemberPage, STORE_POSITIONS } from '@/lib/store-links'
 
 // Anonymous counts from the site's own pages, sent with countEvent (lib/count.ts) to
 // app/api/forside/count and passed on to Amplitude by our server with no person behind them, as
@@ -93,6 +93,21 @@ export function pageGroup(path: string): PageGroup {
 }
 
 export const BILL_CHECK_RESULTS = ['read', 'failed', 'customer', 'manual'] as const
+
+/** The December page's blocks (their data-b names) in the order they stand, for Section Seen. */
+export const DECEMBER_SECTIONS = ['hero', 'proof', 'compare', 'steps', 'billcheck', 'privacy', 'story', 'faq', 'final', 'footer'] as const
+/** The kind of device a December count came from: the store a phone uses, or a computer. Read
+ * from the browser's own name for itself, so it says no more than the store a tap goes to. */
+export const DEVICES = ['ios', 'android', 'computer'] as const
+export type Device = (typeof DEVICES)[number]
+
+/** The kind of device from the browser's user agent. An iPad asks for the desktop site and names
+ * itself a Mac, so a Mac with a touch screen counts as iOS. */
+export function deviceKind(userAgent: string, touchPoints: number): Device {
+  if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1)) return 'ios'
+  if (/Android/.test(userAgent)) return 'android'
+  return 'computer'
+}
 export const DIRECT_SIGNUP_POSITIONS = ['hero', 'calculator'] as const
 
 export const SITE_COUNTS = {
@@ -112,6 +127,14 @@ export const SITE_COUNTS = {
   // A tap on Altid Energi's own sign-up form (the December page's "Gå til tilmeldingen"), which
   // leaves the site: the sign-ups that do not go through the app.
   'Direct Signup Clicked': { position: DIRECT_SIGNUP_POSITIONS },
+  // How far down the December page every visitor reads, also those who did not accept statistics
+  // (Thor 10 Dec 2026, from the page's tracking: the cookie-only Section Reached reached too few
+  // people). Once per block per visit, when the block comes into view. The
+  // hero's count is the visits per device, so store taps can be divided by device.
+  'Section Seen': { section: DECEMBER_SECTIONS, device: DEVICES },
+  // A tap on the sound button of the ad film in the December hero (Thor 10 Dec 2026: let people
+  // hear the ad): which ad's film, or the hero's own film ('hero', HeroFilm), and the kind of device. Once per film per visit.
+  'Film Sound On': { film: [...AD_SOUND_FILMS, 'hero'], device: DEVICES },
 } as const satisfies Record<string, Record<string, readonly string[]>>
 
 /** Properties a count may leave out: `slug` came on 16 Nov 2026 (ALT-1713), and a tab opened

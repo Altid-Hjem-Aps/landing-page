@@ -145,3 +145,31 @@ describe('POST /api/forside/count, page views', () => {
   })
 })
 
+// The December page's Section Seen (one a visit per block) has limits of its own, so a busy campaign
+// hour cannot use up the limits the sign-up and QR counts share; each block has a visit's limits.
+describe('POST /api/forside/count, December reach', () => {
+  const reachKey = (section: string) => `forside-reach-${section}:${createHmac('sha256', SALT).update(IP).digest('hex').slice(0, 32)}`
+
+  it('counts a block seen on its own per-IP and site-wide limits', async () => {
+    expect((await post({ event: 'Section Seen', props: { section: 'steps', device: 'ios' } })).status).toBe(204)
+    expect(trackMock).toHaveBeenCalledWith('Section Seen', { section: 'steps', device: 'ios' })
+    // A visit's limits for this block alone: 120 an hour per address, 5.000 site-wide.
+    expect(rateLimit).toHaveBeenCalledWith(reachKey('steps'), 120, 3600)
+    expect(rateLimit).toHaveBeenCalledWith('forside-reach-steps:global', 5000, 3600)
+    expect(rateLimit).not.toHaveBeenCalledWith(ipKey, expect.anything(), expect.anything())
+  })
+
+  it('one block that hits its limit leaves the other blocks counted', async () => {
+    limitedKey = (key) => key.startsWith('forside-reach-hero')
+    expect((await post({ event: 'Section Seen', props: { section: 'hero', device: 'ios' } })).status).toBe(429)
+    expect((await post({ event: 'Section Seen', props: { section: 'footer', device: 'ios' } })).status).toBe(204)
+  })
+
+  it('is not stopped by the other counts’ limits, and does not stop the direct sign-up count', async () => {
+    limitedKey = (key) => key.startsWith('forside-count')
+    expect((await post({ event: 'Section Seen', props: { section: 'faq', device: 'android' } })).status).toBe(204)
+    limitedKey = (key) => key.startsWith('forside-reach')
+    expect((await post({ event: 'Direct Signup Clicked', props: { position: 'hero' } })).status).toBe(204)
+  })
+})
+

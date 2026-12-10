@@ -3,6 +3,7 @@ import { connection } from 'next/server'
 import { DECEMBER_PAGE, NAV } from '@/components/site/copy'
 import BillCheck from '@/components/site/BillCheck'
 import DecemberFaq from '@/components/site/DecemberFaq'
+import DecemberCompare from '@/components/site/DecemberCompare'
 import DecemberHero from '@/components/site/DecemberHero'
 import DecemberSteps from '@/components/site/DecemberSteps'
 import EngagementTracker from '@/components/site/EngagementTracker'
@@ -11,6 +12,7 @@ import { dmSans } from '@/components/site/fonts'
 import { DecemberAdProvider } from '@/components/site/useDecemberAd'
 import { MotionPrefs } from '@/components/site/MotionPrefs'
 import Privacy from '@/components/site/Privacy'
+import Proof from '@/components/site/Proof'
 import Reveal from '@/components/site/Reveal'
 import SiteFooter from '@/components/site/SiteFooter'
 import SiteNav from '@/components/site/SiteNav'
@@ -19,6 +21,7 @@ import Zoomer from '@/components/site/Zoomer'
 import { decemberOfferSecondsLeft } from '@/lib/energi-offer'
 import { DECEMBER_PAGE_PATH, decemberAdCode } from '@/lib/store-links'
 import { SITE_IMAGE } from '@/lib/site-image'
+import { getComparison } from '@/lib/elselskaber'
 import '../site.css'
 
 // The page the Meta ads for Altid Energi's December offer link to (5 Dec 2026): the front page's
@@ -64,6 +67,7 @@ export default async function DecemberPage({ searchParams }: { searchParams: Pro
   const raw = (await searchParams).utm_content
   const content = Array.isArray(raw) ? raw[0] : raw
   const ad = decemberAdCode(content)
+  const comparison = await getComparison()
   return (
     <div className={`site ${dmSans.variable}`}>
       <DecemberAdProvider ad={ad} named={content !== undefined}>
@@ -74,8 +78,13 @@ export default async function DecemberPage({ searchParams }: { searchParams: Pro
           <SiteNav base="/" getApp storesHere />
           <main id="indhold">
             <DecemberHero serverSeconds={serverSeconds} />
-            <BillCheck serverSeconds={serverSeconds} />
+            {/* App of the Day and what people say about the app, right under the hero where visits
+              decide (Thor 10 Dec 2026), standing still. */}
+            <Proof still title={DECEMBER_PAGE.voicesTitle} voices={DECEMBER_PAGE.voices} />
+            {/* altidenergi.dk's price comparison under the voices (Thor 11 Dec 2026). */}
+            <DecemberCompare comparison={comparison} />
             <DecemberSteps serverSeconds={serverSeconds} />
+            <BillCheck serverSeconds={serverSeconds} />
             <Privacy />
             {/* The front page's "from Altid Energi to Altid Hjem" block, zooming into the FAQ, here
               with the campaign's own questions until 31 December. */}

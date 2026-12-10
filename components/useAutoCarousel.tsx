@@ -13,6 +13,8 @@ import { REVEAL_SPRING } from '@/lib/motion'
 // - programmatic moves use an eased rAF glide with scroll-snap suspended for
 //   the ride (snap-mandatory would collapse the glide into a hard switch);
 //   a user grab cancels the glide and restores snap immediately
+// autoMs 0: a slider that stands still, as under reduced motion (the December page's testimonials,
+// Thor 10 Dec 2026, after YC's advice against slides that move by themselves).
 export function useAutoCarousel(n: number, autoMs = 5000) {
   const trackRef = useRef<HTMLDivElement>(null)
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -110,7 +112,7 @@ export function useAutoCarousel(n: number, autoMs = 5000) {
   // Start centred on the first card of the middle set; only autoplay while
   // the carousel is actually on screen.
   useEffect(() => {
-    setReduced(!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    setReduced(autoMs === 0 || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
     const el = trackRef.current
     if (!el) return
     const c = el.children[n] as HTMLElement

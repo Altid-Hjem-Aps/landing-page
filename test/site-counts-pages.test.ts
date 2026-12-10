@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { GUIDE_PATHS, guideSlug, pageGroup, parseSiteCount, SITE_PAGES, sitePage } from '@/lib/site-counts'
+import { deviceKind, GUIDE_PATHS, guideSlug, pageGroup, parseSiteCount, SITE_PAGES, sitePage } from '@/lib/site-counts'
 
 // The cookie-free visit count (Page Visited) groups pages; a group must follow the site.
 describe('pageGroup', () => {
@@ -58,6 +58,27 @@ describe('pageGroup', () => {
     expect(parseSiteCount({ event: 'Page Visited', props: { page: 'front', slug: 'december', ad: 's1_f6' } })).toEqual({ event: 'Page Visited', props: { page: 'front', slug: 'december' } })
     // Only a visit takes an ad: on any other count it is an unknown property.
     expect(parseSiteCount({ event: 'Bill Check Used', props: { result: 'read', ad: 's1_f6' } })).toBeNull()
+  })
+})
+
+// The December page's reach for every visitor (EngagementTracker): a block and a kind of device,
+// both from fixed lists, nothing else.
+describe('Section Seen', () => {
+  it('takes a December block and a kind of device, and nothing outside the lists', () => {
+    expect(parseSiteCount({ event: 'Section Seen', props: { section: 'billcheck', device: 'android' } })).toEqual({ event: 'Section Seen', props: { section: 'billcheck', device: 'android' } })
+    expect(parseSiteCount({ event: 'Section Seen', props: { section: 'proof', device: 'ios' } })).toEqual({ event: 'Section Seen', props: { section: 'proof', device: 'ios' } })
+    expect(parseSiteCount({ event: 'Section Seen', props: { section: 'values', device: 'ios' } })).toBeNull()
+    expect(parseSiteCount({ event: 'Section Seen', props: { section: 'hero', device: 'Mozilla/5.0 (iPhone)' } })).toBeNull()
+    expect(parseSiteCount({ event: 'Section Seen', props: { section: 'hero' } })).toBeNull()
+    expect(parseSiteCount({ event: 'Section Seen', props: { section: 'hero', device: 'ios', ad: 's1_f2' } })).toBeNull()
+  })
+
+  it('names the device from the browser: iPhone and iPad as iOS, Android, anything else a computer', () => {
+    expect(deviceKind('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148', 5)).toBe('ios')
+    expect(deviceKind('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.1 Safari/605.1.15', 5)).toBe('ios')
+    expect(deviceKind('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.1 Safari/605.1.15', 0)).toBe('computer')
+    expect(deviceKind('Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', 5)).toBe('android')
+    expect(deviceKind('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36', 0)).toBe('computer')
   })
 })
 
