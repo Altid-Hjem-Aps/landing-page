@@ -14,7 +14,7 @@ import { Resend } from 'resend'
 import WaitlistConfirmation from '../emails/WaitlistConfirmation'
 import ReleaseEmail from '../emails/ReleaseEmail'
 import BatchRolloutEmail from '../emails/BatchRolloutEmail'
-import { ENERGI_DECEMBER_TEMPLATES } from '../emails/energi/templates'
+import { ENERGI_DECEMBER_TEMPLATES, ENERGI_SIGNUP_TEMPLATES } from '../emails/energi/templates'
 
 const resend = new Resend(process.env.RESEND_API_KEY ?? process.env.resend_api_key)
 
@@ -60,8 +60,8 @@ const WAITLIST_TEMPLATES: Template[] = [
   },
 ]
 
-// The Altid Energi December mails the Hjem API sends (emails/energi/templates.ts).
-const TEMPLATES: Template[] = [...WAITLIST_TEMPLATES, ...ENERGI_DECEMBER_TEMPLATES.map((t) => ({ ...t, from: FROM }))]
+// The Altid Energi mails the Hjem API sends (emails/energi/templates.ts).
+const TEMPLATES: Template[] = [...WAITLIST_TEMPLATES, ...[...ENERGI_DECEMBER_TEMPLATES, ...ENERGI_SIGNUP_TEMPLATES].map((t) => ({ ...t, from: FROM }))]
 
 /** The aliases named on the command line, or every template. An unknown alias stops the run. */
 function chosen(args: string[]): Template[] {
