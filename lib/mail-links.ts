@@ -57,12 +57,11 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // code (qr), which Figma names /m/ed1/qr and /m/ed2/qr, and in the own-bill variant the "Se din
 // personlige besparelse i appen" button (saving). All go to the store of the phone, where the
 // member, who has the app, can open it. Counted as energi-december.
-// ed3 and ed4 are the in-app Altid Energi sign-up's mails (ALT-2502, sent by the Hjem API from the
-// templates in emails/energi/): ed3 the receipt "Tak for din tilmelding" (both its variants), ed4
-// the reminder "Husk at godkende med MitID". Each has the header picture (header), its button
-// (open: "Se din tilmelding", "Åbn appen") and the desktop QR code (qr), which Figma names
-// /m/ed3/qr and /m/ed4/qr. All go to the store of the phone. Counted as energi-signup.
-export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1', 'vm1', 'ed1', 'ed2', 'ed3', 'ed4'] as const
+// ed3 is the in-app Altid Energi sign-up's mail (ALT-2502, sent by the Hjem API from the templates
+// in emails/energi/): the receipt "Tak for din tilmelding" (both its variants). It has the header
+// picture (header), its button (open: "Se din tilmelding") and the desktop QR code (qr), which Figma
+// names /m/ed3/qr. All go to the store of the phone. Counted as energi-signup.
+export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1', 'vm1', 'ed1', 'ed2', 'ed3'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
 
 export type Store = 'appstore' | 'play'
@@ -137,8 +136,7 @@ const ENERGI_DECEMBER_LINKS: Readonly<Record<string, LinkOverride>> = {
   qr: { kind: 'phone' },
 }
 
-/** The Altid Energi sign-up mails' button (open) and desktop QR code (qr). One object, so ed3 and
- * ed4 never drift apart. */
+/** The Altid Energi sign-up mail's button (open) and desktop QR code (qr). */
 const ENERGI_SIGNUP_LINKS: Readonly<Record<string, LinkOverride>> = {
   open: { kind: 'phone' },
   qr: { kind: 'phone' },
@@ -213,7 +211,6 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
   // The Altid Energi sign-up mails: the button under the intro (open) and the desktop QR code (qr),
   // to the store of the phone.
   ed3: ENERGI_SIGNUP_LINKS,
-  ed4: ENERGI_SIGNUP_LINKS,
 }
 
 /**
@@ -315,7 +312,6 @@ const CAMPAIGN_OF_MAIL: Readonly<Partial<Record<MailCode, string>>> = {
   ed1: 'energi-december',
   ed2: 'energi-december',
   ed3: 'energi-signup',
-  ed4: 'energi-signup',
 }
 
 function mailCampaign(mail: string): string {

@@ -50,7 +50,7 @@ body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
 export const mobOnly: React.CSSProperties = { display: 'none', maxHeight: 0, overflow: 'hidden', msoHide: 'all' } as React.CSSProperties
 
 /** The mail's code in its counted links, /m/<mail>/<link> (lib/mail-links.ts). */
-export type MailCode = 'ed1' | 'ed2' | 'ed3' | 'ed4'
+export type MailCode = 'ed1' | 'ed2' | 'ed3'
 
 export const link = (mail: MailCode, code: string) => `${BASE}/m/${mail}/${code}`
 

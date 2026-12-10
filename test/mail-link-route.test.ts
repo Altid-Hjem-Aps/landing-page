@@ -464,11 +464,11 @@ describe('/m/<mail>/<link>', () => {
     }
   })
 
-  // Figma section G: the button and the desktop QR code of the Altid Energi sign-up mails, whose QR
-  // codes encode /m/ed3/qr and /m/ed4/qr. Risk: a sent mail's button or QR counted as invalid, or
+  // Figma section G: the button and the desktop QR code of the Altid Energi sign-up receipt, whose
+  // QR code encodes /m/ed3/qr. Risk: a sent mail's button or QR counted as invalid, or
   // under the December campaign.
-  it('sends the Altid Energi sign-up mails (ed3, ed4: open, qr, header) to the store of the phone, counted as energi-signup', async () => {
-    for (const mail of ['ed3', 'ed4']) {
+  it('sends the Altid Energi sign-up receipt (ed3: open, qr, header) to the store of the phone, counted as energi-signup', async () => {
+    for (const mail of ['ed3']) {
       for (const link of ['open', 'qr', 'header']) {
         tracked.length = 0
         const iphone = await get(mail, link, IPHONE)

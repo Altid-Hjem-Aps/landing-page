@@ -10,16 +10,10 @@ import { resolveMailLink } from '@/lib/mail-links'
 const API_SENDS = {
   'energi-signup-receipt': ['first_name', 'free_period'],
   'energi-signup-receipt-moving': ['first_name', 'free_period', 'move_in_date', 'old_company'],
-  'energi-signup-mitid-reminder': ['first_name'],
 } as const
 type Alias = keyof typeof API_SENDS
 const ALIASES = Object.keys(API_SENDS) as Alias[]
 const RECEIPTS: Alias[] = ['energi-signup-receipt', 'energi-signup-receipt-moving']
-const MAIL_OF: Record<Alias, 'ed3' | 'ed4'> = {
-  'energi-signup-receipt': 'ed3',
-  'energi-signup-receipt-moving': 'ed3',
-  'energi-signup-mitid-reminder': 'ed4',
-}
 
 async function html(alias: Alias) {
   const template = ENERGI_SIGNUP_TEMPLATES.find((t) => t.alias === alias)!
@@ -70,8 +64,9 @@ describe('the Altid Energi sign-up mails', () => {
     for (const template of ENERGI_SIGNUP_TEMPLATES) expect(template.variables.find((v) => v.key === 'first_name')?.fallbackValue).toBe('med dig')
   })
 
-  // Figma 13097:691 word for word, and the subject and preheader from its notes. Risks: copy that
-  // drifts from Figma, and the receipt telling anything about the member's accounts (Figma's
+  // Figma 13097:691 and its notes, without Figma's MitID step: Altid Energi sends an order
+  // confirmation with a login, never a MitID mail. Risks: copy that drifts, a MitID step that sends
+  // the member looking for a mail that never comes, and the receipt telling anything about the member's accounts (Figma's
   // "Betales fra Lønkonto" row: the API has no account name, and the mail never names an account).
   it.each(RECEIPTS)('%s says what Figma says for the receipt', async (alias) => {
     const { template, html: page } = await html(alias)
@@ -80,17 +75,16 @@ describe('the Altid Energi sign-up mails', () => {
     expect(template.subject).toBe('Tak for din tilmelding til Altid Energi')
     for (const line of [
       ...SHARED,
-      'Hold øje med en mail fra Altid Energi, og godkend med MitID.',
-      'Vi sender din tilmelding til Altid Energi. Hold øje med en mail fra dem inden for 1-2 hverdage, og godkend med MitID.',
+      'Hold øje med ordrebekræftelsen fra Altid Energi.',
+      'Vi sender din tilmelding til Altid Energi. Du får en ordrebekræftelse fra dem inden for 1-2 hverdage.',
       'Se din tilmelding',
       'Læser du mailen på computeren? Scan koden med din telefon, så kan du se din tilmelding i appen.',
       'Det har du sagt ja til Elabonnement {{{free_period}}} 0 kr. Elabonnement derefter fra 18 kr. om måneden Strøm Indkøbspris Betales med Betalingsservice Gebyr 0 kr. Læs vilkårene',
-      'Det sker der nu Altid Energi skriver til dig Du får en mail inden for 1-2 hverdage. ' +
-        'Du godkender med MitID Brug linket i mailen fra Altid Energi. ' +
+      'Det sker der nu Altid Energi skriver til dig Du får en ordrebekræftelse med dit login inden for 1-2 hverdage. ' +
         'Strømmen skifter Altid Energi klarer skiftet. Vi skriver til dig, når det sker.',
       'Fortryder du? Du har 14 dages fortrydelsesret.',
     ]) expect(seen, line).toContain(line)
-    expect(seen).not.toMatch(/Betales fra|konto|Sofie|Norlys/i)
+    expect(seen).not.toMatch(/Betales fra|konto|Sofie|Norlys|MitID/i)
   })
 
   // B7b's reminder (Figma 13563:613) is the moving receipt's own: Altid Energi does not cancel the
@@ -105,31 +99,12 @@ describe('the Altid Energi sign-up mails', () => {
     expect(staying).not.toMatch(/opsige|flytter/)
   })
 
-  // Figma 13097:1041 word for word. Risk: copy that drifts from Figma.
-  it('says what Figma says in the MitID reminder', async () => {
-    const { template, html: page } = await html('energi-signup-mitid-reminder')
-    const seen = text(page)
-
-    expect(template.subject).toBe('Husk at godkende med MitID')
-    for (const line of [
-      ...SHARED,
-      'Find mailen fra Altid Energi. Det er det sidste, du skal gøre.',
-      'Din tilmelding til Altid Energi mangler én ting: at du godkender med MitID, så de kan skifte din strøm.',
-      'Åbn appen',
-      'Læser du mailen på computeren? Scan koden med din telefon, så åbner appen.',
-      'Sådan gør du Find mailen fra Altid Energi Kig også i uønsket post. ' +
-        'Tryk på linket i mailen Det åbner Altid Energis egen side. ' +
-        'Godkend med MitID Så klarer Altid Energi resten.',
-      'Kan du ikke finde mailen? Skriv til hej@altidenergi.dk, eller ring på 44 440 440.',
-    ]) expect(seen, line).toContain(line)
-  })
-
   // Every button, picture and QR is a counted /m link of its own mail; the rest are Altid Energi's
   // terms and contact, and our fixed pages. A service mail has no unsubscribe link. Risks: a link
-  // counted as unknown, or a receipt's tap counted as the reminder's.
+  // counted as unknown.
   it('links its buttons, header and QR to counted links of its own mail', async () => {
     for (const alias of ALIASES) {
-      const mail = MAIL_OF[alias]
+      const mail = 'ed3'
       const links = hrefs((await html(alias)).html)
       const counted = links.filter((h) => h.startsWith('https://www.altidhjem.dk/m/'))
 
@@ -140,7 +115,7 @@ describe('the Altid Energi sign-up mails', () => {
       }
       expect(links.filter((h) => !counted.includes(h)).sort(), alias).toEqual(
         [
-          ...(MAIL_OF[alias] === 'ed3' ? ['https://altidenergi.dk/el/forretningsbetingelser/'] : []),
+          'https://altidenergi.dk/el/forretningsbetingelser/',
           'https://altidhjem.dk',
           'https://www.linkedin.com/company/altid-hjem/',
           'mailto:hej@altidenergi.dk',
