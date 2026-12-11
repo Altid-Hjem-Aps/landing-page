@@ -1,5 +1,29 @@
-import { Head, Html, Img } from '@react-email/components'
+import { Img } from '@react-email/components'
 import React from 'react'
+import {
+  AppButton,
+  BLUE,
+  BODY,
+  Block,
+  CREAM,
+  Footer,
+  Gap,
+  HEAD,
+  Header,
+  IMG,
+  INK,
+  MUTED,
+  ON_BLUE,
+  ON_YELLOW,
+  QrCard,
+  Shell,
+  YELLOW,
+  blockTitle,
+  link,
+  paragraph,
+  v,
+  type MailCode,
+} from './parts'
 
 // The Altid Energi December campaign's mails to members (Figma file cY3J3j3vgOdvNXOGZRWy6G, page
 // 13081:2, section G "Mails og notifikationer"): mail 1 "Julegaven" and mail 2 "Gaven udløber",
@@ -8,134 +32,7 @@ import React from 'react'
 // shows the member's own bill with a button to the saving in the app, and goes to a member whose
 // own saving is at least 100 kr. a year, worked out from their payments. The Hjem API picks the
 // variant and sends them through Resend with the variables in ./templates.ts; nothing here sends
-// anything.
-//
-// Table layout with inline styles, as in our other mails: Outlook ignores most CSS and some Gmail
-// apps strip <style>. The <style> block only swaps the desktop and phone versions (.desk/.mob at
-// 480px), the way the launch mails do.
-
-/** A Resend variable as it stands in the template: Resend fills it in at send time. */
-export const v = (key: string) => `{{{${key}}}}`
-
-const BASE = 'https://www.altidhjem.dk'
-const IMG = `${BASE}/email/energi`
-
-const INK = '#163223'
-const MUTED = '#6F6A61'
-const CREAM = '#FDFAF4'
-const GREEN_BUTTON = '#90FF7C'
-const HEAD = "'DM Sans','Helvetica Neue',Arial,sans-serif"
-const BODY = "'Onest','Helvetica Neue',Arial,sans-serif"
-
-const MEDIA = `
-body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
-@media only screen and (max-width:480px) {
-  .pad { padding-left:16px !important; padding-right:16px !important; }
-  .desk { display:none !important; }
-  .mob { display:block !important; max-height:none !important; overflow:visible !important; }
-  .btn { width:100% !important; }
-  .stack { display:block !important; width:auto !important; }
-  .stack-pad { padding:24px 26px 0 26px !important; }
-  .cmp { padding:28px !important; }
-  .cmp-claim { font-size:24px !important; text-align:center !important; }
-  .cmp-source { text-align:center !important; }
-  .mob-center { text-align:center !important; }
-  .desk-br { display:none !important; }
-}
-`
-
-/** Hidden on desktop, shown on the phone (the .mob rule above). */
-const mobOnly: React.CSSProperties = { display: 'none', maxHeight: 0, overflow: 'hidden', msoHide: 'all' } as React.CSSProperties
-
-type MailCode = 'ed1' | 'ed2'
-
-const link = (mail: MailCode, code: string) => `${BASE}/m/${mail}/${code}`
-
-function Shell({ title, preheader, children }: { title: string; preheader: string; children: React.ReactNode }) {
-  return (
-    <Html lang="da" dir="ltr">
-      <Head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
-        <title>{title}</title>
-        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Onest:wght@400;500&display=swap" rel="stylesheet" />
-        <style dangerouslySetInnerHTML={{ __html: MEDIA }} />
-      </Head>
-      <body style={{ backgroundColor: CREAM, margin: 0, padding: 0 }}>
-        <div style={{ display: 'none', maxHeight: 0, overflow: 'hidden' }}>{preheader}</div>
-        <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ backgroundColor: CREAM }}>
-          <tbody>
-            <tr>
-              <td align="center">
-                <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ maxWidth: 600, width: '100%', margin: '0 auto' }}>
-                  <tbody>{children}</tbody>
-                </table>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </body>
-    </Html>
-  )
-}
-
-/** The dark header with the logo, the title and the gift with its "3", drawn in Figma and exported. */
-function Header({ mail, desk, mob, alt }: { mail: MailCode; desk: string; mob: string; alt: string }) {
-  return (
-    <tr>
-      <td style={{ padding: 0, fontSize: 0, lineHeight: 0 }}>
-        <a href={link(mail, 'header')} target="_blank">
-          <Img className="desk" src={`${IMG}/${desk}`} alt={alt} width={600} style={{ display: 'block', width: '100%', maxWidth: 600, height: 'auto', border: 0 }} />
-          <div className="mob" style={mobOnly}>
-            <Img src={`${IMG}/${mob}`} alt={alt} width={390} style={{ display: 'block', width: '100%', height: 'auto', border: 0 }} />
-          </div>
-        </a>
-      </td>
-    </tr>
-  )
-}
-
-const paragraph: React.CSSProperties = { fontFamily: BODY, fontSize: 16, lineHeight: 1.6, color: INK, margin: 0 }
-
-function Gap({ px }: { px: number }) {
-  return <div style={{ height: px, lineHeight: `${px}px`, fontSize: px }}>&nbsp;</div>
-}
-
-/** The green button, full width on a phone (.btn). Both of the mails' buttons go to the store of
- * the phone, where the member, who has the app, opens it (lib/mail-links.ts). */
-function AppButton({ href, width, children }: { href: string; width: number; children: React.ReactNode }) {
-  return (
-    <table role="presentation" className="btn" align="center" cellPadding={0} cellSpacing={0} width={width} style={{ margin: '0 auto', width }}>
-      <tbody>
-        <tr>
-          <td align="center" height={52} style={{ backgroundColor: GREEN_BUTTON, borderRadius: 20, height: 52, textAlign: 'center' }}>
-            <a href={href} target="_blank" style={{ display: 'block', fontFamily: BODY, fontSize: 16, fontWeight: 500, lineHeight: '52px', color: INK, textDecoration: 'none' }}>
-              {children}
-            </a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  )
-}
-
-/** Desktop only: a phone reads the mail on the phone, where the button opens the app. */
-function QrCard({ mail }: { mail: MailCode }) {
-  return (
-    <div className="desk" style={{ textAlign: 'center' }}>
-      <Gap px={24} />
-      <a href={link(mail, 'qr')} target="_blank" style={{ display: 'inline-block', textDecoration: 'none' }}>
-        <Img src={`${IMG}/${mail}-qr.png`} alt="QR-kode, der åbner gaven i Altid Hjem" width={240} style={{ display: 'block', width: 240, height: 'auto', border: 0, margin: '0 auto' }} />
-      </a>
-      <Gap px={14} />
-      <p style={{ fontFamily: HEAD, fontWeight: 400, fontSize: 13, lineHeight: 'normal', color: MUTED, margin: 0, textAlign: 'center' }}>
-        Læser du mailen på computeren?
-        <br />
-        Scan koden med din telefon, så åbner gaven i appen.
-      </p>
-    </div>
-  )
-}
+// anything. The parts every Altid Energi mail shares are in ./parts.
 
 function Intro({ mail, children }: { mail: MailCode; children: React.ReactNode }) {
   return (
@@ -148,36 +45,15 @@ function Intro({ mail, children }: { mail: MailCode; children: React.ReactNode }
         <AppButton href={link(mail, 'open')} width={260}>
           Åbn gaven
         </AppButton>
-        <QrCard mail={mail} />
+        <QrCard
+          mail={mail}
+          alt="QR-kode, der åbner gaven i Altid Hjem"
+          caption={['Læser du mailen på computeren?', 'Scan koden med din telefon, så åbner gaven i appen.']}
+        />
       </td>
     </tr>
   )
 }
-
-const blockTitle: React.CSSProperties = { fontFamily: HEAD, fontWeight: 700, fontSize: 22, lineHeight: 1.2, letterSpacing: '-0.77px', color: INK, margin: 0 }
-
-/** A coloured block: a bold title and a line under it, Onest at 80 % ink, mixed into the fill. */
-function Block({ fill, softInk, title, line }: { fill: string; softInk: string; title: string; line: string }) {
-  return (
-    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ borderCollapse: 'separate' }}>
-      <tbody>
-        <tr>
-          <td className="mob-center" style={{ backgroundColor: fill, borderRadius: 24, padding: '26px 28px 28px 28px' }}>
-            <p style={blockTitle}>{title}</p>
-            <Gap px={8} />
-            <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, color: softInk, margin: 0 }}>{line}</p>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  )
-}
-
-const YELLOW = '#FFD27A'
-// #163223 at 80 % over the block's fill.
-const ON_YELLOW = '#455234'
-const BLUE = '#A3D5FF'
-const ON_BLUE = '#32534F'
 
 const smallPrint: React.CSSProperties = { fontFamily: BODY, fontSize: 13, lineHeight: 1.5, color: MUTED, margin: 0, textAlign: 'center' }
 
@@ -197,31 +73,6 @@ function SignOff() {
           {'Du får denne mail, fordi du har en konto i Altid Hjem og har sagt ja til nyheder. '}
           <a href={v('unsubscribe_url')} target="_blank" style={{ color: MUTED, textDecoration: 'underline' }}>
             Afmeld
-          </a>
-        </p>
-      </td>
-    </tr>
-  )
-}
-
-function Footer() {
-  const line: React.CSSProperties = { fontFamily: BODY, fontSize: 13, lineHeight: 1.6, margin: 0, textAlign: 'center' }
-  return (
-    <tr>
-      <td align="center" style={{ backgroundColor: INK, borderRadius: '50px 50px 0 0', padding: 32, textAlign: 'center' }}>
-        <Img src={`${IMG}/app-icon.png`} alt="Altid Hjem" width={48} height={48} style={{ display: 'block', width: 48, height: 48, border: 0, margin: '0 auto' }} />
-        <Gap px={16} />
-        <p style={{ ...paragraph, color: CREAM, textAlign: 'center' }}>Bedre råd til hjemmet. Altid.</p>
-        <Gap px={16} />
-        <p style={{ ...line, color: CREAM }}>
-          {'Altid Hjem ApS · Danmark · '}
-          <a href="https://altidhjem.dk" target="_blank" style={{ color: GREEN_BUTTON, textDecoration: 'none' }}>
-            altidhjem.dk
-          </a>
-        </p>
-        <p style={line}>
-          <a href="https://www.linkedin.com/company/altid-hjem/" target="_blank" style={{ color: GREEN_BUTTON, textDecoration: 'none' }}>
-            Følg os på LinkedIn
           </a>
         </p>
       </td>
