@@ -51,7 +51,7 @@ export function parseInline(text: string): InlineSegment[] {
 }
 
 export const privacyPolicy: PrivacyPolicy = {
-  updated: '2026-12-09',
+  updated: '2026-12-11',
   sections: [
     {
       title: '1. Vi er den dataansvarlige',
@@ -113,7 +113,7 @@ export const privacyPolicy: PrivacyPolicy = {
         { type: 'label', text: 'Betalingsoplysninger' },
         { type: 'paragraph', text: 'Betalingskortoplysninger og øvrige betalingsdata i forbindelse med køb og tilmelding til produkter via appen. Betalingsoplysninger behandles via godkendte betalingsudbydere og opbevares ikke direkte af Altid Hjem. Den eneste undtagelse er dit registrerings- og kontonummer, når du bliver kunde hos Altid Energi i appen (se nedenfor).' },
         { type: 'label', text: 'Tilmelding til Altid Energi i appen' },
-        { type: 'paragraph', text: 'Bliver du kunde hos Altid Energi direkte i appen, beder vi om dit navn, din e-mailadresse, dit telefonnummer og din adresse, og flytter du, din nye adresse og din indflytningsdato. Vi beder også om dit CPR-nummer og dit registrerings- og kontonummer, som Altid Energi skal bruge til at oprette dig som kunde og trække betalingen via Betalingsservice. Vi gemmer desuden, hvornår du sagde ja, hvilket tilbud du fik, og om strømmen må starte, før din fortrydelsesfrist er udløbet.' },
+        { type: 'paragraph', text: 'Bliver du kunde hos Altid Energi direkte i appen, beder vi om dit navn, din e-mailadresse, dit telefonnummer og din adresse, og flytter du, din nye adresse og din indflytningsdato. Vi beder også om dit CPR-nummer og dit registrerings- og kontonummer, som Altid Energi skal bruge til at oprette dig som kunde og trække betalingen via Betalingsservice. Vi gemmer desuden, hvornår du sagde ja, hvilket tilbud du fik, og om strømmen må starte, før din fortrydelsesfrist er udløbet. Altid Energi henter selv tilmeldingen hos os; vi sender den ikke. Når du er kunde hos Altid Energi, gælder [Altid Energis datapolitik](https://altidenergi.dk/datapolitik/) for de oplysninger, de har om dig.' },
         { type: 'label', text: 'Tekniske oplysninger' },
         { type: 'paragraph', text: 'Oplysninger om din enhed, dit styresystem og din appversion samt optælling af brugen af appen og tjenesterne (se afsnit 4). Med dit samtykke indsamler vi også oplysninger til analyse af, hvordan appen bliver brugt (se afsnit 5).' },
         { type: 'paragraph', text: 'En gang om dagen tjekker appen sine egne tal og sender kun ja eller nej til os, uden beløb eller butiksnavne, så vi kan finde og rette fejl.' },
@@ -236,7 +236,7 @@ export const privacyPolicy: PrivacyPolicy = {
         {
           type: 'list',
           items: [
-            { text: 'Dit CPR-nummer og dit registrerings- og kontonummer fra en tilmelding til Altid Energi sletter vi, så snart du forbinder Altid Energi i appen, og senest 30 dage efter, at vi har givet tilmeldingen videre til Altid Energi. De øvrige oplysninger om tilmeldingen gemmer vi, så længe du har en konto.' },
+            { text: 'Dit CPR-nummer og dit registrerings- og kontonummer fra en tilmelding til Altid Energi sletter vi, så snart Altid Energi har hentet tilmeldingen, eller så snart du forbinder Altid Energi i appen. Har Altid Energi ikke hentet tilmeldingen inden for 14 dage, sletter vi dem også, og så kan du tilmelde dig igen. Slettede numre kan ligge krypteret i vores sikkerhedskopier i op til 8 uger. De øvrige oplysninger om tilmeldingen gemmer vi, så længe du har en konto.' },
             { text: 'Regnskabsmateriale, fx fakturaer, opbevarer vi i 5 år fra udgangen af det regnskabsår, det vedrører, som bogføringsloven kræver. Andre oplysninger om dig gemmer vi ikke af den grund.' },
             { text: 'Når du har slettet din konto, gemmer vi en kode (hash) af din e-mail og dit kundenummer i 3 år, så vi kan dokumentere sletningen og ikke tæller dig med to gange, og registreringen af dine samtykker som dokumentation.' },
             { text: 'Tekniske logs slettes løbende og typisk inden for 12 måneder.' },
