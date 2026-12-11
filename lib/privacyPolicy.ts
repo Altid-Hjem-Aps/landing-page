@@ -51,7 +51,7 @@ export function parseInline(text: string): InlineSegment[] {
 }
 
 export const privacyPolicy: PrivacyPolicy = {
-  updated: '2026-12-07',
+  updated: '2026-12-11',
   sections: [
     {
       title: '1. Vi er den dataansvarlige',
@@ -111,7 +111,9 @@ export const privacyPolicy: PrivacyPolicy = {
         { type: 'label', text: 'Følsomme oplysninger' },
         { type: 'paragraph', text: 'Vi beder ikke om følsomme oplysninger. Men posteringer kan røbe dem, fx betalinger til en fagforening, et apotek, en kirke eller et politisk parti. Vi bruger ikke sådanne posteringer til markedsføring eller til at målrette tilbud, og vi giver dem ikke videre. De vises i dit eget overblik, og din partner ser kun det, afsnit 5 beskriver. Betalinger til fagforening, a-kasse, pension, Sygeforsikring Danmark og sundhedsforsikringer bruger vi heller ikke til forsikringstjekket.' },
         { type: 'label', text: 'Betalingsoplysninger' },
-        { type: 'paragraph', text: 'Betalingskortoplysninger og øvrige betalingsdata i forbindelse med køb og tilmelding til produkter via appen. Betalingsoplysninger behandles via godkendte betalingsudbydere og opbevares ikke direkte af Altid Hjem.' },
+        { type: 'paragraph', text: 'Betalingskortoplysninger og øvrige betalingsdata i forbindelse med køb og tilmelding til produkter via appen. Betalingsoplysninger behandles via godkendte betalingsudbydere og opbevares ikke direkte af Altid Hjem. Den eneste undtagelse er dit registrerings- og kontonummer, når du bliver kunde hos Altid Energi i appen (se nedenfor).' },
+        { type: 'label', text: 'Tilmelding til Altid Energi i appen' },
+        { type: 'paragraph', text: 'Bliver du kunde hos Altid Energi direkte i appen, beder vi om dit navn, din e-mailadresse, dit telefonnummer og din adresse, og flytter du, din nye adresse og din indflytningsdato. Vi beder også om dit CPR-nummer og dit registrerings- og kontonummer, som Altid Energi skal bruge til at oprette dig som kunde og trække betalingen via Betalingsservice. Vi gemmer desuden, hvornår du sagde ja, hvilket tilbud du fik, og om strømmen må starte, før din fortrydelsesfrist er udløbet. Altid Energi henter selv tilmeldingen hos os; vi sender den ikke. Når du er kunde hos Altid Energi, gælder [Altid Energis datapolitik](https://altidenergi.dk/datapolitik/) for de oplysninger, de har om dig.' },
         { type: 'label', text: 'Tekniske oplysninger' },
         { type: 'paragraph', text: 'Oplysninger om din enhed, dit styresystem og din appversion samt optælling af brugen af appen og tjenesterne (se afsnit 4). Med dit samtykke indsamler vi også oplysninger til analyse af, hvordan appen bliver brugt (se afsnit 5).' },
         { type: 'paragraph', text: 'En gang om dagen tjekker appen sine egne tal og sender kun ja eller nej til os, uden beløb eller butiksnavne, så vi kan finde og rette fejl.' },
@@ -137,6 +139,8 @@ export const privacyPolicy: PrivacyPolicy = {
         { type: 'paragraph', text: 'Retsgrundlag: Opfyldelse af aftale (GDPR artikel 6, stk. 1, litra b).' },
         { type: 'label', text: 'Modtagelse af kontaktoplysninger fra Altid Energi og videregivelse af kontaktoplysninger til Altid Energi i forbindelse med oprettelse af kundeforhold' },
         { type: 'paragraph', text: 'Retsgrundlag: Dit samtykke (GDPR artikel 6, stk. 1, litra a).' },
+        { type: 'label', text: 'Tilmelding til Altid Energi i appen, herunder dit CPR-nummer og dit registrerings- og kontonummer' },
+        { type: 'paragraph', text: 'Retsgrundlag: Dit samtykke (GDPR artikel 6, stk. 1, litra a, og for CPR-nummeret databeskyttelseslovens § 11, stk. 2, nr. 2). Du giver det, når du swiper for at blive kunde.' },
         { type: 'label', text: 'Samling og visning af dine bolig- og forbrugsdata i et overblik' },
         { type: 'paragraph', text: 'Retsgrundlag: Opfyldelse af aftale og legitim interesse (GDPR artikel 6, stk. 1, litra b og f).' },
         { type: 'label', text: 'Personligt overblik over din og husstandens økonomi, og beskeder og forslag til at forbedre den, ud fra dine bankoplysninger' },
@@ -193,7 +197,7 @@ export const privacyPolicy: PrivacyPolicy = {
           type: 'list',
           items: [
             { label: 'Modtagelse af data fra Altid Energi', text: 'Hvis du er elkunde hos Altid Energi og samtykker til at oprette en konto hos Altid Hjem, modtager vi følgende oplysninger fra Altid Energi: navn, e-mailadresse, telefonnummer og adresse.' },
-            { label: 'Videregivelse af data til Altid Energi', text: 'Hvis du som Altid Hjem-kunde samtykker til at oprette dig som elkunde hos Altid Energi, videregiver vi de til enhver tid gældende oplysninger, der er nødvendige for oprettelse af et elkundeforhold.' },
+            { label: 'Videregivelse af data til Altid Energi', text: 'Hvis du som Altid Hjem-kunde samtykker til at oprette dig som elkunde hos Altid Energi, videregiver vi de oplysninger, du har givet os i tilmeldingen (se afsnit 3), så Altid Energi kan oprette dig som elkunde. Vi giver ikke Altid Energi andre oplysninger om dig, fx ingen bankoplysninger fra Subaio.' },
           ],
         },
         { type: 'paragraph', text: 'Samtykket gælder, indtil du trækker det tilbage under Profil › Samtykker. Så længe det gælder, opdaterer vi din e-mail og dit kundenummer fra Altid Energi, når du logger ind. Dine efterfølgende rettigheder (sletning, indsigt, berigtigelse) reguleres af de almindelige GDPR-regler hos den modtagende dataansvarlige. Altid Energis datapolitik kan læses på [altidenergi.dk/datapolitik](https://altidenergi.dk/datapolitik/).' },
@@ -232,6 +236,7 @@ export const privacyPolicy: PrivacyPolicy = {
         {
           type: 'list',
           items: [
+            { text: 'Dit CPR-nummer og dit registrerings- og kontonummer fra en tilmelding til Altid Energi sletter vi, så snart Altid Energi har hentet tilmeldingen, eller så snart du forbinder Altid Energi i appen. Har Altid Energi ikke hentet tilmeldingen inden for 14 dage, sletter vi dem også, og så kan du tilmelde dig igen. Slettede numre kan ligge krypteret i vores sikkerhedskopier i op til 8 uger. De øvrige oplysninger om tilmeldingen gemmer vi, så længe du har en konto.' },
             { text: 'Regnskabsmateriale, fx fakturaer, opbevarer vi i 5 år fra udgangen af det regnskabsår, det vedrører, som bogføringsloven kræver. Andre oplysninger om dig gemmer vi ikke af den grund.' },
             { text: 'Når du har slettet din konto, gemmer vi en kode (hash) af din e-mail og dit kundenummer i 3 år, så vi kan dokumentere sletningen og ikke tæller dig med to gange, og registreringen af dine samtykker som dokumentation.' },
             { text: 'Tekniske logs slettes løbende og typisk inden for 12 måneder.' },
@@ -250,7 +255,7 @@ export const privacyPolicy: PrivacyPolicy = {
     {
       title: '8. Datasikkerhed',
       blocks: [
-        { type: 'paragraph', text: 'Forbindelsen mellem appen og vores server er krypteret (HTTPS). Hver forespørgsel om bankoplysninger kræver et gyldigt login. Du kan kun hente dine egne og det, et medlem af din husstand selv har delt med dig: en fælles konto eller en fælles opsparing. Din partner ser aldrig dine egne konti eller din egen opsparing. De senest hentede bank-tal på din telefon er krypteret med AES-GCM, nøglen ligger i telefonens nøglering, og filen er ikke med i telefonens sikkerhedskopi. Vores servere kan kun nås med personlige nøgler, ikke med adgangskode.' },
+        { type: 'paragraph', text: 'Forbindelsen mellem appen og vores server er krypteret (HTTPS). Hver forespørgsel om bankoplysninger kræver et gyldigt login. Du kan kun hente dine egne og det, et medlem af din husstand selv har delt med dig: en fælles konto eller en fælles opsparing. Din partner ser aldrig dine egne konti eller din egen opsparing. De senest hentede bank-tal på din telefon er krypteret med AES-GCM, nøglen ligger i telefonens nøglering, og filen er ikke med i telefonens sikkerhedskopi. CPR-nummer og registrerings- og kontonummer fra en tilmelding til Altid Energi gemmes krypteret med AES-256-GCM og en nøgle, der kun bruges til dem. Vores servere kan kun nås med personlige nøgler, ikke med adgangskode.' },
       ],
     },
     {
