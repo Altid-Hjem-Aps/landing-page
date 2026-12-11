@@ -16,7 +16,8 @@ export default function CyclingPhone({ screens, sizes, preload = false }: { scre
   const [shown, setShown] = useState(0)
 
   useEffect(() => {
-    if (!running) return
+    // One screen (the December page's bill) has nothing to turn to.
+    if (!running || screens.length < 2) return
     const timer = setInterval(() => setShown((i) => (i + 1) % screens.length), STEP_MS)
     return () => clearInterval(timer)
   }, [running, screens.length])

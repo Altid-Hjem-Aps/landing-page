@@ -24,6 +24,17 @@ const COUNTS_PER_HOUR_GLOBAL = 1000
 const VISITS_PER_IP_PER_HOUR = 120
 const VISITS_PER_HOUR_GLOBAL = 5000
 
+/** The December page's Section Seen has limits of its own too, so a busy campaign hour cannot refuse
+ * the sign-up and QR counts: a visit's limits for each block (DECEMBER_SECTIONS) on its own, as a
+ * visit sends at most one per block. So no address can blow one block's count up by using the
+ * others' room, or use up another block's. */
+
+const LIMITS = {
+  'forside-visit': [VISITS_PER_IP_PER_HOUR, VISITS_PER_HOUR_GLOBAL],
+  'forside-reach': [VISITS_PER_IP_PER_HOUR, VISITS_PER_HOUR_GLOBAL],
+  'forside-count': [COUNTS_PER_IP_PER_HOUR, COUNTS_PER_HOUR_GLOBAL],
+} as const
+
 /** {"event":"QR Card Opened","props":{"code":"appstore","position":"how-it-works","slug":"hvornar-er-strommen-billigst"}} is about 125 bytes. */
 const MAX_BODY_BYTES = 512
 
@@ -57,12 +68,13 @@ export async function POST(req: NextRequest) {
   if (!count) return refuse(400, 'not one of the counts in lib/site-counts.ts')
 
   // Throws without REFERRAL_IP_SALT: a 500, not a count without a limit.
-  const visit = count.event === 'Page Visited'
-  const family = visit ? 'forside-visit' : 'forside-count'
-  const rateKey = ipRateKey(family, clientIp(req.headers), process.env.REFERRAL_IP_SALT)
+  const family = count.event === 'Page Visited' ? 'forside-visit' : count.event === 'Section Seen' ? 'forside-reach' : 'forside-count'
+  const [perIp, global] = LIMITS[family]
+  const bucket = count.event === 'Section Seen' ? `${family}-${count.props.section}` : family
+  const rateKey = ipRateKey(bucket, clientIp(req.headers), process.env.REFERRAL_IP_SALT)
   try {
-    if (await overHourlyLimit(rateKey, visit ? VISITS_PER_IP_PER_HOUR : COUNTS_PER_IP_PER_HOUR)) return refuse(429, 'over the per-IP limit')
-    if (await overHourlyLimit(`${family}:global`, visit ? VISITS_PER_HOUR_GLOBAL : COUNTS_PER_HOUR_GLOBAL)) return refuse(429, 'over the global limit')
+    if (await overHourlyLimit(rateKey, perIp)) return refuse(429, 'over the per-IP limit')
+    if (await overHourlyLimit(`${bucket}:global`, global)) return refuse(429, 'over the global limit')
     await trackAnonymousServer(count.event, count.props)
   } catch (e) {
     // Supabase or Amplitude failed or timed out: the event is not counted.

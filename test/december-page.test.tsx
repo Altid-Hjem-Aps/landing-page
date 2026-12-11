@@ -10,6 +10,7 @@ import DecemberHero from '@/components/site/DecemberHero'
 import DecemberHeroCopy from '@/components/site/DecemberHeroCopy'
 import DecemberSteps from '@/components/site/DecemberSteps'
 import { HERO } from '@/components/site/copy'
+import { readUserCount } from '@/lib/user-count'
 import { MotionPrefs } from '@/components/site/MotionPrefs'
 import BillCheck from '@/components/site/BillCheck'
 import QrImage from '@/components/site/QrImage'
@@ -35,6 +36,18 @@ vi.mock('next/server', async () => ({ ...(await vi.importActual<typeof import('n
 // The bill reader talks to pdf.js and tesseract.js in the browser: the test hands it a bill's text.
 const readBill = vi.hoisted(() => vi.fn<(file: File) => Promise<string>>())
 vi.mock('@/lib/bill-reader', () => ({ readBill: (file: File) => readBill(file) }))
+// The user count reads the admin snapshot over the network (lib/user-count has its own test).
+vi.mock('@/lib/user-count', async (original) => ({
+  ...(await original<typeof import('@/lib/user-count')>()),
+  readUserCount: vi.fn(async () => 10000),
+}))
+// The price comparison reads Strømligning over the network (lib/elselskaber has its own test):
+// the same six prices for every consumption here.
+vi.mock('@/lib/elselskaber', async (original) => {
+  const real = await original<typeof import('@/lib/elselskaber')>()
+  const rows = real.COMPANIES.map((c, i) => ({ slug: c.slug, name: c.name, product: c.name, price: 216 * (i + 1), ours: c.ours }))
+  return { ...real, getComparison: async () => ({ prices: Object.fromEntries(real.allConsumptions().map((kwh) => [kwh, rows])), readAt: Date.now() }) }
+})
 vi.mock('@/components/site/AppRating', async (original) => {
   const { RatingLine } = await original<typeof import('@/components/site/AppRating')>()
   return { default: () => <RatingLine rating={{ average: 4.5 }} users={5000} /> }
@@ -68,6 +81,10 @@ beforeEach(() => {
       disconnect() {}
     },
   )
+  // jsdom plays no video and its play() returns nothing; a browser's returns a promise. The ads'
+  // film phone (FilmPhone) starts its film when a visit from an ad renders.
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve())
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   beacon.mockClear()
 })
 
@@ -89,7 +106,8 @@ afterEach(() => {
 
 const plain = (text: string) => text.replaceAll(' ', ' ')
 const pageText = () => plain(document.body.textContent as string)
-const heading = (html: string) => plain(html).match(/<h1[^>]*>([^<]*)<\/h1>/)?.[1]
+// The h1's words, its marked part (DecemberHeroCopy) included.
+const heading = (html: string) => plain(html).match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1].replace(/<[^>]+>/g, '')
 const secondsNow = () => decemberOfferSecondsLeft(Date.now())
 
 /** The hero on its own, inside the page's ad provider when the server read an ad, with its two
@@ -118,10 +136,25 @@ async function tap(link: HTMLElement) {
 describe('the December page', () => {
   it('is rendered with the request’s own clock: the offer, the deadline and the countdown in December, the terms only in the FAQ, the standing offer from 1 January', async () => {
     vi.setSystemTime('2026-12-06T09:00:00+01:00')
+    vi.mocked(readUserCount).mockClear()
     const december = plain(renderToString(await DecemberPage({ searchParams: Promise.resolve({}) })))
+    // Its voices' title has no user count, so the page never waits on the admin for one.
+    expect(readUserCount).not.toHaveBeenCalled()
     expect(heading(december)).toBe('3 måneders gratis elabonnement')
-    expect(december).toContain('Tilmeld dig senest 31. december')
+    expect(december).toContain('Hent Altid Hjem-appen gratis og bliv kunde hos Altid Energi gennem appen senest 31. december. Så får du 3 måneders gratis elabonnement.')
     expect(december).toContain('Tilbuddet slutter om')
+    // altidenergi.dk's hero on our page (Thor 10 Dec 2026): the 3 months marked, and the film card that
+    // ends on them, with sound a tap away.
+    expect(december).toContain('<mark class="dh-mark">3 måneders gratis</mark>')
+    expect(december).toContain('src="/site/december/hero-film.mp4"')
+    expect(december).toContain('Se filmen')
+    // altidenergi.dk's price comparison right under the voices (Thor 11 Dec 2026), with the day it was made.
+    const voices = december.indexOf('Hør, hvorfor over 15.000 danskere har Altid Energi')
+    const compare = december.indexOf('Sammenlign med andre elselskaber')
+    expect(voices).toBeGreaterThan(-1)
+    expect(compare).toBeGreaterThan(voices)
+    expect(compare).toBeLessThan(december.indexOf('data-b="steps"'))
+    expect(december.slice(compare)).toMatch(/Sammenligning foretaget(<!-- -->)? <strong>6\. december 2026<\/strong>/)
     // The ads' terms are in the FAQ, not printed under the hero (Thor 6 Dec 2026).
     expect(december).not.toContain(TERMS)
     expect(december).toContain('Du betaler fortsat for strøm, nettarif, afgifter og moms.')
@@ -140,11 +173,93 @@ describe('the December page', () => {
     vi.setSystemTime('2027-01-01T00:00:01+01:00')
     const january = renderToString(await DecemberPage({ searchParams: Promise.resolve({}) }))
     expect(heading(january)).toBe('Første måned gratis')
+    // The film ends on the 3 months, so it goes with them.
+    expect(january).not.toContain('hero-film.mp4')
     expect(plain(january)).not.toMatch(THREE_MONTHS)
     expect(plain(january)).not.toContain(TERMS)
     expect(plain(january)).not.toContain('Spørgsmål om tilbuddet')
     expect(plain(january)).toContain('Ofte stillede spørgsmål')
     expect((await generateMetadata()).title).toBe('Altid Energi: Første måned gratis med Altid Hjem')
+  })
+
+  it('opens with the offer for every visit, each ad’s own film or picture for its visitors, and the clay figure for the price ads', async () => {
+    vi.setSystemTime('2026-12-10T12:00:00+01:00')
+    const raw = async (utm_content?: string) => renderToString(await DecemberPage({ searchParams: Promise.resolve(utm_content ? { utm_content } : {}) }))
+    const page = async (utm_content?: string) => plain(await raw(utm_content))
+    // Each ad's own creative on the big phone (Thor 10 Dec 2026), in any ad set: a film with its
+    // sound button (f11 has no sound), or a picture. The price ads also get the clay figure.
+    const cases: [string, string, { sound?: boolean; clay?: boolean }][] = [
+      ['s1_f2_saadan-lyder-elprisen', 'annonce/f2.mp4', { sound: true, clay: true }],
+      ['s1_f22_juleaften', 'annonce/f22.mp4', { sound: true, clay: true }],
+      ['s1_f23', 'annonce/f23.mp4', { sound: true, clay: true }],
+      ['s2_b3', 'annonce/b3.webp', { clay: true }],
+      ['s1_b5_hvornaar-dyrest', 'annonce/b5.webp', { clay: true }],
+      ['s1_f20_alt-for-mange-regninger', 'annonce/f20.mp4', { sound: true }],
+      ['s1_j12_julelysene', 'annonce/j12.mp4', { sound: true }],
+      ['s2_f11_swipe', 'annonce/f11.mp4', {}],
+      ['s1_b1', 'annonce/b1.webp', {}],
+    ]
+    for (const [ad, creative, { sound, clay }] of cases) {
+      const markup = await raw(ad)
+      const html = plain(markup)
+      // The same offer heading as every other visit (Thor 10 Dec 2026: no headline of our own).
+      expect(heading(html), ad).toBe('3 måneders gratis elabonnement')
+      expect(html, ad).toContain('bliv kunde hos Altid Energi gennem appen senest 31. december')
+      expect(html, ad).toContain('Tilbuddet slutter om')
+      expect(html, ad).toContain('15.000+ danskere har allerede skiftet til Altid Energi')
+      // A film by its own address, a picture through the image optimiser (next/image).
+      expect(markup.includes(`/site/december/${creative}`) || markup.includes(encodeURIComponent(`/site/december/${creative}`)), ad).toBe(true)
+      expect(markup, ad).toContain('class="h-phones" data-ad=')
+      expect(markup, ad).toContain('h-second')
+      expect(html.includes('Tænd lyd'), ad).toBe(Boolean(sound))
+      if (clay) {
+        // Its picture sheets load when it first looks in (test/clay-peek-sheets), not with the page.
+        expect(markup, ad).toContain('class="h-peeks" data-side="none"')
+        expect(markup, ad).not.toContain('ler-kik-')
+      } else {
+        expect(markup, ad).not.toContain('h-peeks')
+      }
+      // The copy rules, as for the page above (the final block's gallery is the front page's).
+      expect(html.replaceAll(HERO.secondScreens[2].alt, '').match(/.{60}(billigst|gratis strøm|kun i december|\u2014|\u2013).{40}/i)?.[0], ad).toBeUndefined()
+    }
+    // An ad with no creative of its own, no ad and a source that is no ad of ours get the page's
+    // own phones, with the same offer heading.
+    for (const ad of ['s1_g15', 's1_f200', 'nyhedsbrev', undefined]) {
+      const markup = await raw(ad)
+      const html = plain(markup)
+      expect(heading(html), ad).toBe('3 måneders gratis elabonnement')
+      expect(html, ad).toContain('bliv kunde hos Altid Energi gennem appen senest 31. december')
+      // Altid Energi's promises and customer count are on every December visit, and no App Store
+      // stars or app user count beside them (Thor 10 Dec 2026: two counts confuse).
+      expect(html, ad).toContain('15.000+ danskere har allerede skiftet til Altid Energi')
+      expect(html, ad).toContain('Intet spottillæg')
+      expect(html, ad).toContain('Ingen gebyrer')
+      expect(html, ad).toContain('Ingen binding')
+      expect(html, ad).not.toContain('5.000+ danskere har allerede appen')
+      expect(markup, ad).not.toContain('h-rating')
+      expect(markup, ad).not.toMatch(/site(\/|%2F)december(\/|%2F)annonce/)
+      expect(markup, ad).not.toContain('data-ad=')
+      expect(markup, ad).not.toContain('h-peeks')
+      expect(markup, ad).toContain('h-second')
+    }
+    // The steps come before the bill check, which almost no visit used right under the hero.
+    const order = await raw()
+    // App of the Day and the testimonials come right after the hero, before the steps.
+    expect(order.indexOf('data-b="proof"')).toBeGreaterThan(order.indexOf('data-b="hero"'))
+    expect(order.indexOf('data-b="proof"')).toBeLessThan(order.indexOf('data-b="steps"'))
+    expect(plain(order)).toContain('App of the Day')
+    // Altid Energi customers' words from Trustpilot here, not the app users' quotes from the front page.
+    expect(plain(order)).toContain('Hør, hvorfor over 15.000 danskere har Altid Energi')
+    expect(plain(order)).not.toContain('Hør, hvorfor over 5.000 danskere har appen')
+    expect(plain(order)).toContain('strøm til indkøbspris')
+    expect(plain(order)).toContain('Trustpilot, november 2026')
+    expect(plain(order)).not.toContain('Optometrist')
+    expect(order.indexOf('data-b="steps"')).toBeGreaterThan(0)
+    expect(order.indexOf('data-b="steps"')).toBeLessThan(order.indexOf('data-b="billcheck"'))
+    // From 1 January every visit gets the standing offer, the price ads' too.
+    vi.setSystemTime('2027-01-01T00:00:01+01:00')
+    expect(heading(await page('s1_f2_saadan-lyder-elprisen'))).toBe('Første måned gratis')
+    expect(await raw('s1_f2_saadan-lyder-elprisen')).not.toContain('elpris-skaerm.mp4')
   })
 
   it('drops the 3 months, the countdown, the terms and the direct sign-up on a page left open over midnight', () => {
@@ -301,7 +416,9 @@ describe('the December page', () => {
     )
     expect([...container.querySelectorAll('.h-orb img')].map((img) => img.getAttribute('src'))).toEqual(['/site/services/strom.svg'])
     const screens = [...container.querySelectorAll('.ph-cycle-screen')].map((img) => decodeURIComponent(img.getAttribute('src') as string).match(/\/site\/app\/[\w-]+\.webp/)?.[0])
-    expect(screens).toEqual(['/site/app/energi-home-hub.webp', '/site/app/energi-saldo.webp', '/site/app/energi-besparelse.webp', '/site/app/energi-forbind.webp'])
+    // The small phone shows only the bill with the 3 months as a gift, against an average of three
+    // of the largest companies so no single company is named (Thor 11 Dec 2026).
+    expect(screens).toEqual(['/site/app/energi-home-hub.webp', '/site/app/energi-saldo.webp', '/site/app/energi-besparelse-gennemsnit.webp'])
     const note = plain(container.querySelector('.dh-notes .hl-note-body')?.textContent as string)
     expect(['Tænd opvaskemaskinen kl. 14, spar 4 kr.', 'Vi siger til kl. 14.']).toContain(note)
   })

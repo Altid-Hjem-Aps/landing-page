@@ -1,20 +1,21 @@
 'use client'
 
 import { CarouselPagination, useAutoCarousel, useCarouselReveal } from '@/components/useAutoCarousel'
-import { TESTIMONIALS } from '@/components/sections/Testimonials'
+import { TESTIMONIALS, type Testimonial } from '@/components/sections/Testimonials'
 import { PROOF } from './copy'
 
 // The testimonial slider from the old front page (components/sections/Testimonials.tsx), in
 // the new look: one store colour per card, a large quote mark and the person's initials. No
-// stars: these are people's own words, not App Store ratings. All of them are from people who
-// use the app (components/sections/Testimonials.tsx).
-const VOICES = TESTIMONIALS
-const N = VOICES.length
+// stars: these are people's own words, not App Store ratings. By default the app users' quotes
+// (components/sections/Testimonials.tsx); the December page passes Altid Energi customers'.
 const TONES = ['honey', 'sky', 'lavender', 'mint', 'rose']
-const LOOP = [...VOICES, ...VOICES, ...VOICES]
 
-export default function Voices() {
-  const carousel = useAutoCarousel(N)
+// still: the cards wait for the visitor's swipe or a dot, nothing moves by itself (the December page).
+// voices: other quotes than the app users' (the December page shows Altid Energi customers').
+export default function Voices({ still = false, voices = TESTIMONIALS }: { still?: boolean; voices?: readonly Testimonial[] }) {
+  const N = voices.length
+  const LOOP = [...voices, ...voices, ...voices]
+  const carousel = useAutoCarousel(N, still ? 0 : undefined)
   const { trackRef, onScroll, cancelGlide } = carousel
   const reveal = useCarouselReveal(trackRef, carousel.reduced, N, carousel.demoNudge)
 

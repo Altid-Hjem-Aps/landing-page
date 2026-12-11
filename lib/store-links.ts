@@ -52,6 +52,31 @@ const AD_CODE_AT_START = new RegExp(`^${AD_CODE_SHAPE}(?![a-z0-9])`)
 export function decemberAdCode(utmContent: string | null | undefined): string | null {
   return utmContent?.trim().toLowerCase().match(AD_CODE_AT_START)?.[0] ?? null
 }
+/** The ads that show the electricity price (Thor 10 Dec 2026): the film Sådan lyder elprisen (f2) and
+ * its two new cuts (f22, f23), and the clay figure with the bulb (b3, b5). They bring about 9 of 10
+ * of the page's visits and promise when power costs the most, so their visitors land on that
+ * promise first and the offer under it (DecemberHeroCopy). Matched on the creative, in any ad set. */
+const ELPRIS_CREATIVES = new Set(['f2', 'f22', 'f23', 'b3', 'b5'])
+export function isElprisAd(ad: string | null): boolean {
+  return ad !== null && ELPRIS_CREATIVES.has(ad.split('_')[1] ?? '')
+}
+/** The live ads whose own creative the December page's big phone shows (Thor 10 Dec 2026: the ad
+ * a visitor clicked plays again on the page, with its sound a tap away): the films, and the
+ * pictures. Matched on the creative, in any ad set; any other ad gets the page's own phones. */
+export const AD_FILMS = ['f1', 'f2', 'f5', 'f6', 'f7', 'f9', 'f10', 'f11', 'f20', 'f22', 'f23', 'j12', 'j13', 'j14'] as const
+export const AD_PICTURES = ['b1', 'b2', 'b3', 'b4', 'b5'] as const
+export type AdFilm = (typeof AD_FILMS)[number]
+/** The films with sound (all but f11, a silent swipe): theirs gets the sound button (FilmPhone). */
+export const AD_SOUND_FILMS = ['f1', 'f2', 'f5', 'f6', 'f7', 'f9', 'f10', 'f20', 'f22', 'f23', 'j12', 'j13', 'j14'] as const satisfies readonly AdFilm[]
+export type AdSoundFilm = (typeof AD_SOUND_FILMS)[number]
+export function adSoundFilm(creative: AdCreative | null): AdSoundFilm | undefined {
+  return (AD_SOUND_FILMS as readonly string[]).includes(creative ?? '') ? (creative as AdSoundFilm) : undefined
+}
+export type AdCreative = AdFilm | (typeof AD_PICTURES)[number]
+export function adCreative(ad: string | null): AdCreative | null {
+  const creative = ad?.split('_')[1] ?? ''
+  return (AD_FILMS as readonly string[]).includes(creative) || (AD_PICTURES as readonly string[]).includes(creative) ? (creative as AdCreative) : null
+}
 /** Whether a value is an ad code as decemberAdCode makes it (the store-click route's check). */
 export function isDecemberAdCode(value: unknown): value is string {
   return typeof value === 'string' && AD_CODE.test(value)

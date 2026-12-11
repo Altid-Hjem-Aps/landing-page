@@ -5,10 +5,12 @@ import { DECEMBER_PAGE } from './copy'
 import { useMotionPiece } from './MotionPrefs'
 
 // The December hero's notifications (Thor 5 Dec 2026): the app's tips about when power costs
-// least come in beside the phone one at a time, in the front page's notification card
+// least come in from the left to beside the big phone, clear of both phones (Thor 11 Dec 2026),
+// one at a time, in the front page's notification card
 // (HeroLanes, without its bills). Each comes in, its action is tapped, it turns into what was
 // done and leaves before the next. It stops with the pause button and off screen; with reduced
-// motion the first one simply rests in its done state. Wording in copy.ts (DECEMBER_PAGE.notes).
+// motion the first one simply rests in its done state. Not on a phone's screen, where there is
+// no room beside the phones. Wording in copy.ts (DECEMBER_PAGE.notes).
 
 type Phase = 'note' | 'tap' | 'done' | 'leave'
 
