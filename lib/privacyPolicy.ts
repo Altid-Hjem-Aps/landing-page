@@ -51,7 +51,7 @@ export function parseInline(text: string): InlineSegment[] {
 }
 
 export const privacyPolicy: PrivacyPolicy = {
-  updated: '2026-12-07',
+  updated: '2026-12-13',
   sections: [
     {
       title: '1. Vi er den dataansvarlige',
@@ -157,6 +157,8 @@ export const privacyPolicy: PrivacyPolicy = {
         { type: 'paragraph', text: 'Du slår notifikationer fra under Profil › Notifikationer i appen eller i din telefons indstillinger. Påmindelserne fra Altid Mad kan du også slå fra hver for sig under Påmindelser i Altid Mad. Logger du ud, sletter vi koden til din telefon.' },
         { type: 'label', text: 'Analyse af, hvordan appen bliver brugt, så vi kan gøre den bedre' },
         { type: 'paragraph', text: 'Retsgrundlag: Dit samtykke (GDPR artikel 6, stk. 1, litra a). Vi indsamler intet til denne analyse, før du har sagt ja, og du kan til enhver tid trække samtykket tilbage under Profil › Samtykker i appen.' },
+        { type: 'label', text: 'Måling af vores annoncer hos Meta' },
+        { type: 'paragraph', text: 'Retsgrundlag: Dit samtykke (GDPR artikel 6, stk. 1, litra a). Vi sender intet til Meta, før du har sagt ja til "Bedre annoncer hos Meta" i appen. Du kan til enhver tid trække samtykket tilbage under Profil › Samtykker › Annoncer i appen.' },
         { type: 'label', text: 'Optælling af, hvor mange der bruger appen og tjenesterne' },
         { type: 'paragraph', text: 'Vi tæller, hvor mange der bruger appen og vores tjenester, så vi ved, om Altid Hjem bliver brugt. Vi gemmer kun, at appen blev åbnet, og hvilke tjenester der blev brugt den dag. Optællingen viser ikke, hvad du kigger på eller trykker på, og vi bruger kun tallene samlet. Det gælder alle, uanset om du har sagt ja eller nej til analysen ovenfor.' },
         { type: 'paragraph', text: 'Retsgrundlag: Legitim interesse (GDPR artikel 6, stk. 1, litra f). Vores interesse er at vide, om tjenesterne bliver brugt, og at kunne afregne korrekt. Vi vurderer, at den går forud for din interesse, fordi oplysningerne er få, ikke siger noget om, hvad du gør i appen, og ikke bruges til noget om dig som person. Du kan altid gøre indsigelse, se afsnit 9.' },
@@ -213,6 +215,11 @@ export const privacyPolicy: PrivacyPolicy = {
         { type: 'paragraph', text: 'Har du givet samtykke til det, bruger vi Amplitude, Inc. som databehandler til at se, hvordan appen bliver brugt. Amplitude modtager oplysninger om, hvilke skærme du åbner, og hvor længe du er på dem, hvad du trykker på, hvor langt du ruller ned på lange skærme, om du får vist fejl, hvilke tjenester din husstand bruger, og hvor du kom fra. Amplitude modtager også din telefonmodel, dit styresystem og din appversion samt et id for din telefon og et id for din husstand. Vi optager ikke din skærm. Amplitude modtager ikke dit navn, din e-mail, din adresse, dit kundenummer eller hvor du befinder dig. Oplysningerne opbevares på Amplitudes servere i EU (Frankfurt, Tyskland).' },
         { type: 'paragraph', text: 'På vores websteder bruger vi kun Amplitude i din browser, hvis du har accepteret statistikcookies, se afsnit 11. Når du skriver dig op på ventelisten, registrerer vi tilmeldingen i Amplitude under et tilfældigt id sammen med, hvilken side du tilmeldte dig fra. Amplitude får ikke dit navn eller din e-mail.' },
         { type: 'paragraph', text: 'Derudover sender vores server de anonyme optællinger fra altidhjem.dk til Amplitude, se afsnit 4. De har intet id, der går igen fra gang til gang, og Amplitude får ikke din IP-adresse.' },
+        { type: 'label', text: 'Meta (måling af vores annoncer)' },
+        { type: 'paragraph', text: 'Har du sagt ja til "Bedre annoncer hos Meta", bruger appen et værktøj fra Meta Platforms Ireland Limited til at se, hvilke af vores annoncer på Facebook og Instagram der får folk til at hente appen, oprette en konto eller starte en bestilling hos Altid Energi. Meta får besked, når du åbner appen, når du opretter en konto, og når du starter en bestilling hos Altid Energi. Meta modtager også din telefonmodel, dit styresystem, din appversion, et tilfældigt id for appen på din telefon og din IP-adresse.' },
+        { type: 'paragraph', text: 'På iPhone modtager Meta kun telefonens reklame-id, hvis du også har trykket "Tillad", da din iPhone spurgte. På Android modtager Meta telefonens reklame-id, som du kan nulstille eller slette i din telefons indstillinger. Meta modtager ikke dit navn, din e-mail, din adresse, dit kundenummer eller noget om din økonomi.' },
+        { type: 'paragraph', text: 'Meta bruger oplysningerne til at måle vores annoncer og til at vise dem til folk, der kan have gavn af dem. Har du en konto på Facebook eller Instagram, kan Meta koble oplysningerne til den.' },
+        { type: 'paragraph', text: 'Vi og Meta Platforms Ireland Limited er fælles dataansvarlige for at indsamle oplysningerne i appen og sende dem til Meta. Meta er selv dataansvarlig for, hvad Meta derefter gør med oplysningerne. Læs mere i [Metas privatlivspolitik](https://www.facebook.com/privacy/policy) og Metas [oplysninger om fælles behandling](https://www.facebook.com/legal/terms/businesstools_jointprocessing).' },
         { type: 'label', text: 'Offentlige myndigheder' },
         { type: 'paragraph', text: 'Hvis vi er retligt forpligtet hertil.' },
         { type: 'paragraph', text: 'Vi sælger ikke dine personoplysninger til tredjeparter.' },
@@ -223,6 +230,7 @@ export const privacyPolicy: PrivacyPolicy = {
       blocks: [
         { type: 'paragraph', text: 'Hvis vi overfører dine oplysninger til lande uden for EU/EØS, sker det udelukkende på grundlag af et lovligt overførselsgrundlag, herunder EU-Kommissionens standardkontraktbestemmelser. Du kan få nærmere oplysninger ved at kontakte os.' },
         { type: 'paragraph', text: 'Amplitude, Inc. er en amerikansk virksomhed. Oplysningerne opbevares i EU, men hvis Amplitude tilgår dem fra USA, sker det på grundlag af EU-US Data Privacy Framework, som Amplitude er certificeret under, og EU-Kommissionens standardkontraktbestemmelser.' },
+        { type: 'paragraph', text: 'Meta Platforms Ireland Limited kan overføre oplysningerne til Meta Platforms, Inc. i USA. Det sker på grundlag af EU-US Data Privacy Framework, som Meta Platforms, Inc. er certificeret under, og EU-Kommissionens standardkontraktbestemmelser.' },
       ],
     },
     {
@@ -243,6 +251,7 @@ export const privacyPolicy: PrivacyPolicy = {
             { text: 'Vi gemmer oplysningerne om, at appen er åbnet, og hvilke tjenester der er brugt en bestemt dag, per bruger i 13 måneder. Derefter gemmer vi kun samlede tal.' },
             { text: 'Oplysningen om, hvor din konto kom fra, og koblingen til din ventelistetilmelding gemmer vi, så længe du har en konto. Sletter du din konto, slettes de sammen med den.' },
             { text: 'Brugsdata i Amplitude opbevarer vi, så længe du har givet samtykke. Trækker du samtykket tilbage under Profil › Samtykker, eller sletter du din konto, stopper indsamlingen med det samme, og vi beder automatisk Amplitude om at slette oplysningerne om dig. Sletningen er gennemført inden for 30 dage.' },
+            { text: 'Trækker du dit ja til "Bedre annoncer hos Meta" tilbage under Profil › Samtykker › Annoncer, eller sletter du din konto, sender appen ikke længere noget til Meta. Det, Meta allerede har modtaget, kan vi ikke slette hos Meta. Meta opbevarer det efter [sine egne regler](https://www.facebook.com/privacy/policy).' },
           ],
         },
       ],
