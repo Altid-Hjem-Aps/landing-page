@@ -10,10 +10,16 @@ import { resolveMailLink } from '@/lib/mail-links'
 const API_SENDS = {
   'energi-signup-receipt': ['first_name', 'free_period'],
   'energi-signup-receipt-moving': ['first_name', 'free_period', 'move_in_date', 'old_company'],
+  'energi-signup-receipt-nps': ['first_name', 'free_period', 'nps_token'],
+  'energi-signup-receipt-moving-nps': ['first_name', 'free_period', 'move_in_date', 'old_company', 'nps_token'],
 } as const
 type Alias = keyof typeof API_SENDS
 const ALIASES = Object.keys(API_SENDS) as Alias[]
-const RECEIPTS: Alias[] = ['energi-signup-receipt', 'energi-signup-receipt-moving']
+const RECEIPTS = ALIASES
+const WITH_NPS: Alias[] = ['energi-signup-receipt-nps', 'energi-signup-receipt-moving-nps']
+const NPS_QUESTION = 'Vil du anbefale os? Hvor sandsynligt er det, at du vil anbefale Altid Hjem til en ven? Tryk på et tal.'
+/** n1's links: one per number, to the thank-you page with the member's token (lib/nps.ts). */
+const NPS_LINKS = Array.from({ length: 11 }, (_, n) => `https://www.altidhjem.dk/anbefal/${n}?t={{{nps_token}}}`)
 
 async function html(alias: Alias) {
   const template = ENERGI_SIGNUP_TEMPLATES.find((t) => t.alias === alias)!
@@ -82,9 +88,29 @@ describe('the Altid Energi sign-up mails', () => {
       'Det har du sagt ja til Elabonnement {{{free_period}}} 0 kr. Elabonnement derefter fra 18 kr. om måneden Strøm Indkøbspris Betales med Betalingsservice Gebyr 0 kr. Læs vilkårene',
       'Det sker der nu Altid Energi skriver til dig Du får en ordrebekræftelse med dit login inden for 1-2 hverdage. ' +
         'Strømmen skifter Altid Energi klarer skiftet. Vi skriver til dig, når det sker.',
-      'Fortryder du? Du har 14 dages fortrydelsesret.',
     ]) expect(seen, line).toContain(line)
-    expect(seen).not.toMatch(/Betales fra|konto|Sofie|Norlys|MitID/i)
+    expect(seen).not.toMatch(/Betales fra|konto|Sofie|Norlys|MitID|Fortryder du/i)
+  })
+
+  // The receipt's last block is n1's question in the -nps variants, and nothing in the others.
+  // Risks: the question to a member the API may not ask it (the plain variant carries it), a
+  // number that leads nowhere or to another number's page, or links in another form than n1's,
+  // which the thank-you page does not read.
+  it.each(RECEIPTS)('%s asks the NPS question only in its -nps variant, a link per number', async (alias) => {
+    const page = (await html(alias)).html
+    const seen = text(page)
+    const nps = hrefs(page).filter((h) => h.includes('/anbefal/'))
+
+    if (WITH_NPS.includes(alias)) {
+      expect(seen).toContain(`De sidder klar ved telefonen mandag til fredag fra kl. 9.00 til 15.30. ${NPS_QUESTION}`)
+      expect(seen).toContain('0 = slet ikke 10 = helt sikkert')
+      // Once in the computer's row and once in the phone's two.
+      expect(nps.sort()).toEqual([...NPS_LINKS, ...NPS_LINKS].sort())
+      for (let n = 0; n <= 10; n++) expect(page).toMatch(new RegExp(`href="${NPS_LINKS[n].replace(/[?{}.]/g, '\\$&')}"[^>]*>${n}</a>`))
+    } else {
+      expect(seen).not.toMatch(/anbefale/)
+      expect(nps).toEqual([])
+    }
   })
 
   // B7b's reminder (Figma 13563:613) is the moving receipt's own: Altid Energi does not cancel the
@@ -113,7 +139,7 @@ describe('the Altid Energi sign-up mails', () => {
         const [, , , , m, l] = href.split('/')
         expect(resolveMailLink(m, l, null).valid, href).toBe(true)
       }
-      expect(links.filter((h) => !counted.includes(h)).sort(), alias).toEqual(
+      expect(links.filter((h) => !counted.includes(h) && !h.includes('/anbefal/')).sort(), alias).toEqual(
         [
           'https://altidenergi.dk/el/forretningsbetingelser/',
           'https://altidhjem.dk',

@@ -4,7 +4,7 @@ import {
   AppButton,
   BLUE,
   BODY,
-  Block,
+  CREAM,
   Footer,
   Gap,
   Header,
@@ -12,6 +12,7 @@ import {
   INK,
   MUTED,
   ON_BLUE,
+  HEAD,
   ON_YELLOW,
   QrCard,
   Shell,
@@ -30,15 +31,17 @@ import {
 // Altid Energi sends an order confirmation with a login and no MitID mail. The receipt has a second
 // variant for a member
 // who moves: the same receipt with B7b's reminder to cancel the old company (Figma 13563:613),
-// which section G does not draw as a mail. The Hjem API picks the variant by the sign-up's
-// situation and sends them through Resend with the variables in ./templates.ts; nothing here sends
-// anything.
+// which section G does not draw as a mail. Each has a variant that ends with the NPS question of
+// news mail n1, for a member the Hjem API may ask it. The Hjem API picks the variant by the
+// sign-up's situation and the member's consent, and sends them through Resend with the variables
+// in ./templates.ts; nothing here sends anything.
 
 const WHITE = '#FFFFFF'
-const PURPLE = '#BDB0F9'
 // #163223 at 80 % over the block's fill.
 const ON_WHITE = '#455B4F'
-const ON_PURPLE = '#374B4E'
+// n1's question block: its forest green, and cream at 80 % over it.
+const FOREST = '#003C16'
+const ON_FOREST = '#CCD8D0'
 // #163223 at 16 % over the blue block: the lines between the receipt's rows.
 const LINE_ON_BLUE = '#8CBBDC'
 
@@ -224,6 +227,83 @@ function CancelOldCompany() {
   )
 }
 
+/** Where a number of the question goes: the thank-you page with the member's invite token, the
+ * link n1 uses (lib/nps.ts, proxy.ts). */
+const npsLink = (score: number) => `https://www.altidhjem.dk/anbefal/${score}?t=${v('nps_token')}`
+
+function NpsRow({ scores }: { scores: number[] }) {
+  return (
+    <table role="presentation" align="center" cellPadding={0} cellSpacing={0} style={{ margin: '0 auto' }}>
+      <tbody>
+        <tr>
+          {scores.map((score) => (
+            <td key={score} style={{ padding: '0 3px' }}>
+              <a
+                href={npsLink(score)}
+                target="_blank"
+                style={{
+                  display: 'block',
+                  width: 38,
+                  height: 40,
+                  lineHeight: '40px',
+                  backgroundColor: CREAM,
+                  borderRadius: 10,
+                  fontFamily: HEAD,
+                  fontSize: 17,
+                  fontWeight: 700,
+                  color: FOREST,
+                  textAlign: 'center',
+                  textDecoration: 'none',
+                }}
+              >
+                {score}
+              </a>
+            </td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  )
+}
+
+const ALL_SCORES = Array.from({ length: 11 }, (_, n) => n)
+
+/** n1's question ("Vil du anbefale os?", the breaker of Figma's Mail N frames) as a block of the
+ * receipt: one link per number from 0 to 10, in one row on a computer and in two on a phone (0 to
+ * 5, 6 to 10), as n1 lays them out. */
+function NpsQuestion() {
+  const legend: React.CSSProperties = { fontFamily: BODY, fontSize: 13, lineHeight: 1.4, color: ON_FOREST, padding: 0 }
+  return (
+    <Panel fill={FOREST} className="mob-center" padding="26px 22px 24px 22px">
+      <p style={{ ...blockTitle, color: CREAM, textAlign: 'center' }}>Vil du anbefale os?</p>
+      <Gap px={8} />
+      <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, color: ON_FOREST, margin: 0, textAlign: 'center' }}>
+        Hvor sandsynligt er det, at du vil anbefale Altid Hjem til en ven? Tryk på et tal.
+      </p>
+      <Gap px={20} />
+      <div className="desk">
+        <NpsRow scores={ALL_SCORES} />
+      </div>
+      <div className="mob" style={mobOnly}>
+        <NpsRow scores={ALL_SCORES.slice(0, 6)} />
+        <Gap px={8} />
+        <NpsRow scores={ALL_SCORES.slice(6)} />
+      </div>
+      <Gap px={12} />
+      <table role="presentation" width="100%" cellPadding={0} cellSpacing={0}>
+        <tbody>
+          <tr>
+            <td style={legend}>0 = slet ikke</td>
+            <td align="right" style={{ ...legend, textAlign: 'right' }}>
+              10 = helt sikkert
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </Panel>
+  )
+}
+
 const RECEIPT_STEPS: Step[] = [
   { title: 'Altid Energi skriver til dig', line: 'Du får en ordrebekræftelse med dit login inden for 1-2 hverdage.', image: 'signup-step-1' },
   { title: 'Strømmen skifter', line: 'Altid Energi klarer skiftet. Vi skriver til dig, når det sker.', image: 'signup-step-2' },
@@ -234,8 +314,9 @@ const RECEIPT_STEPS: Step[] = [
 export type Situation = 'switching' | 'movingIn'
 
 /** Mail 3 "Tak for din tilmelding", right after the swipe. A member who moves also gets B7b's
- * reminder that Altid Energi does not cancel the old company, first among the blocks. */
-export function EnergiSignupReceiptEmail({ situation }: { situation: Situation }) {
+ * reminder that Altid Energi does not cancel the old company, first among the blocks. With `nps`,
+ * the receipt ends with n1's question. */
+export function EnergiSignupReceiptEmail({ situation, nps }: { situation: Situation; nps: boolean }) {
   return (
     <Shell title="Tak for din tilmelding til Altid Energi" preheader="Hold øje med ordrebekræftelsen fra Altid Energi.">
       <Header mail="ed3" desk="signup-receipt-header-desk.png" mob="signup-receipt-header-mob.png" alt="Tak for din tilmelding" />
@@ -257,8 +338,12 @@ export function EnergiSignupReceiptEmail({ situation }: { situation: Situation }
         <Steps title="Det sker der nu" steps={RECEIPT_STEPS} fill={WHITE} softInk={ON_WHITE} />
         <Gap px={16} />
         <Questions />
-        <Gap px={16} />
-        <Block fill={PURPLE} softInk={ON_PURPLE} title="Fortryder du?" line="Du har 14 dages fortrydelsesret." />
+        {nps && (
+          <>
+            <Gap px={16} />
+            <NpsQuestion />
+          </>
+        )}
       </Blocks>
       <SignOff />
       <Footer />

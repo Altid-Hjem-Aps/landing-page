@@ -78,7 +78,10 @@ export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
 // after the swipe. They are service mails, sent to
 // the member who signed up, so they have no unsubscribe link. Resend templates fill in variables
 // and cannot branch, so the API picks the receipt's alias by the sign-up's situation: switching
-// gets energi-signup-receipt, movingIn gets energi-signup-receipt-moving.
+// gets energi-signup-receipt, movingIn gets energi-signup-receipt-moving. Each has a -nps variant
+// that ends with n1's NPS question (EnergiSignup:NpsReceiptTemplate and NpsMovingReceiptTemplate
+// in the API), sent only to a member whose address is proven and who said yes to Altid Hjem's
+// mail marketing; everyone else gets the plain one.
 //
 // What the API sends (names as Resend takes them):
 // - first_name: the member's first name. Left out when blank, and the mail greets "Hej med dig,".
@@ -87,25 +90,45 @@ export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
 // - move_in_date (moving only): the move-in date as Danish text, as B7b writes it: "1. februar".
 // - old_company (moving only): the company the member leaves, as the app names it ("Norlys"). Left
 //   out when unknown, and the mail says "dit gamle elselskab".
+// - nps_token (-nps only): the member's NPS invite token for campaign energi-signup, which each
+//   number's link carries to the thank-you page, /anbefal/<n>?t=<token>, as in n1.
 
+
+const SWITCHING_RECEIPT: Variable[] = [FIRST_NAME, ...required('free_period')]
+const MOVING_RECEIPT: Variable[] = [
+  FIRST_NAME,
+  ...required('free_period', 'move_in_date'),
+  { key: 'old_company', type: 'string', fallbackValue: 'dit gamle elselskab' },
+]
+const NPS_TOKEN = required('nps_token')
 
 export const ENERGI_SIGNUP_TEMPLATES: EnergiTemplate[] = [
   {
     alias: 'energi-signup-receipt',
     name: 'Energi tilmelding · Mail 3 Kvittering (skifter)',
     subject: 'Tak for din tilmelding til Altid Energi',
-    variables: [FIRST_NAME, ...required('free_period')],
-    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'switching' }),
+    variables: SWITCHING_RECEIPT,
+    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'switching', nps: false }),
   },
   {
     alias: 'energi-signup-receipt-moving',
     name: 'Energi tilmelding · Mail 3 Kvittering (flytter)',
     subject: 'Tak for din tilmelding til Altid Energi',
-    variables: [
-      FIRST_NAME,
-      ...required('free_period', 'move_in_date'),
-      { key: 'old_company', type: 'string', fallbackValue: 'dit gamle elselskab' },
-    ],
-    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'movingIn' }),
+    variables: MOVING_RECEIPT,
+    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'movingIn', nps: false }),
+  },
+  {
+    alias: 'energi-signup-receipt-nps',
+    name: 'Energi tilmelding · Mail 3 med NPS (skifter)',
+    subject: 'Tak for din tilmelding til Altid Energi',
+    variables: [...SWITCHING_RECEIPT, ...NPS_TOKEN],
+    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'switching', nps: true }),
+  },
+  {
+    alias: 'energi-signup-receipt-moving-nps',
+    name: 'Energi tilmelding · Mail 3 med NPS (flytter)',
+    subject: 'Tak for din tilmelding til Altid Energi',
+    variables: [...MOVING_RECEIPT, ...NPS_TOKEN],
+    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'movingIn', nps: true }),
   },
 ]
