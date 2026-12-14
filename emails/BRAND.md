@@ -63,11 +63,12 @@ This means:
 
 ## Checklist before sending a new email
 
+The design and test steps (Figma first, the layout, the widths and modes to check, the test mail) live in Notion: [Sådan designer vi mails (Figma til indbakke)](https://app.notion.com/p/42937f295df581a784ded5495b7f058a). Who may get a mail: [Tjekliste: før vi sender en mail til mange](https://app.notion.com/p/41a37f295df5814a9375d23301739046).
+
 - [ ] Reread against the five principles above
 - [ ] No `desværre`, no reject-framing
 - [ ] Restates what Altid Hjem is and why it's relevant
 - [ ] Soft on timing — no dates we can't keep
 - [ ] Three to four body sentences max
-- [ ] Pass Werner for sign-off
 - [ ] `npm run sync-templates` after committing the source
 - [ ] Send yourself a test before scheduling the real batch
