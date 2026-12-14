@@ -27,8 +27,10 @@ import {
 
 // The mails of the in-app Altid Energi sign-up (Figma file cY3J3j3vgOdvNXOGZRWy6G, page 13081:2,
 // section G "Mails og notifikationer"): mail 3, the receipt right after the swipe (desktop
-// 13097:691, phone 13097:880). Figma's MitID step and mail 4, the MitID reminder, are left out:
-// Altid Energi sends an order confirmation with a login and no MitID mail. The receipt has a second
+// 13097:691, phone 13097:880). Our sign-up reaches Altid Energi without MitID, so the member still
+// has to approve the agreement in a mail from Altid Energi (elleveringsbekendtgørelsen § 3: MitID or
+// a signature). The receipt says "godkend" without naming MitID or a day, since we see neither how
+// nor when Altid Energi asks. Mail 4, the MitID reminder, is left out. The receipt has a second
 // variant for a member
 // who moves: the same receipt with B7b's reminder to cancel the old company (Figma 13563:613),
 // which section G does not draw as a mail. Each has a variant that ends with the NPS question of
@@ -305,7 +307,7 @@ function NpsQuestion() {
 }
 
 const RECEIPT_STEPS: Step[] = [
-  { title: 'Altid Energi skriver til dig', line: 'Du får en ordrebekræftelse med dit login inden for 1-2 hverdage.', image: 'signup-step-1' },
+  { title: 'Godkend aftalen', line: 'Find mailen fra Altid Energi og godkend. Så er du kunde.', image: 'signup-step-1' },
   { title: 'Strømmen skifter', line: 'Altid Energi klarer skiftet. Vi skriver til dig, når det sker.', image: 'signup-step-2' },
 ]
 
@@ -318,11 +320,11 @@ export type Situation = 'switching' | 'movingIn'
  * the receipt ends with n1's question. */
 export function EnergiSignupReceiptEmail({ situation, nps }: { situation: Situation; nps: boolean }) {
   return (
-    <Shell title="Tak for din tilmelding til Altid Energi" preheader="Hold øje med ordrebekræftelsen fra Altid Energi.">
+    <Shell title="Tak for din tilmelding til Altid Energi" preheader="Husk at godkende aftalen i mailen fra Altid Energi.">
       <Header mail="ed3" desk="signup-receipt-header-desk.png" mob="signup-receipt-header-mob.png" alt="Tak for din tilmelding" />
       <Intro
         mail="ed3"
-        text="Vi sender din tilmelding til Altid Energi. Du får en ordrebekræftelse fra dem inden for 1-2 hverdage."
+        text="Vi sender din tilmelding til Altid Energi. Altid Energi sender dig en mail, hvor du godkender aftalen."
         button="Se din tilmelding"
         qrCaption="Scan koden med din telefon, så kan du se din tilmelding i appen."
       />
