@@ -1,8 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { render } from '@react-email/render'
-import { ENERGI_DECEMBER_TEMPLATES } from '@/emails/energi/templates'
+import { ENERGI_DECEMBER_TEMPLATES, templateHtml } from '@/emails/energi/templates'
 import { resolveMailLink } from '@/lib/mail-links'
 
 // The Altid Energi December mails as the sync script uploads them to Resend. The Hjem API fills
@@ -41,7 +40,7 @@ const MAIL_OF: Record<Alias, 'ed1' | 'ed2'> = {
 
 async function html(alias: Alias) {
   const template = ENERGI_DECEMBER_TEMPLATES.find((t) => t.alias === alias)!
-  return { template, html: await render(template.react) }
+  return { template, html: await templateHtml(template) }
 }
 
 const placeholders = (page: string) => new Set([...page.matchAll(/\{\{\{(\w+)\}\}\}/g)].map((m) => m[1]))
