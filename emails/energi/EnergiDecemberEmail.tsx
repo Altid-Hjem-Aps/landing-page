@@ -27,10 +27,12 @@ import {
 
 // The Altid Energi December campaign's mails to members (Figma file cY3J3j3vgOdvNXOGZRWy6G, page
 // 13081:2, section G "Mails og notifikationer"): mail 1 "Julegaven" and mail 2 "Gaven udløber",
-// each in two variants. Variant B (mail 1 13442:457, mail 2 13443:687) shows the ad's comparison
-// as a block of its own and goes to everyone else; variant A (mail 1 13442:453, mail 2 13443:683)
-// shows the member's own bill with a button to the saving in the app, and goes to a member whose
-// own saving is at least 100 kr. a year, worked out from their payments. The Hjem API picks the
+// each in three variants. Variant A (mail 1 13442:453, mail 2 13443:683) shows the member's own
+// bill with a button to the saving in the app, and goes to a member whose own saving is at least
+// 100 kr. a year, worked out from their payments. Variant B shows the same receipt with the typical
+// receipt of five companies Bliv kunde shows ("5 elselskaber i snit", a house's use in the member's
+// price area) and goes to everyone else. A member the API has no typical receipt for gets the ad's
+// comparison as a block of its own (mail 1 13442:457, mail 2 13443:687). The Hjem API picks the
 // variant and sends them through Resend with the variables in ./templates.ts; nothing here sends
 // anything. The parts every Altid Energi mail shares are in ./parts.
 
@@ -70,7 +72,7 @@ function SignOff() {
         <p style={{ ...paragraph, fontWeight: 500, textAlign: 'center' }}>Altid Hjem</p>
         <Gap px={16} />
         <p style={smallPrint}>
-          {'Du får denne mail, fordi du har en konto i Altid Hjem og har sagt ja til nyheder. '}
+          {'Du får denne mail, fordi du har en konto i Altid Hjem og har sagt ja til nyheder om Altid Energi. '}
           <a href={v('unsubscribe_url')} target="_blank" style={{ color: MUTED, textDecoration: 'underline' }}>
             Afmeld
           </a>
@@ -144,7 +146,9 @@ function FreeMonths() {
   )
 }
 
-function Receipt() {
+/** The receipt: the member's own bill, or the typical receipt of five companies, whose saving the
+ * app labels "Typisk sparer I ca.". */
+function Receipt({ bill }: { bill: 'own' | 'typical' }) {
   return (
     <table role="presentation" width={228} cellPadding={0} cellSpacing={0} style={{ width: 228, margin: '0 auto' }}>
       <tbody>
@@ -190,7 +194,7 @@ function Receipt() {
                   </td>
                 </tr>
                 <tr>
-                  <td style={{ ...r, fontWeight: 700, verticalAlign: 'middle' }}>I sparer ca.</td>
+                  <td style={{ ...r, fontWeight: 700, verticalAlign: 'middle' }}>{bill === 'typical' ? 'Typisk sparer I ca.' : 'I sparer ca.'}</td>
                   <td colSpan={2} style={{ textAlign: 'right', whiteSpace: 'nowrap', padding: '4px 0 8px 0' }}>
                     <span style={{ fontFamily: HEAD, fontWeight: 700, fontSize: 42, lineHeight: '46px', letterSpacing: '-1.26px', color: SAVING_GREEN }}>{v('yearly')}</span>
                     <span style={{ fontFamily: HEAD, fontWeight: 700, fontSize: '16.67px', color: SAVING_GREEN }}>&nbsp;kr.</span>
@@ -227,7 +231,7 @@ function Receipt() {
  * text above the receipt on a phone (Figma 13097:344). The row is right-to-left so that the text,
  * first in the source, stacks on top on a phone.
  */
-function SavingBlock() {
+function SavingBlock({ bill }: { bill: 'own' | 'typical' }) {
   return (
     <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ borderCollapse: 'separate' }}>
       <tbody>
@@ -244,11 +248,13 @@ function SavingBlock() {
                     </p>
                     <Gap px={16} />
                     <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, color: ON_BLUE, margin: 0 }}>
-                      {`Sådan ser jeres egen regning ud hos ${v('company')}. Se hele regningen i appen.`}
+                      {bill === 'typical'
+                        ? 'Sådan ser regningen typisk ud for et hus.'
+                        : `Sådan ser jeres egen regning ud hos ${v('company')}. Se hele regningen i appen.`}
                     </p>
                   </td>
                   <td className="stack" dir="ltr" width="50%" align="center" style={{ width: '50%', verticalAlign: 'top', padding: '28px 0 12px 0' }}>
-                    <Receipt />
+                    <Receipt bill={bill} />
                   </td>
                 </tr>
               </tbody>
@@ -260,9 +266,10 @@ function SavingBlock() {
   )
 }
 
-/** Which bill a mail shows: the comparison from the ad (variant B, to everyone) or the member's own
- * (variant A). */
-export type Bill = 'ad' | 'own'
+/** Which bill a mail shows: the member's own (variant A), the typical receipt of five companies at a
+ * house's use in the member's price area (variant B, to everyone else), or the comparison from the ad
+ * (to a member the API has no typical receipt for). */
+export type Bill = 'ad' | 'own' | 'typical'
 
 /** The ad's claim (m1_h) and its source, word for word as Figma has them. A no-break space keeps
  * "450 kr." on one line. */
@@ -296,30 +303,34 @@ function ComparisonBlock() {
 }
 
 /**
- * The blocks under the intro, the same in both mails but for the yellow block: the bill (the own
- * bill with its button to the saving in the app), the deadline and the small print. Figma's own-bill small print ends "Tallene her er et eksempel.",
+ * The blocks under the intro, the same in both mails but for the yellow block: the bill (a receipt
+ * with its button to the saving in the app, or the ad's comparison), the deadline and the small print. Figma's own-bill small print ends "Tallene her er et eksempel.",
  * which is left out, since the numbers are the member's own.
  */
 function Blocks({ mail, bill, deadline }: { mail: MailCode; bill: Bill; deadline: { title: string; line: string } }) {
   return (
     <tr>
       <td className="pad" style={{ padding: '32px 32px 0 32px' }}>
-        {bill === 'own' ? (
+        {bill === 'ad' ? (
+          <ComparisonBlock />
+        ) : (
           <>
-            <SavingBlock />
+            <SavingBlock bill={bill} />
             <Gap px={16} />
             <AppButton href={link(mail, 'saving')} width={332}>
-              Se din personlige besparelse i appen
+              {bill === 'own' ? 'Se din personlige besparelse i appen' : 'Se jeres egen besparelse i appen'}
             </AppButton>
           </>
-        ) : (
-          <ComparisonBlock />
         )}
         <Gap px={16} />
         <Block fill={YELLOW} softInk={ON_YELLOW} title={deadline.title} line={deadline.line} />
         <Gap px={16} />
         {bill === 'own' ? (
           <p style={smallPrint}>{`${TERMS} Regningen er regnet ud fra jeres betalinger til ${v('company')} og priser fra Strømligning.`}</p>
+        ) : bill === 'typical' ? (
+          <p style={smallPrint}>
+            {`${TERMS} Gennemsnit af ${v('companies')} for et hus, ca. ${v('kwh')} kWh om året, med priser fra Strømligning i jeres prisområde.`}
+          </p>
         ) : (
           <p style={smallPrint}>{TERMS}</p>
         )}

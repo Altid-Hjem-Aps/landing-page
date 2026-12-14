@@ -2,10 +2,12 @@ import React from 'react'
 import { EnergiGiftEmail, EnergiGiftEndsEmail } from './EnergiDecemberEmail'
 import { EnergiSignupReceiptEmail } from './EnergiSignupEmail'
 
-// The Altid Energi December mails as Resend templates, each mail in two variants: the ad's
-// comparison (to everyone else) and the member's own bill (to a member whose own saving is at
-// least 100 kr. a year, worked out from their payments). The Hjem API names each alias in its config (EnergiCampaign:GiftMailTemplate,
-// GiftMailOwnBillTemplate, ReminderTemplate, ReminderOwnBillTemplate) and sends the variables below
+// The Altid Energi December mails as Resend templates, each mail in three variants: the member's
+// own bill (to a member whose own saving is at least 100 kr. a year, worked out from their
+// payments), the typical receipt of five companies (to everyone else) and the ad's comparison (to a
+// member the API has no typical receipt for). The Hjem API names each alias in its config
+// (EnergiCampaign:GiftMailTemplate, GiftMailOwnBillTemplate, GiftMailTypicalTemplate,
+// ReminderTemplate, ReminderOwnBillTemplate, ReminderTypicalTemplate) and sends the variables below
 // (services/EnergiCampaignMail.cs in altid-hjem-api): the two lists are one contract, and a name
 // changed on one side only makes Resend refuse the mail.
 
@@ -35,6 +37,10 @@ const RECEIPT: Variable[] = [
   { key: 'administration_company', type: 'string', fallbackValue: '' },
 ]
 
+/** The typical receipt: the same rows, with "5 elselskaber i snit" as its company, the companies by
+ * name and the use it is priced at. */
+const TYPICAL: Variable[] = [...RECEIPT, ...required('companies', 'kwh')]
+
 export type EnergiTemplate = {
   alias: string
   name: string
@@ -59,6 +65,13 @@ export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
     react: React.createElement(EnergiGiftEmail, { bill: 'own' }),
   },
   {
+    alias: 'energi-december-gift-typical',
+    name: 'Energi december · Mail 1 Julegaven (5 selskaber)',
+    subject: 'Vi har en tidlig julegave til jer',
+    variables: [...COMMON, ...TYPICAL],
+    react: React.createElement(EnergiGiftEmail, { bill: 'typical' }),
+  },
+  {
     alias: 'energi-december-gift-ends',
     name: 'Energi december · Mail 2 Udløber (annoncen)',
     subject: 'Gaven udløber i morgen',
@@ -71,6 +84,13 @@ export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
     subject: 'Gaven udløber i morgen',
     variables: [...COMMON, ...RECEIPT],
     react: React.createElement(EnergiGiftEndsEmail, { bill: 'own' }),
+  },
+  {
+    alias: 'energi-december-gift-ends-typical',
+    name: 'Energi december · Mail 2 Udløber (5 selskaber)',
+    subject: 'Gaven udløber i morgen',
+    variables: [...COMMON, ...TYPICAL],
+    react: React.createElement(EnergiGiftEndsEmail, { bill: 'typical' }),
   },
 ]
 
