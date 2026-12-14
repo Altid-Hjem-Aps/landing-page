@@ -1,0 +1,73 @@
+{
+  "dmSans": [
+    {
+      "weight": 700,
+      "opsz": 9,
+      "file": "dm-sans-700-opsz9.ttf"
+    },
+    {
+      "weight": 700,
+      "opsz": 9.9,
+      "file": "dm-sans-700-opsz9_9.ttf"
+    },
+    {
+      "weight": 700,
+      "opsz": 10.4,
+      "file": "dm-sans-700-opsz10_4.ttf"
+    },
+    {
+      "weight": 700,
+      "opsz": 10.7,
+      "file": "dm-sans-700-opsz10_7.ttf"
+    },
+    {
+      "weight": 700,
+      "opsz": 11.2,
+      "file": "dm-sans-700-opsz11_2.ttf"
+    },
+    {
+      "weight": 700,
+      "opsz": 16.7,
+      "file": "dm-sans-700-opsz16_7.ttf"
+    },
+    {
+      "weight": 700,
+      "opsz": 17.5,
+      "file": "dm-sans-700-opsz17_5.ttf"
+    },
+    {
+      "weight": 700,
+      "opsz": 22,
+      "file": "dm-sans-700-opsz22.ttf"
+    },
+    {
+      "weight": 700,
+      "opsz": 40,
+      "file": "dm-sans-700-opsz40.ttf"
+    },
+    {
+      "weight": 400,
+      "opsz": 9,
+      "file": "dm-sans-400-opsz9.ttf"
+    },
+    {
+      "weight": 400,
+      "opsz": 9.1,
+      "file": "dm-sans-400-opsz9_1.ttf"
+    },
+    {
+      "weight": 400,
+      "opsz": 10.7,
+      "file": "dm-sans-400-opsz10_7.ttf"
+    },
+    {
+      "weight": 400,
+      "opsz": 11.2,
+      "file": "dm-sans-400-opsz11_2.ttf"
+    }
+  ],
+  "onest": {
+    "weight": 400,
+    "file": "onest-400.ttf"
+  }
+}

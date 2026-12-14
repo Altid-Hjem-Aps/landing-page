@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { ENERGI_SIGNUP_TEMPLATES, templateHtml } from '@/emails/energi/templates'
+import { ENERGI_SIGNUP_TEMPLATES } from '@/emails/energi/templates'
 import { resolveMailLink } from '@/lib/mail-links'
 
 // The in-app Altid Energi sign-up's mails as the sync script uploads them to Resend (ALT-2502). The
@@ -22,7 +22,7 @@ const NPS_LINKS = Array.from({ length: 11 }, (_, n) => `https://www.altidhjem.dk
 
 async function html(alias: Alias) {
   const template = ENERGI_SIGNUP_TEMPLATES.find((t) => t.alias === alias)!
-  return { template, html: await templateHtml(template) }
+  return { template, html: template.html }
 }
 
 const placeholders = (page: string) => new Set([...page.matchAll(/\{\{\{(\w+)\}\}\}/g)].map((m) => m[1]))

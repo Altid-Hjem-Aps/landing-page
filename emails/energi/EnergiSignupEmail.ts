@@ -1,7 +1,7 @@
 import { escapeHtml, h1bPage } from '../h1b'
 import breakerManifest from './n1-breaker.json'
 import assets from './signup-assets.json'
-import { link, v } from './parts'
+import { FONT as F, GAP, P, SITE, deskMob, img, link, linked, v, type Picture } from './parts'
 
 // The mails of the in-app Altid Energi sign-up (Figma file cY3J3j3vgOdvNXOGZRWy6G, page 13081:2,
 // section G "Mails og notifikationer"): mail 3, the receipt right after the swipe (desktop
@@ -23,30 +23,11 @@ import { link, v } from './parts'
 // free_months in the pictures' names. The moving reminder names no company or date, so it is one
 // picture for everyone (Figma 14333:544, phone 14333:547).
 
-const SITE = 'https://www.altidhjem.dk'
 const IMG = `${SITE}/email/energi/signup/v2`
 const NPS_IMG = `${SITE}/email/nps/v2`
 const ALTID_ENERGI_TERMS = 'https://altidenergi.dk/el/forretningsbetingelser/'
 
-const F = "font-family:'Onest','Helvetica Neue',Arial,sans-serif;"
-const GAP = '<div style="height:16px;line-height:16px;font-size:16px;">&nbsp;</div>'
-const P = `<p style="${F}font-size:16px;font-weight:400;line-height:1.6;color:#163223;margin:0;text-align:left;">`
-
-type Picture = { file: string; w: number; h: number }
 type Cell = Picture & { link: number | null }
-
-/** cap: never wider than the picture's own width. Phone pictures go without it, so they fill any
- * phone (402 and 430 pt phones are wider than Figma's 390). */
-function img(base: string, p: Picture, alt: string, cap = true) {
-  const maxW = cap ? `max-width:${p.w / 2}px;` : ''
-  return `<img src="${base}/${p.file}" alt="${escapeHtml(alt)}" width="${p.w / 2}" style="display:block;width:100%;${maxW}height:auto;border:0;" />`
-}
-
-const linked = (inner: string, href: string) => `<a href="${href}" target="_blank" style="display:block;text-decoration:none;">${inner}</a>`
-
-/** h1b's pair: the desktop version, and the phone one the media query swaps in. */
-const deskMob = (desk: string, mob: string) =>
-  `<div class="desk">${desk}</div><!--[if !mso]><!--><div class="mob" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${mob}</div><!--<![endif]-->`
 
 const rowTable = (cells: string[]) =>
   `<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;"><tr>${cells.join('')}</tr></table>`

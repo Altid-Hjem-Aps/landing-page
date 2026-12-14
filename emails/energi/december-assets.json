@@ -1,0 +1,72 @@
+{
+  "open_desk": {
+    "file": "open_desk.png",
+    "w": 1072,
+    "h": 136
+  },
+  "qr_ed1_desk": {
+    "file": "qr_ed1_desk.png",
+    "w": 1072,
+    "h": 692
+  },
+  "qr_ed2_desk": {
+    "file": "qr_ed2_desk.png",
+    "w": 1072,
+    "h": 692
+  },
+  "saving_own_desk": {
+    "file": "saving_own_desk.png",
+    "w": 1072,
+    "h": 104
+  },
+  "saving_typical_desk": {
+    "file": "saving_typical_desk.png",
+    "w": 1072,
+    "h": 104
+  },
+  "deadline_ed1_desk": {
+    "file": "deadline_ed1_desk.png",
+    "w": 1072,
+    "h": 220
+  },
+  "deadline_ed2_desk": {
+    "file": "deadline_ed2_desk.png",
+    "w": 1072,
+    "h": 220
+  },
+  "compare_desk": {
+    "file": "compare_desk.png",
+    "w": 1072,
+    "h": 484
+  },
+  "open_mob": {
+    "file": "open_mob.png",
+    "w": 716,
+    "h": 136
+  },
+  "saving_own_mob": {
+    "file": "saving_own_mob.png",
+    "w": 716,
+    "h": 104
+  },
+  "saving_typical_mob": {
+    "file": "saving_typical_mob.png",
+    "w": 716,
+    "h": 104
+  },
+  "deadline_ed1_mob": {
+    "file": "deadline_ed1_mob.png",
+    "w": 716,
+    "h": 272
+  },
+  "deadline_ed2_mob": {
+    "file": "deadline_ed2_mob.png",
+    "w": 716,
+    "h": 264
+  },
+  "compare_mob": {
+    "file": "compare_mob.png",
+    "w": 716,
+    "h": 576
+  }
+}

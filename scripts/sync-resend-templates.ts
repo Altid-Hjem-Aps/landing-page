@@ -9,11 +9,12 @@
  */
 import 'dotenv/config'
 import React from 'react'
+import { render } from '@react-email/render'
 import { Resend } from 'resend'
 import WaitlistConfirmation from '../emails/WaitlistConfirmation'
 import ReleaseEmail from '../emails/ReleaseEmail'
 import BatchRolloutEmail from '../emails/BatchRolloutEmail'
-import { ENERGI_DECEMBER_TEMPLATES, ENERGI_SIGNUP_TEMPLATES, templateHtml, type MailBody } from '../emails/energi/templates'
+import { ENERGI_DECEMBER_TEMPLATES, ENERGI_SIGNUP_TEMPLATES } from '../emails/energi/templates'
 
 const resend = new Resend(process.env.RESEND_API_KEY ?? process.env.resend_api_key)
 
@@ -22,6 +23,12 @@ const PLACEHOLDER = '{{{first_name}}}'
 const VARIABLES = [{ key: 'first_name', type: 'string' as const, fallbackValue: '' }]
 
 const FROM = 'Altid Hjem <hej@altidhjem.dk>'
+
+/** A mail as React, or as HTML built on the h1b template. */
+type MailBody = { react: React.ReactElement } | { html: string }
+
+/** The HTML Resend stores. */
+const templateHtml = (body: MailBody) => ('html' in body ? Promise.resolve(body.html) : render(body.react))
 
 type Template = {
   alias: string

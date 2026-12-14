@@ -3,6 +3,15 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // 90 for the front page's app captures: their small text goes soft at the default 75.
   images: { qualities: [75, 90] },
+  // The December mails' receipt picture reads its fonts and two pictures from disk by paths file
+  // tracing cannot follow, and public/ is not in the function: list them so the route has them.
+  outputFileTracingIncludes: {
+    "/m/receipt/[token]/[file]": [
+      "./app/m/receipt/fonts/**",
+      "./public/email/energi/receipt-gift.png",
+      "./public/email/energi/altid-energi-emblem.png",
+    ],
+  },
   async redirects() {
     return [
       // SEO-siden flyttede til søgeords-slug (12. jun 2026) — 301 bevarer
