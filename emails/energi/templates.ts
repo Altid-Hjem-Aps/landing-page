@@ -1,6 +1,7 @@
 import React from 'react'
+import { render } from '@react-email/render'
 import { EnergiGiftEmail, EnergiGiftEndsEmail } from './EnergiDecemberEmail'
-import { EnergiSignupReceiptEmail } from './EnergiSignupEmail'
+import { energiSignupReceiptHtml } from './EnergiSignupEmail'
 
 // The Altid Energi December mails as Resend templates, each mail in three variants: the member's
 // own bill (to a member whose own saving is at least 100 kr. a year, worked out from their
@@ -46,8 +47,13 @@ export type EnergiTemplate = {
   name: string
   subject: string
   variables: Variable[]
-  react: React.ReactElement
-}
+} & MailBody
+
+/** A mail as React, or as HTML built on the h1b template. */
+export type MailBody = { react: React.ReactElement } | { html: string }
+
+/** The HTML Resend stores. */
+export const templateHtml = (body: MailBody) => ('html' in body ? Promise.resolve(body.html) : render(body.react))
 
 export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
   {
@@ -128,27 +134,27 @@ export const ENERGI_SIGNUP_TEMPLATES: EnergiTemplate[] = [
     name: 'Energi tilmelding · Mail 3 Kvittering (skifter)',
     subject: 'Tak for din tilmelding til Altid Energi',
     variables: SWITCHING_RECEIPT,
-    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'switching', nps: false }),
+    html: energiSignupReceiptHtml({ situation: 'switching', nps: false }),
   },
   {
     alias: 'energi-signup-receipt-moving',
     name: 'Energi tilmelding · Mail 3 Kvittering (flytter)',
     subject: 'Tak for din tilmelding til Altid Energi',
     variables: MOVING_RECEIPT,
-    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'movingIn', nps: false }),
+    html: energiSignupReceiptHtml({ situation: 'movingIn', nps: false }),
   },
   {
     alias: 'energi-signup-receipt-nps',
     name: 'Energi tilmelding · Mail 3 med NPS (skifter)',
     subject: 'Tak for din tilmelding til Altid Energi',
     variables: [...SWITCHING_RECEIPT, ...NPS_TOKEN],
-    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'switching', nps: true }),
+    html: energiSignupReceiptHtml({ situation: 'switching', nps: true }),
   },
   {
     alias: 'energi-signup-receipt-moving-nps',
     name: 'Energi tilmelding · Mail 3 med NPS (flytter)',
     subject: 'Tak for din tilmelding til Altid Energi',
     variables: [...MOVING_RECEIPT, ...NPS_TOKEN],
-    react: React.createElement(EnergiSignupReceiptEmail, { situation: 'movingIn', nps: true }),
+    html: energiSignupReceiptHtml({ situation: 'movingIn', nps: true }),
   },
 ]

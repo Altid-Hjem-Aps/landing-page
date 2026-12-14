@@ -1,29 +1,9 @@
-import { Img } from '@react-email/components'
 import React from 'react'
-import {
-  AppButton,
-  BLUE,
-  BODY,
-  CREAM,
-  Footer,
-  Gap,
-  Header,
-  IMG,
-  INK,
-  MUTED,
-  ON_BLUE,
-  HEAD,
-  ON_YELLOW,
-  QrCard,
-  Shell,
-  YELLOW,
-  blockTitle,
-  link,
-  mobOnly,
-  paragraph,
-  v,
-  type MailCode,
-} from './parts'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { escapeHtml, h1bPage } from '../h1b'
+import breakerManifest from './n1-breaker.json'
+import assets from './signup-assets.json'
+import { BLUE, BODY, Gap, INK, ON_BLUE, ON_YELLOW, YELLOW, blockTitle, link, v } from './parts'
 
 // The mails of the in-app Altid Energi sign-up (Figma file cY3J3j3vgOdvNXOGZRWy6G, page 13081:2,
 // section G "Mails og notifikationer"): mail 3, the receipt right after the swipe (desktop
@@ -31,63 +11,115 @@ import {
 // has to approve the agreement in a mail from Altid Energi (elleveringsbekendtgørelsen § 3: MitID or
 // a signature). The receipt says "godkend" without naming MitID or a day, since we see neither how
 // nor when Altid Energi asks. Mail 4, the MitID reminder, is left out. The receipt has a second
-// variant for a member
-// who moves: the same receipt with B7b's reminder to cancel the old company (Figma 13563:613),
-// which section G does not draw as a mail. Each has a variant that ends with the NPS question of
-// news mail n1, for a member the Hjem API may ask it. The Hjem API picks the variant by the
-// sign-up's situation and the member's consent, and sends them through Resend with the variables
-// in ./templates.ts; nothing here sends anything.
+// variant for a member who moves: the same receipt with B7b's reminder to cancel the old company
+// (Figma 13563:613), which section G does not draw as a mail. Each has a variant that ends with the
+// NPS question of news mail n1, for a member the Hjem API may ask it. The Hjem API picks the
+// variant by the sign-up's situation and the member's consent, and sends them through Resend with
+// the variables in ./templates.ts; nothing here sends anything.
+//
+// Built as Notion's "Sådan designer vi mails (Figma til indbakke)" says: on the h1b template, and
+// everything designed is a picture from Figma at 2x with transparent corners
+// (scripts/build-energi-signup-assets.py, public/email/energi/signup/v1). Only text that differs
+// from member to member is HTML: the greeting, "Det har du sagt ja til" (its free months) and the
+// moving reminder (the old company and the date), with the short intro and sign-off.
 
-const WHITE = '#FFFFFF'
-// #163223 at 80 % over the block's fill.
-const ON_WHITE = '#455B4F'
-// n1's question block: its forest green, and cream at 80 % over it.
-const FOREST = '#003C16'
-const ON_FOREST = '#CCD8D0'
+const SITE = 'https://www.altidhjem.dk'
+const IMG = `${SITE}/email/energi/signup/v1`
+const NPS_IMG = `${SITE}/email/nps/v2`
+const ALTID_ENERGI_TERMS = 'https://altidenergi.dk/el/forretningsbetingelser/'
 // #163223 at 16 % over the blue block: the lines between the receipt's rows.
 const LINE_ON_BLUE = '#8CBBDC'
 
-const ALTID_ENERGI_TERMS = 'https://altidenergi.dk/el/forretningsbetingelser/'
+const F = "font-family:'Onest','Helvetica Neue',Arial,sans-serif;"
+const GAP = '<div style="height:16px;line-height:16px;font-size:16px;">&nbsp;</div>'
+const P = `<p style="${F}font-size:16px;font-weight:400;line-height:1.6;color:#163223;margin:0;text-align:left;">`
 
-function Intro({ mail, text, button, qrCaption }: { mail: MailCode; text: string; button: string; qrCaption: string }) {
-  return (
-    <tr>
-      <td className="pad" style={{ padding: '32px 32px 0 32px' }}>
-        <p style={paragraph}>{`Hej ${v('first_name')},`}</p>
-        <Gap px={16} />
-        <p style={paragraph}>{text}</p>
-        <Gap px={32} />
-        <AppButton href={link(mail, 'open')} width={260}>
-          {button}
-        </AppButton>
-        {/* Figma's 16 px gap between the button and the QR card, on a computer only: the phone has no card. */}
-        <div className="desk">
-          <Gap px={16} />
-        </div>
-        <QrCard mail={mail} alt="QR-kode, der åbner Altid Hjem" caption={['Læser du mailen på computeren?', qrCaption]} />
-      </td>
-    </tr>
-  )
+type Picture = { file: string; w: number; h: number }
+type Cell = Picture & { link: number | null }
+
+/** cap: never wider than the picture's own width. Phone pictures go without it, so they fill any
+ * phone (402 and 430 pt phones are wider than Figma's 390). */
+function img(base: string, p: Picture, alt: string, cap = true) {
+  const maxW = cap ? `max-width:${p.w / 2}px;` : ''
+  return `<img src="${base}/${p.file}" alt="${escapeHtml(alt)}" width="${p.w / 2}" style="display:block;width:100%;${maxW}height:auto;border:0;" />`
 }
 
-function Blocks({ children }: { children: React.ReactNode }) {
-  return (
-    <tr>
-      <td className="pad" style={{ padding: '32px 32px 0 32px' }}>
-        {children}
-      </td>
-    </tr>
-  )
+const linked = (inner: string, href: string) => `<a href="${href}" target="_blank" style="display:block;text-decoration:none;">${inner}</a>`
+
+/** h1b's pair: the desktop version, and the phone one the media query swaps in. */
+const deskMob = (desk: string, mob: string) =>
+  `<div class="desk">${desk}</div><!--[if !mso]><!--><div class="mob" style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${mob}</div><!--<![endif]-->`
+
+const rowTable = (cells: string[]) =>
+  `<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;"><tr>${cells.join('')}</tr></table>`
+
+/** One slice of a row. Widths are percentages, so the row scales with the pictures above and
+ * below it. bg: the row's colour as a tiled picture behind the slices, so a slice a fraction of a
+ * pixel short leaves no hairline (a picture, as Gmail's dark mode recolours a bgcolor). */
+function cell(base: string, p: Picture, total: number, alt: string, href: string | null, bg: string) {
+  const pct = `${((p.w * 100) / total).toFixed(4)}%`
+  let tag = `<img src="${base}/${p.file}" alt="${escapeHtml(alt)}" width="${p.w / 2}" style="display:block;width:100%;height:auto;border:0;" />`
+  if (href) tag = linked(tag, href)
+  return `<td width="${pct}" style="width:${pct};padding:0;font-size:0;line-height:0;${bg}">${tag}</td>`
 }
 
-function Panel({ fill, className, padding, children }: { fill: string; className?: string; padding: string; children: React.ReactNode }) {
+const bgOf = (base: string, file: string) => `background-image:url(${base}/${file});background-repeat:repeat;`
+
+const HEADER_ALT = 'Altid Hjem. Tak for din tilmelding'
+const STEPS_ALT =
+  'Det sker der nu. Godkend aftalen: Find mailen fra Altid Energi og godkend. Så er du kunde. ' +
+  'Strømmen skifter: Altid Energi klarer skiftet. Vi skriver til dig, når det sker.'
+const QUESTIONS_ALT =
+  'Spørgsmål til elregning, forbrug eller opladning. Vores venner hos Altid Energi hjælper dig bedst med spørgsmål om din elregning, ' +
+  'dit forbrug eller opladning. Du kan skrive til hej@altidenergi.dk eller ringe på 44 440 440. ' +
+  'De sidder klar ved telefonen mandag til fredag fra kl. 9.00 til 15.30.'
+const QUESTION_LINKS = [
+  { href: 'mailto:hej@altidenergi.dk', alt: 'hej@altidenergi.dk' },
+  { href: 'tel:+4544440440', alt: '44 440 440' },
+]
+const BREAKER_ALT = 'Vil du anbefale os? Hvor sandsynligt er det, at du vil anbefale Altid Hjem til en ven? Tryk på et tal.'
+
+/** "Spørgsmål til elregning, forbrug eller opladning" (Figma 13097:877, phone 13445:481): Altid
+ * Energi's own support, cut so its mail address and phone number are each a linked slice. */
+function questions(key: 'ask_desk' | 'ask_mob') {
+  const a = assets[key]
+  const cap = key === 'ask_desk'
+  const bg = bgOf(IMG, a.px.file)
+  const rows = (a.rows as Cell[][]).map((row) =>
+    rowTable(
+      row.map((c) => {
+        const target = c.link === null ? null : QUESTION_LINKS[c.link]
+        return cell(IMG, c, a.width, target?.alt ?? '', target?.href ?? null, bg)
+      }),
+    ),
+  )
+  return img(IMG, a.top, QUESTIONS_ALT, cap) + rows.join('') + img(IMG, a.bottom, '', cap)
+}
+
+/** Where a number of the question goes: the thank-you page with the member's invite token, the
+ * link n1 uses (lib/nps.ts, proxy.ts). */
+const npsLink = (score: string) => `${SITE}/anbefal/${score}?t=${v('nps_token')}`
+
+/** n1's question ("Vil du anbefale os?", the breaker of Figma's Mail N frames), with n1's own
+ * pictures: the top, one linked slice per number, the legend. */
+function breaker(key: 'desk' | 'mob') {
+  const b = breakerManifest.breaker[key]
+  const cap = key === 'desk'
+  const bg = bgOf(NPS_IMG, breakerManifest.px)
+  const top = b.top.map((p, i) => img(NPS_IMG, p, i === b.top.length - 1 ? BREAKER_ALT : '', cap)).join('')
+  const rows = b.rows.map((row) =>
+    rowTable(row.map((seg) => cell(NPS_IMG, seg, b.width, seg.score ?? '', seg.score === null ? null : npsLink(seg.score), bg))),
+  )
+  const bottom = b.bottom.map((p, i) => img(NPS_IMG, p, i === 0 ? '0 = slet ikke, 10 = helt sikkert' : '', cap)).join('')
+  return top + rows.join('') + bottom
+}
+
+function Panel({ fill, padding, center, children }: { fill: string; padding: string; center?: boolean; children: React.ReactNode }) {
   return (
     <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ borderCollapse: 'separate' }}>
       <tbody>
         <tr>
-          <td className={className} style={{ backgroundColor: fill, borderRadius: 24, padding }}>
-            {children}
-          </td>
+          <td style={{ backgroundColor: fill, borderRadius: 24, padding, textAlign: center ? 'center' : 'left' }}>{children}</td>
         </tr>
       </tbody>
     </table>
@@ -96,9 +128,10 @@ function Panel({ fill, className, padding, children }: { fill: string; className
 
 const rowText: React.CSSProperties = { fontFamily: BODY, fontSize: 16, lineHeight: 1.4, padding: '11px 0', borderTop: `1px solid ${LINE_ON_BLUE}`, verticalAlign: 'top' }
 
-/** "Det har du sagt ja til" (Figma 13097:836): the offer as the swipe showed it. Figma's "Betales
- * fra Lønkonto" row is left out: the API keeps no account name to send, and the mail never shows
- * anything about the member's accounts. */
+/** "Det har du sagt ja til" (Figma 13097:836): the offer as the swipe showed it, in HTML since its
+ * free months differ from member to member. Figma's "Betales fra Lønkonto" row is left out: the
+ * API keeps no account name to send, and the mail never shows anything about the member's
+ * accounts. */
 function Agreed() {
   const rows: [string, string][] = [
     [`Elabonnement ${v('free_period')}`, '0 kr.'],
@@ -134,94 +167,15 @@ function Agreed() {
   )
 }
 
-type Step = { title: string; line: string; image: string }
-
-/**
- * Numbered steps, each with its illustration exported from Figma with the number on it. The phone
- * draws the block on sand rather than white, so each illustration has a phone version whose number
- * is ringed in sand.
- */
-function Steps({ title, steps, fill, softInk }: { title: string; steps: Step[]; fill: string; softInk: string }) {
-  return (
-    <Panel fill={fill} className="mob-sand" padding="26px 28px 28px 28px">
-      <p style={blockTitle}>{title}</p>
-      {steps.map((step) => (
-        <React.Fragment key={step.title}>
-          <Gap px={18} />
-          <table role="presentation" width="100%" cellPadding={0} cellSpacing={0}>
-            <tbody>
-              <tr>
-                <td width={53} style={{ width: 53, verticalAlign: 'middle', fontSize: 0, lineHeight: 0 }}>
-                  <Img className="desk" src={`${IMG}/${step.image}-desk.png`} alt="" width={53} height={51} style={{ display: 'block', width: 53, height: 51, border: 0 }} />
-                  <div className="mob" style={mobOnly}>
-                    <Img src={`${IMG}/${step.image}-mob.png`} alt="" width={53} height={51} style={{ display: 'block', width: 53, height: 51, border: 0 }} />
-                  </div>
-                </td>
-                <td style={{ verticalAlign: 'middle', paddingLeft: 9 }}>
-                  <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, fontWeight: 500, color: INK, margin: 0 }}>{step.title}</p>
-                  <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, color: softInk, margin: '2px 0 0 0' }}>{step.line}</p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </React.Fragment>
-      ))}
-    </Panel>
-  )
-}
-
-/** "Spørgsmål til elregning, forbrug eller opladning" (Figma 13097:877): Altid Energi's own
- * support. The line breaks after "bedst med" on a computer only, as Figma draws it. */
-function Questions() {
-  const linkStyle: React.CSSProperties = { color: ON_BLUE, textDecoration: 'underline' }
-  return (
-    <Panel fill={BLUE} padding="26px 28px 28px 28px">
-      <p style={blockTitle}>Spørgsmål til elregning, forbrug eller opladning</p>
-      <Gap px={8} />
-      <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, color: ON_BLUE, margin: 0 }}>
-        {'Vores venner hos Altid Energi hjælper dig bedst med '}
-        <br className="desk-br" />
-        {'spørgsmål om din elregning, dit forbrug eller opladning.'}
-        <br />
-        {'Du kan skrive til '}
-        <a href="mailto:hej@altidenergi.dk" target="_blank" style={linkStyle}>
-          hej@altidenergi.dk
-        </a>
-        {' eller ringe på '}
-        <a href="tel:+4544440440" target="_blank" style={linkStyle}>
-          44 440 440
-        </a>
-        {'.'}
-        <br />
-        {'De sidder klar ved telefonen mandag til fredag fra kl. 9.00 til 15.30.'}
-      </p>
-    </Panel>
-  )
-}
-
-function SignOff() {
-  return (
-    <tr>
-      <td className="pad" align="center" style={{ padding: '40px 32px 32px 32px' }}>
-        <p style={{ ...paragraph, color: MUTED, textAlign: 'center' }}>Mange hilsner</p>
-        <p style={{ ...paragraph, fontWeight: 500, textAlign: 'center' }}>Altid Hjem</p>
-        <Gap px={16} />
-        <p style={{ fontFamily: BODY, fontSize: 13, lineHeight: 1.5, color: MUTED, margin: 0, textAlign: 'center' }}>
-          Du får denne mail, fordi du har tilmeldt dig Altid Energi i Altid Hjem.
-        </p>
-      </td>
-    </tr>
-  )
-}
-
 /** B7b's reminder (Figma 13563:613) as a block of the mail: Altid Energi does not cancel the old
- * company when the member moves. The date stays on one line ("1. februar"). */
+ * company when the member moves. HTML, since the company and the date are the member's own. The
+ * date stays on one line ("1. februar"). */
 function CancelOldCompany() {
   return (
-    <Panel fill={YELLOW} className="mob-center" padding="26px 28px 28px 28px">
-      <p style={blockTitle}>{`Husk at opsige ${v('old_company')}`}</p>
+    <Panel fill={YELLOW} padding="26px 28px 28px 28px" center>
+      <p style={{ ...blockTitle, textAlign: 'center' }}>{`Husk at opsige ${v('old_company')}`}</p>
       <Gap px={8} />
-      <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, color: ON_YELLOW, margin: 0 }}>
+      <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, color: ON_YELLOW, margin: 0, textAlign: 'center' }}>
         {'Det gør Altid Energi ikke, når du flytter. Vi minder dig om det 7 dage før '}
         <span style={{ whiteSpace: 'nowrap' }}>{v('move_in_date')}</span>.
       </p>
@@ -229,126 +183,41 @@ function CancelOldCompany() {
   )
 }
 
-/** Where a number of the question goes: the thank-you page with the member's invite token, the
- * link n1 uses (lib/nps.ts, proxy.ts). */
-const npsLink = (score: number) => `https://www.altidhjem.dk/anbefal/${score}?t=${v('nps_token')}`
-
-function NpsRow({ scores }: { scores: number[] }) {
-  return (
-    <table role="presentation" align="center" cellPadding={0} cellSpacing={0} style={{ margin: '0 auto' }}>
-      <tbody>
-        <tr>
-          {scores.map((score) => (
-            <td key={score} style={{ padding: '0 3px' }}>
-              <a
-                href={npsLink(score)}
-                target="_blank"
-                style={{
-                  display: 'block',
-                  width: 38,
-                  height: 40,
-                  lineHeight: '40px',
-                  backgroundColor: CREAM,
-                  borderRadius: 10,
-                  fontFamily: HEAD,
-                  fontSize: 17,
-                  fontWeight: 700,
-                  color: FOREST,
-                  textAlign: 'center',
-                  textDecoration: 'none',
-                }}
-              >
-                {score}
-              </a>
-            </td>
-          ))}
-        </tr>
-      </tbody>
-    </table>
-  )
-}
-
-const ALL_SCORES = Array.from({ length: 11 }, (_, n) => n)
-
-/** n1's question ("Vil du anbefale os?", the breaker of Figma's Mail N frames) as a block of the
- * receipt: one link per number from 0 to 10, in one row on a computer and in two on a phone (0 to
- * 5, 6 to 10), as n1 lays them out. */
-function NpsQuestion() {
-  const legend: React.CSSProperties = { fontFamily: BODY, fontSize: 13, lineHeight: 1.4, color: ON_FOREST, padding: 0 }
-  return (
-    <Panel fill={FOREST} className="mob-center" padding="26px 22px 24px 22px">
-      <p style={{ ...blockTitle, color: CREAM, textAlign: 'center' }}>Vil du anbefale os?</p>
-      <Gap px={8} />
-      <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, color: ON_FOREST, margin: 0, textAlign: 'center' }}>
-        Hvor sandsynligt er det, at du vil anbefale Altid Hjem til en ven? Tryk på et tal.
-      </p>
-      <Gap px={20} />
-      <div className="desk">
-        <NpsRow scores={ALL_SCORES} />
-      </div>
-      <div className="mob" style={mobOnly}>
-        <NpsRow scores={ALL_SCORES.slice(0, 6)} />
-        <Gap px={8} />
-        <NpsRow scores={ALL_SCORES.slice(6)} />
-      </div>
-      <Gap px={12} />
-      <table role="presentation" width="100%" cellPadding={0} cellSpacing={0}>
-        <tbody>
-          <tr>
-            <td style={legend}>0 = slet ikke</td>
-            <td align="right" style={{ ...legend, textAlign: 'right' }}>
-              10 = helt sikkert
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </Panel>
-  )
-}
-
-const RECEIPT_STEPS: Step[] = [
-  { title: 'Godkend aftalen', line: 'Find mailen fra Altid Energi og godkend. Så er du kunde.', image: 'signup-step-1' },
-  { title: 'Strømmen skifter', line: 'Altid Energi klarer skiftet. Vi skriver til dig, når det sker.', image: 'signup-step-2' },
-]
-
 /** Which sign-up the receipt is for: a member who stays and switches company, or one who moves in
  * at a new address. */
 export type Situation = 'switching' | 'movingIn'
 
-/** Mail 3 "Tak for din tilmelding", right after the swipe. A member who moves also gets B7b's
- * reminder that Altid Energi does not cancel the old company, first among the blocks. With `nps`,
- * the receipt ends with n1's question. */
-export function EnergiSignupReceiptEmail({ situation, nps }: { situation: Situation; nps: boolean }) {
-  return (
-    <Shell title="Tak for din tilmelding til Altid Energi" preheader="Husk at godkende aftalen i mailen fra Altid Energi.">
-      <Header mail="ed3" desk="signup-receipt-header-desk.png" mob="signup-receipt-header-mob.png" alt="Tak for din tilmelding" />
-      <Intro
-        mail="ed3"
-        text="Vi sender din tilmelding til Altid Energi. Altid Energi sender dig en mail, hvor du godkender aftalen."
-        button="Se din tilmelding"
-        qrCaption="Scan koden med din telefon, så kan du se din tilmelding i appen."
-      />
-      <Blocks>
-        {situation === 'movingIn' && (
-          <>
-            <CancelOldCompany />
-            <Gap px={16} />
-          </>
-        )}
-        <Agreed />
-        <Gap px={16} />
-        <Steps title="Det sker der nu" steps={RECEIPT_STEPS} fill={WHITE} softInk={ON_WHITE} />
-        <Gap px={16} />
-        <Questions />
-        {nps && (
-          <>
-            <Gap px={16} />
-            <NpsQuestion />
-          </>
-        )}
-      </Blocks>
-      <SignOff />
-      <Footer />
-    </Shell>
-  )
+export const RECEIPT_TITLE = 'Tak for din tilmelding til Altid Energi'
+export const RECEIPT_PREHEADER = 'Husk at godkende aftalen i mailen fra Altid Energi.'
+
+/** Mail 3 "Tak for din tilmelding", right after the swipe, as the HTML Resend stores. A member who
+ * moves also gets B7b's reminder that Altid Energi does not cancel the old company, first among
+ * the blocks. With `nps`, the receipt ends with n1's question. */
+export function energiSignupReceiptHtml({ situation, nps }: { situation: Situation; nps: boolean }) {
+  const html = (node: React.ReactElement) => renderToStaticMarkup(node)
+  const qrAlt = 'QR-kode, der åbner Altid Hjem. Læser du mailen på computeren? Scan koden med din telefon, så kan du se din tilmelding i appen.'
+  const rows = [
+    // The header: full width, as in Figma.
+    `<tr><td style="padding:0;font-size:0;line-height:0;">${linked(
+      deskMob(img(IMG, assets.header_desk, HEADER_ALT), img(IMG, assets.header_mob, HEADER_ALT, false)),
+      link('ed3', 'header'),
+    )}</td></tr>`,
+    `<tr><td class="pad" style="padding:32px 32px 0 32px;">${P}${escapeHtml(`Hej ${v('first_name')},`)}</p>${GAP}` +
+      `${P}Vi sender din tilmelding til Altid Energi. Altid Energi sender dig en mail, hvor du godkender aftalen.</p>${GAP}` +
+      linked(deskMob(img(IMG, assets.button_desk, 'Se din tilmelding'), img(IMG, assets.button_mob, 'Se din tilmelding', false)), link('ed3', 'open')) +
+      `<div class="qr" align="center">${GAP}${linked(img(IMG, assets.qr_desk, qrAlt), link('ed3', 'qr'))}</div></td></tr>`,
+    `<tr><td class="pad" style="padding:32px 32px 0 32px;">` +
+      (situation === 'movingIn' ? html(<CancelOldCompany />) + GAP : '') +
+      html(<Agreed />) +
+      GAP +
+      deskMob(img(IMG, assets.steps_desk, STEPS_ALT), img(IMG, assets.steps_mob, STEPS_ALT, false)) +
+      GAP +
+      deskMob(questions('ask_desk'), questions('ask_mob')) +
+      `</td></tr>`,
+    ...(nps ? [`<tr><td style="padding:16px 0 0 0;font-size:0;line-height:0;">${deskMob(breaker('desk'), breaker('mob'))}</td></tr>`] : []),
+    `<tr><td class="pad" style="padding:40px 32px 32px 32px;"><p style="${F}font-size:16px;font-weight:400;line-height:1.6;color:#6F6A61;margin:0;text-align:center;">Mange hilsner</p>` +
+      `<p style="${F}font-size:16px;font-weight:500;line-height:1.6;color:#163223;margin:0;text-align:center;">Altid Hjem</p>${GAP}` +
+      `<p style="${F}font-size:13px;font-weight:400;line-height:1.5;color:#6F6A61;margin:0;text-align:center;">Du får denne mail, fordi du har tilmeldt dig Altid Energi i Altid Hjem.</p></td></tr>`,
+  ]
+  return h1bPage({ title: RECEIPT_TITLE, preheader: RECEIPT_PREHEADER, rows })
 }

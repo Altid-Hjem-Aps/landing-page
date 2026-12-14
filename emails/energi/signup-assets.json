@@ -1,0 +1,149 @@
+{
+  "header_desk": {
+    "file": "header_desk.png",
+    "w": 1200,
+    "h": 499
+  },
+  "header_mob": {
+    "file": "header_mob.png",
+    "w": 780,
+    "h": 327
+  },
+  "button_desk": {
+    "file": "button_desk.png",
+    "w": 1072,
+    "h": 136
+  },
+  "button_mob": {
+    "file": "button_mob.png",
+    "w": 716,
+    "h": 136
+  },
+  "qr_desk": {
+    "file": "qr_desk.png",
+    "w": 1072,
+    "h": 692
+  },
+  "steps_desk": {
+    "file": "steps_desk.png",
+    "w": 1072,
+    "h": 425
+  },
+  "steps_mob": {
+    "file": "steps_mob.png",
+    "w": 716,
+    "h": 511
+  },
+  "ask_desk": {
+    "top": {
+      "file": "ask_desk_top.png",
+      "w": 1072,
+      "h": 206
+    },
+    "rows": [
+      [
+        {
+          "file": "ask_desk_r0_0.png",
+          "w": 293,
+          "h": 45,
+          "link": null
+        },
+        {
+          "file": "ask_desk_r0_1.png",
+          "w": 288,
+          "h": 45,
+          "link": 0
+        },
+        {
+          "file": "ask_desk_r0_2.png",
+          "w": 199,
+          "h": 45,
+          "link": null
+        },
+        {
+          "file": "ask_desk_r0_3.png",
+          "w": 194,
+          "h": 45,
+          "link": 1
+        },
+        {
+          "file": "ask_desk_r0_4.png",
+          "w": 98,
+          "h": 45,
+          "link": null
+        }
+      ]
+    ],
+    "width": 1072,
+    "bottom": {
+      "file": "ask_desk_bottom.png",
+      "w": 1072,
+      "h": 151
+    },
+    "px": {
+      "file": "px_ask.png",
+      "w": 4,
+      "h": 4
+    }
+  },
+  "ask_mob": {
+    "top": {
+      "file": "ask_mob_top.png",
+      "w": 716,
+      "h": 304
+    },
+    "rows": [
+      [
+        {
+          "file": "ask_mob_r0_0.png",
+          "w": 293,
+          "h": 45,
+          "link": null
+        },
+        {
+          "file": "ask_mob_r0_1.png",
+          "w": 288,
+          "h": 45,
+          "link": 0
+        },
+        {
+          "file": "ask_mob_r0_2.png",
+          "w": 135,
+          "h": 45,
+          "link": null
+        }
+      ],
+      [
+        {
+          "file": "ask_mob_r1_0.png",
+          "w": 180,
+          "h": 45,
+          "link": null
+        },
+        {
+          "file": "ask_mob_r1_1.png",
+          "w": 194,
+          "h": 45,
+          "link": 1
+        },
+        {
+          "file": "ask_mob_r1_2.png",
+          "w": 342,
+          "h": 45,
+          "link": null
+        }
+      ]
+    ],
+    "width": 716,
+    "bottom": {
+      "file": "ask_mob_bottom.png",
+      "w": 716,
+      "h": 151
+    },
+    "px": {
+      "file": "px_ask.png",
+      "w": 4,
+      "h": 4
+    }
+  }
+}

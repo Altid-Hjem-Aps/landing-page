@@ -1,8 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { render } from '@react-email/render'
-import { ENERGI_SIGNUP_TEMPLATES } from '@/emails/energi/templates'
+import { ENERGI_SIGNUP_TEMPLATES, templateHtml } from '@/emails/energi/templates'
 import { resolveMailLink } from '@/lib/mail-links'
 
 // The in-app Altid Energi sign-up's mails as the sync script uploads them to Resend (ALT-2502). The
@@ -23,18 +22,23 @@ const NPS_LINKS = Array.from({ length: 11 }, (_, n) => `https://www.altidhjem.dk
 
 async function html(alias: Alias) {
   const template = ENERGI_SIGNUP_TEMPLATES.find((t) => t.alias === alias)!
-  return { template, html: await render(template.react) }
+  return { template, html: await templateHtml(template) }
 }
 
 const placeholders = (page: string) => new Set([...page.matchAll(/\{\{\{(\w+)\}\}\}/g)].map((m) => m[1]))
-/** What a reader sees: the body's text, a line break or the end of a block or cell read as a space. */
+/** What a reader sees: the body's text, a picture read as its alt text, a line break or the end of
+ * a block or cell read as a space. */
 const text = (page: string) =>
-  page.slice(page.indexOf('<body')).replace(/<br[^>]*>|<\/(p|td|div)>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ')
-const hrefs = (page: string) => [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])
-const images = (page: string) => [...page.matchAll(/src="https:\/\/www\.altidhjem\.dk\/([^"]+)"/g)].map((m) => m[1])
+  page
+    .slice(page.indexOf('<body'))
+    .replace(/<img [^>]*alt="([^"]*)"[^>]*>/g, ' $1 ')
+    .replace(/<br[^>]*>|<\/(p|td|div)>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ')
+const hrefs = (page: string) => [...new Set([...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]))]
+/** Every picture: shown, and tiled behind a row of slices. */
+const images = (page: string) => [...page.matchAll(/(?:src="|url\()https:\/\/www\.altidhjem\.dk\/([^")]+)/g)].map((m) => m[1])
 
 const QUESTIONS =
-  'Spørgsmål til elregning, forbrug eller opladning Vores venner hos Altid Energi hjælper dig bedst med spørgsmål om din elregning, dit forbrug eller opladning. ' +
+  'Spørgsmål til elregning, forbrug eller opladning. Vores venner hos Altid Energi hjælper dig bedst med spørgsmål om din elregning, dit forbrug eller opladning. ' +
   'Du kan skrive til hej@altidenergi.dk eller ringe på 44 440 440. De sidder klar ved telefonen mandag til fredag fra kl. 9.00 til 15.30.'
 const SHARED = [
   'Hej {{{first_name}}},',
@@ -87,8 +91,8 @@ describe('the Altid Energi sign-up mails', () => {
       'Se din tilmelding',
       'Læser du mailen på computeren? Scan koden med din telefon, så kan du se din tilmelding i appen.',
       'Det har du sagt ja til Elabonnement {{{free_period}}} 0 kr. Elabonnement derefter fra 18 kr. om måneden Strøm Indkøbspris Betales med Betalingsservice Gebyr 0 kr. Læs vilkårene',
-      'Det sker der nu Godkend aftalen Find mailen fra Altid Energi og godkend. Så er du kunde. ' +
-        'Strømmen skifter Altid Energi klarer skiftet. Vi skriver til dig, når det sker.',
+      'Det sker der nu. Godkend aftalen: Find mailen fra Altid Energi og godkend. Så er du kunde. ' +
+        'Strømmen skifter: Altid Energi klarer skiftet. Vi skriver til dig, når det sker.',
     ]) expect(seen, line).toContain(line)
     expect(seen).not.toMatch(/Betales fra|konto|Sofie|Norlys|MitID|Fortryder du|ordrebekræftelse|hverdage/i)
   })
@@ -103,11 +107,15 @@ describe('the Altid Energi sign-up mails', () => {
     const nps = hrefs(page).filter((h) => h.includes('/anbefal/'))
 
     if (WITH_NPS.includes(alias)) {
-      expect(seen).toContain(`De sidder klar ved telefonen mandag til fredag fra kl. 9.00 til 15.30. ${NPS_QUESTION}`)
-      expect(seen).toContain('0 = slet ikke 10 = helt sikkert')
-      // Once in the computer's row and once in the phone's two.
-      expect(nps.sort()).toEqual([...NPS_LINKS, ...NPS_LINKS].sort())
-      for (let n = 0; n <= 10; n++) expect(page).toMatch(new RegExp(`href="${NPS_LINKS[n].replace(/[?{}.]/g, '\\$&')}"[^>]*>${n}</a>`))
+      // The question comes last, after Altid Energi's support.
+      expect(seen.indexOf(NPS_QUESTION)).toBeGreaterThan(seen.lastIndexOf('fra kl. 9.00 til 15.30.'))
+      expect(seen).toContain('0 = slet ikke, 10 = helt sikkert')
+      expect(nps.sort()).toEqual([...NPS_LINKS].sort())
+      // Each number's picture links to that number's page, on a computer and on a phone.
+      for (let n = 0; n <= 10; n++) {
+        const linkedPicture = new RegExp(`href="${NPS_LINKS[n].replace(/[?{}.]/g, '\\$&')}"[^>]*><img [^>]*alt="${n}"`, 'g')
+        expect(page.match(linkedPicture), String(n)).toHaveLength(2)
+      }
     } else {
       expect(seen).not.toMatch(/anbefale/)
       expect(nps).toEqual([])

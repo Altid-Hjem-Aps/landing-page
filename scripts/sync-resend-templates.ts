@@ -9,12 +9,11 @@
  */
 import 'dotenv/config'
 import React from 'react'
-import { render } from '@react-email/render'
 import { Resend } from 'resend'
 import WaitlistConfirmation from '../emails/WaitlistConfirmation'
 import ReleaseEmail from '../emails/ReleaseEmail'
 import BatchRolloutEmail from '../emails/BatchRolloutEmail'
-import { ENERGI_DECEMBER_TEMPLATES, ENERGI_SIGNUP_TEMPLATES } from '../emails/energi/templates'
+import { ENERGI_DECEMBER_TEMPLATES, ENERGI_SIGNUP_TEMPLATES, templateHtml, type MailBody } from '../emails/energi/templates'
 
 const resend = new Resend(process.env.RESEND_API_KEY ?? process.env.resend_api_key)
 
@@ -29,9 +28,8 @@ type Template = {
   name: string
   subject: string
   from: string
-  react: React.ReactElement
   variables: { key: string; type: 'string'; fallbackValue?: string }[]
-}
+} & MailBody
 
 const WAITLIST_TEMPLATES: Template[] = [
   {
@@ -103,7 +101,7 @@ async function sync() {
 
     if (existingId) {
       console.log(`Updating "${tpl.alias}" (${existingId})...`)
-      const html = await render(tpl.react)
+      const html = await templateHtml(tpl)
       const res = await resend.templates.update(existingId, {
         name: tpl.name,
         subject: tpl.subject,
@@ -116,7 +114,7 @@ async function sync() {
       console.log(`  Published.`)
     } else {
       console.log(`Creating "${tpl.alias}"...`)
-      const html = await render(tpl.react)
+      const html = await templateHtml(tpl)
       const res = await resend.templates.create({
         name: tpl.name,
         alias: tpl.alias,

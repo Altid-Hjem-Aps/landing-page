@@ -41,13 +41,12 @@ body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
   .cmp-claim { font-size:24px !important; text-align:center !important; }
   .cmp-source { text-align:center !important; }
   .mob-center { text-align:center !important; }
-  .mob-sand { background-color:#F3EEE4 !important; }
   .desk-br { display:none !important; }
 }
 `
 
 /** Hidden on desktop, shown on the phone (the .mob rule above). */
-export const mobOnly: React.CSSProperties = { display: 'none', maxHeight: 0, overflow: 'hidden', msoHide: 'all' } as React.CSSProperties
+const mobOnly: React.CSSProperties = { display: 'none', maxHeight: 0, overflow: 'hidden', msoHide: 'all' } as React.CSSProperties
 
 /** The mail's code in its counted links, /m/<mail>/<link> (lib/mail-links.ts). */
 export type MailCode = 'ed1' | 'ed2' | 'ed3'
