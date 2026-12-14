@@ -7,10 +7,10 @@ import { resolveMailLink } from '@/lib/mail-links'
 // The in-app Altid Energi sign-up's mails as the sync script uploads them to Resend (ALT-2502). The
 // Hjem API fills them in; these are the names it sends.
 const API_SENDS = {
-  'energi-signup-receipt': ['first_name', 'free_period'],
-  'energi-signup-receipt-moving': ['first_name', 'free_period', 'move_in_date', 'old_company'],
-  'energi-signup-receipt-nps': ['first_name', 'free_period', 'nps_token'],
-  'energi-signup-receipt-moving-nps': ['first_name', 'free_period', 'move_in_date', 'old_company', 'nps_token'],
+  'energi-signup-receipt': ['first_name', 'free_period', 'free_months'],
+  'energi-signup-receipt-moving': ['first_name', 'free_period', 'free_months'],
+  'energi-signup-receipt-nps': ['first_name', 'free_period', 'free_months', 'nps_token'],
+  'energi-signup-receipt-moving-nps': ['first_name', 'free_period', 'free_months', 'nps_token'],
 } as const
 type Alias = keyof typeof API_SENDS
 const ALIASES = Object.keys(API_SENDS) as Alias[]
@@ -34,8 +34,12 @@ const text = (page: string) =>
     .replace(/<img [^>]*alt="([^"]*)"[^>]*>/g, ' $1 ')
     .replace(/<br[^>]*>|<\/(p|td|div)>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ')
 const hrefs = (page: string) => [...new Set([...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]))]
-/** Every picture: shown, and tiled behind a row of slices. */
-const images = (page: string) => [...page.matchAll(/(?:src="|url\()https:\/\/www\.altidhjem\.dk\/([^")]+)/g)].map((m) => m[1])
+/** Every picture: shown, and tiled behind a row of slices. A picture named by the free months is
+ * one picture for each number the API sends. */
+const images = (page: string) =>
+  [...page.matchAll(/(?:src="|url\()https:\/\/www\.altidhjem\.dk\/([^")]+)/g)]
+    .map((m) => m[1])
+    .flatMap((path) => (path.includes('{{{free_months}}}') ? ['1', '3'].map((n) => path.replace('{{{free_months}}}', n)) : [path]))
 
 const QUESTIONS =
   'Spørgsmål til elregning, forbrug eller opladning. Vores venner hos Altid Energi hjælper dig bedst med spørgsmål om din elregning, dit forbrug eller opladning. ' +
@@ -63,14 +67,9 @@ describe('the Altid Energi sign-up mails', () => {
     expect(template.variables.map((v) => v.key).sort()).toEqual([...API_SENDS[alias]].sort())
   })
 
-  // Risk: "Hej ," to a member without a first name, or "Husk at opsige ." when the API knows no
-  // old company: both are left out by the API and the template's own words fill in.
-  it('fills in a missing first name and old company with words of its own', () => {
-    const moving = ENERGI_SIGNUP_TEMPLATES.find((t) => t.alias === 'energi-signup-receipt-moving')!
-    const fallback = (key: string) => moving.variables.find((v) => v.key === key)?.fallbackValue
-
-    expect(fallback('first_name')).toBe('med dig')
-    expect(fallback('old_company')).toBe('dit gamle elselskab')
+  // Risk: "Hej ," to a member without a first name: the API leaves it out and the template's own
+  // words fill in.
+  it('fills in a missing first name with words of its own', () => {
     for (const template of ENERGI_SIGNUP_TEMPLATES) expect(template.variables.find((v) => v.key === 'first_name')?.fallbackValue).toBe('med dig')
   })
 
@@ -90,7 +89,8 @@ describe('the Altid Energi sign-up mails', () => {
       'Vi sender din tilmelding til Altid Energi. Altid Energi sender dig en mail, hvor du godkender aftalen.',
       'Se din tilmelding',
       'Læser du mailen på computeren? Scan koden med din telefon, så kan du se din tilmelding i appen.',
-      'Det har du sagt ja til Elabonnement {{{free_period}}} 0 kr. Elabonnement derefter fra 18 kr. om måneden Strøm Indkøbspris Betales med Betalingsservice Gebyr 0 kr. Læs vilkårene',
+      'Det har du sagt ja til. Elabonnement {{{free_period}}}: 0 kr. Elabonnement derefter: fra 18 kr. om måneden. ' +
+        'Strøm: Indkøbspris. Betales med: Betalingsservice. Gebyr: 0 kr. Læs vilkårene',
       'Det sker der nu. Godkend aftalen: Find mailen fra Altid Energi og godkend. Så er du kunde. ' +
         'Strømmen skifter: Altid Energi klarer skiftet. Vi skriver til dig, når det sker.',
     ]) expect(seen, line).toContain(line)
@@ -122,13 +122,13 @@ describe('the Altid Energi sign-up mails', () => {
     }
   })
 
-  // B7b's reminder (Figma 13563:613) is the moving receipt's own: Altid Energi does not cancel the
-  // old company when the member moves. Risks: a mover never told to cancel (two bills), or a member
-  // who stays told to cancel what Altid Energi cancels for them.
-  it('tells only the member who moves to cancel the old company, before the move-in date', async () => {
+  // The moving receipt's reminder (Figma 14333:544): Altid Energi does not cancel the old company
+  // when the member moves. Risks: a mover never told to cancel (two bills), or a member who stays
+  // told to cancel what Altid Energi cancels for them.
+  it('tells only the member who moves to cancel the old company', async () => {
     const moving = text((await html('energi-signup-receipt-moving')).html)
     const staying = text((await html('energi-signup-receipt')).html)
-    const reminder = 'Husk at opsige {{{old_company}}} Det gør Altid Energi ikke, når du flytter. Vi minder dig om det 7 dage før {{{move_in_date}}}.'
+    const reminder = 'Husk at opsige dit gamle elselskab. Det gør Altid Energi ikke, når du flytter. Vi minder dig om det 7 dage før, du flytter.'
 
     expect(moving).toContain(`${reminder} Det har du sagt ja til`)
     expect(staying).not.toMatch(/opsige|flytter/)
@@ -158,6 +158,23 @@ describe('the Altid Energi sign-up mails', () => {
         ].sort(),
       )
     }
+  })
+
+  // Gmail's dark mode recolours HTML but never a picture (Notion, "Sådan designer vi mails"). Risk: a
+  // designed block coded in HTML with a colour of its own, which turns dark in Gmail (the blue and
+  // yellow blocks did, 14 Dec 2026). Only h1b's own page and footer may carry a colour.
+  it.each(RECEIPTS)('%s draws every block as a picture', async (alias) => {
+    const page = (await html(alias)).html
+    const body = page.slice(page.indexOf('<body'))
+
+    expect([...body.matchAll(/background-color:[^;"]+|bgcolor="[^"]+"|border-radius:[^;"]+/g)].map((m) => m[0])).toEqual([
+      'bgcolor="#FDFAF4"',
+      'background-color:#FDFAF4',
+      'bgcolor="#FDFAF4"',
+      'background-color:#FDFAF4',
+      'border-radius:32px 32px 0 0',
+      'bgcolor="#163223"',
+    ])
   })
 
   // Risk: an image the mail points at that was never put on the site.

@@ -1,9 +1,7 @@
-import React from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { escapeHtml, h1bPage } from '../h1b'
 import breakerManifest from './n1-breaker.json'
 import assets from './signup-assets.json'
-import { BLUE, BODY, Gap, INK, ON_BLUE, ON_YELLOW, YELLOW, blockTitle, link, v } from './parts'
+import { link, v } from './parts'
 
 // The mails of the in-app Altid Energi sign-up (Figma file cY3J3j3vgOdvNXOGZRWy6G, page 13081:2,
 // section G "Mails og notifikationer"): mail 3, the receipt right after the swipe (desktop
@@ -18,17 +16,17 @@ import { BLUE, BODY, Gap, INK, ON_BLUE, ON_YELLOW, YELLOW, blockTitle, link, v }
 // the variables in ./templates.ts; nothing here sends anything.
 //
 // Built as Notion's "Sådan designer vi mails (Figma til indbakke)" says: on the h1b template, and
-// everything designed is a picture from Figma at 2x with transparent corners
-// (scripts/build-energi-signup-assets.py, public/email/energi/signup/v1). Only text that differs
-// from member to member is HTML: the greeting, "Det har du sagt ja til" (its free months) and the
-// moving reminder (the old company and the date), with the short intro and sign-off.
+// every block a picture from Figma at 2x with transparent corners
+// (scripts/build-energi-signup-assets.py, public/email/energi/signup/v2), since Gmail's dark mode
+// recolours HTML but never a picture. Only the greeting, the intro and the sign-off are HTML.
+// "Det har du sagt ja til" has a picture for 1 and for 3 free months, picked by the member's
+// free_months in the pictures' names. The moving reminder names no company or date, so it is one
+// picture for everyone (Figma 14333:544, phone 14333:547).
 
 const SITE = 'https://www.altidhjem.dk'
-const IMG = `${SITE}/email/energi/signup/v1`
+const IMG = `${SITE}/email/energi/signup/v2`
 const NPS_IMG = `${SITE}/email/nps/v2`
 const ALTID_ENERGI_TERMS = 'https://altidenergi.dk/el/forretningsbetingelser/'
-// #163223 at 16 % over the blue block: the lines between the receipt's rows.
-const LINE_ON_BLUE = '#8CBBDC'
 
 const F = "font-family:'Onest','Helvetica Neue',Arial,sans-serif;"
 const GAP = '<div style="height:16px;line-height:16px;font-size:16px;">&nbsp;</div>'
@@ -77,24 +75,44 @@ const QUESTION_LINKS = [
   { href: 'mailto:hej@altidenergi.dk', alt: 'hej@altidenergi.dk' },
   { href: 'tel:+4544440440', alt: '44 440 440' },
 ]
+const AGREED_ALT =
+  `Det har du sagt ja til. Elabonnement ${v('free_period')}: 0 kr. Elabonnement derefter: fra 18 kr. om måneden. ` +
+  'Strøm: Indkøbspris. Betales med: Betalingsservice. Gebyr: 0 kr.'
+const MOVING_ALT = 'Husk at opsige dit gamle elselskab. Det gør Altid Energi ikke, når du flytter. Vi minder dig om det 7 dage før, du flytter.'
 const BREAKER_ALT = 'Vil du anbefale os? Hvor sandsynligt er det, at du vil anbefale Altid Hjem til en ven? Tryk på et tal.'
 
-/** "Spørgsmål til elregning, forbrug eller opladning" (Figma 13097:877, phone 13445:481): Altid
- * Energi's own support, cut so its mail address and phone number are each a linked slice. */
-function questions(key: 'ask_desk' | 'ask_mob') {
-  const a = assets[key]
-  const cap = key === 'ask_desk'
+type Sliced = { top: Picture; rows: Cell[][]; bottom: Picture; px: Picture; width: number }
+type Link = { href: string; alt: string }
+
+/** A block cut so each of its links is a picture of its own: the top, the rows of slices on the
+ * block's colour, the bottom. name: the pictures' own name, or a template for them (the free
+ * months). */
+function sliced(a: Sliced, alt: string, links: Link[], cap: boolean, name = (file: string) => file) {
+  const named = (p: Picture) => ({ ...p, file: name(p.file) })
   const bg = bgOf(IMG, a.px.file)
-  const rows = (a.rows as Cell[][]).map((row) =>
+  const rows = a.rows.map((row) =>
     rowTable(
       row.map((c) => {
-        const target = c.link === null ? null : QUESTION_LINKS[c.link]
-        return cell(IMG, c, a.width, target?.alt ?? '', target?.href ?? null, bg)
+        const target = c.link === null ? null : links[c.link]
+        return cell(IMG, named(c), a.width, target?.alt ?? '', target?.href ?? null, bg)
       }),
     ),
   )
-  return img(IMG, a.top, QUESTIONS_ALT, cap) + rows.join('') + img(IMG, a.bottom, '', cap)
+  return img(IMG, named(a.top), alt, cap) + rows.join('') + img(IMG, named(a.bottom), '', cap)
 }
+
+/** "Spørgsmål til elregning, forbrug eller opladning" (Figma 13097:877, phone 13445:481): Altid
+ * Energi's own support, its mail address and phone number each a linked slice. */
+const questions = (key: 'ask_desk' | 'ask_mob') => sliced(assets[key], QUESTIONS_ALT, QUESTION_LINKS, key === 'ask_desk')
+
+/** "Det har du sagt ja til" (Figma 13097:836 and 14333:506, phone 13097:997 and 14333:525): the
+ * offer as the swipe showed it, "Læs vilkårene" a linked slice. The 3 months' cut stands for both:
+ * the build script checks that 1 and 3 months are cut at the same columns. Figma's "Betales fra
+ * Lønkonto" row is left out: the mail never shows anything about the member's accounts. */
+const agreed = (screen: 'desk' | 'mob') =>
+  sliced(assets[`agreed_${screen}_3`], AGREED_ALT, [{ href: ALTID_ENERGI_TERMS, alt: 'Læs vilkårene' }], screen === 'desk', (file) =>
+    file.replace(`agreed_${screen}_3`, `agreed_${screen}_${v('free_months')}`),
+  )
 
 /** Where a number of the question goes: the thank-you page with the member's invite token, the
  * link n1 uses (lib/nps.ts, proxy.ts). */
@@ -114,75 +132,6 @@ function breaker(key: 'desk' | 'mob') {
   return top + rows.join('') + bottom
 }
 
-function Panel({ fill, padding, center, children }: { fill: string; padding: string; center?: boolean; children: React.ReactNode }) {
-  return (
-    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ borderCollapse: 'separate' }}>
-      <tbody>
-        <tr>
-          <td style={{ backgroundColor: fill, borderRadius: 24, padding, textAlign: center ? 'center' : 'left' }}>{children}</td>
-        </tr>
-      </tbody>
-    </table>
-  )
-}
-
-const rowText: React.CSSProperties = { fontFamily: BODY, fontSize: 16, lineHeight: 1.4, padding: '11px 0', borderTop: `1px solid ${LINE_ON_BLUE}`, verticalAlign: 'top' }
-
-/** "Det har du sagt ja til" (Figma 13097:836): the offer as the swipe showed it, in HTML since its
- * free months differ from member to member. Figma's "Betales fra Lønkonto" row is left out: the
- * API keeps no account name to send, and the mail never shows anything about the member's
- * accounts. */
-function Agreed() {
-  const rows: [string, string][] = [
-    [`Elabonnement ${v('free_period')}`, '0 kr.'],
-    ['Elabonnement derefter', 'fra 18 kr. om måneden'],
-    ['Strøm', 'Indkøbspris'],
-    ['Betales med', 'Betalingsservice'],
-    ['Gebyr', '0 kr.'],
-  ]
-  return (
-    <Panel fill={BLUE} padding="26px 28px 18px 28px">
-      <p style={blockTitle}>Det har du sagt ja til</p>
-      <Gap px={16} />
-      {/* A table per row, so each row's label gets the width its own amount leaves, as in Figma. */}
-      {rows.map(([label, value]) => (
-        <table key={label} role="presentation" width="100%" cellPadding={0} cellSpacing={0}>
-          <tbody>
-            <tr>
-              <td style={{ ...rowText, color: ON_BLUE, paddingRight: 16 }}>{label}</td>
-              <td align="right" style={{ ...rowText, color: INK, fontWeight: 500, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                {value}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      ))}
-      <Gap px={16} />
-      <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, margin: 0 }}>
-        <a href={ALTID_ENERGI_TERMS} target="_blank" style={{ color: INK, textDecoration: 'underline' }}>
-          Læs vilkårene
-        </a>
-      </p>
-    </Panel>
-  )
-}
-
-/** B7b's reminder (Figma 13563:613) as a block of the mail: Altid Energi does not cancel the old
- * company when the member moves. HTML, since the company and the date are the member's own. The
- * date stays on one line ("1. februar"). */
-function CancelOldCompany() {
-  return (
-    <Panel fill={YELLOW} padding="26px 28px 28px 28px" center>
-      <p style={{ ...blockTitle, textAlign: 'center' }}>{`Husk at opsige ${v('old_company')}`}</p>
-      <Gap px={8} />
-      <p style={{ fontFamily: BODY, fontSize: 16, lineHeight: 1.4, color: ON_YELLOW, margin: 0, textAlign: 'center' }}>
-        {'Det gør Altid Energi ikke, når du flytter. Vi minder dig om det 7 dage før '}
-        <span style={{ whiteSpace: 'nowrap' }}>{v('move_in_date')}</span>.
-      </p>
-    </Panel>
-  )
-}
-
 /** Which sign-up the receipt is for: a member who stays and switches company, or one who moves in
  * at a new address. */
 export type Situation = 'switching' | 'movingIn'
@@ -194,7 +143,6 @@ export const RECEIPT_PREHEADER = 'Husk at godkende aftalen i mailen fra Altid En
  * moves also gets B7b's reminder that Altid Energi does not cancel the old company, first among
  * the blocks. With `nps`, the receipt ends with n1's question. */
 export function energiSignupReceiptHtml({ situation, nps }: { situation: Situation; nps: boolean }) {
-  const html = (node: React.ReactElement) => renderToStaticMarkup(node)
   const qrAlt = 'QR-kode, der åbner Altid Hjem. Læser du mailen på computeren? Scan koden med din telefon, så kan du se din tilmelding i appen.'
   const rows = [
     // The header: full width, as in Figma.
@@ -207,8 +155,8 @@ export function energiSignupReceiptHtml({ situation, nps }: { situation: Situati
       linked(deskMob(img(IMG, assets.button_desk, 'Se din tilmelding'), img(IMG, assets.button_mob, 'Se din tilmelding', false)), link('ed3', 'open')) +
       `<div class="qr" align="center">${GAP}${linked(img(IMG, assets.qr_desk, qrAlt), link('ed3', 'qr'))}</div></td></tr>`,
     `<tr><td class="pad" style="padding:32px 32px 0 32px;">` +
-      (situation === 'movingIn' ? html(<CancelOldCompany />) + GAP : '') +
-      html(<Agreed />) +
+      (situation === 'movingIn' ? deskMob(img(IMG, assets.moving_desk, MOVING_ALT), img(IMG, assets.moving_mob, MOVING_ALT, false)) + GAP : '') +
+      deskMob(agreed('desk'), agreed('mob')) +
       GAP +
       deskMob(img(IMG, assets.steps_desk, STEPS_ALT), img(IMG, assets.steps_mob, STEPS_ALT, false)) +
       GAP +
