@@ -70,9 +70,10 @@ describe('the Altid Energi sign-up mails', () => {
     for (const template of ENERGI_SIGNUP_TEMPLATES) expect(template.variables.find((v) => v.key === 'first_name')?.fallbackValue).toBe('med dig')
   })
 
-  // Figma 13097:691 and its notes, without Figma's MitID step: Altid Energi sends an order
-  // confirmation with a login, never a MitID mail. Risks: copy that drifts, a MitID step that sends
-  // the member looking for a mail that never comes, and the receipt telling anything about the member's accounts (Figma's
+  // Figma 13097:691 and its notes. Our sign-up skips MitID, so the member must approve the agreement
+  // in Altid Energi's mail, which may ask for MitID or a signature at a time we cannot see. Risks:
+  // copy that drifts, a receipt that only promises an order confirmation so the member never
+  // approves, a promised day or MitID that sends the member looking for a mail that never comes, and the receipt telling anything about the member's accounts (Figma's
   // "Betales fra Lønkonto" row: the API has no account name, and the mail never names an account).
   it.each(RECEIPTS)('%s says what Figma says for the receipt', async (alias) => {
     const { template, html: page } = await html(alias)
@@ -81,15 +82,15 @@ describe('the Altid Energi sign-up mails', () => {
     expect(template.subject).toBe('Tak for din tilmelding til Altid Energi')
     for (const line of [
       ...SHARED,
-      'Hold øje med ordrebekræftelsen fra Altid Energi.',
-      'Vi sender din tilmelding til Altid Energi. Du får en ordrebekræftelse fra dem inden for 1-2 hverdage.',
+      'Husk at godkende aftalen i mailen fra Altid Energi.',
+      'Vi sender din tilmelding til Altid Energi. Altid Energi sender dig en mail, hvor du godkender aftalen.',
       'Se din tilmelding',
       'Læser du mailen på computeren? Scan koden med din telefon, så kan du se din tilmelding i appen.',
       'Det har du sagt ja til Elabonnement {{{free_period}}} 0 kr. Elabonnement derefter fra 18 kr. om måneden Strøm Indkøbspris Betales med Betalingsservice Gebyr 0 kr. Læs vilkårene',
-      'Det sker der nu Altid Energi skriver til dig Du får en ordrebekræftelse med dit login inden for 1-2 hverdage. ' +
+      'Det sker der nu Godkend aftalen Find mailen fra Altid Energi og godkend. Så er du kunde. ' +
         'Strømmen skifter Altid Energi klarer skiftet. Vi skriver til dig, når det sker.',
     ]) expect(seen, line).toContain(line)
-    expect(seen).not.toMatch(/Betales fra|konto|Sofie|Norlys|MitID|Fortryder du/i)
+    expect(seen).not.toMatch(/Betales fra|konto|Sofie|Norlys|MitID|Fortryder du|ordrebekræftelse|hverdage/i)
   })
 
   // The receipt's last block is n1's question in the -nps variants, and nothing in the others.
