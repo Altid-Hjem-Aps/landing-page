@@ -2,22 +2,7 @@
   "header_desk": {
     "file": "header_desk.png",
     "w": 1200,
-    "h": 499
-  },
-  "header_mob": {
-    "file": "header_mob.png",
-    "w": 780,
-    "h": 327
-  },
-  "button_desk": {
-    "file": "button_desk.png",
-    "w": 1072,
-    "h": 136
-  },
-  "button_mob": {
-    "file": "button_mob.png",
-    "w": 716,
-    "h": 136
+    "h": 500
   },
   "qr_desk": {
     "file": "qr_desk.png",
@@ -27,49 +12,44 @@
   "steps_desk": {
     "file": "steps_desk.png",
     "w": 1072,
-    "h": 425
-  },
-  "steps_mob": {
-    "file": "steps_mob.png",
-    "w": 716,
-    "h": 511
+    "h": 424
   },
   "ask_desk": {
     "top": {
       "file": "ask_desk_top.png",
       "w": 1072,
-      "h": 206
+      "h": 203
     },
     "rows": [
       [
         {
           "file": "ask_desk_r0_0.png",
           "w": 293,
-          "h": 45,
+          "h": 44,
           "link": null
         },
         {
           "file": "ask_desk_r0_1.png",
           "w": 288,
-          "h": 45,
+          "h": 44,
           "link": 0
         },
         {
           "file": "ask_desk_r0_2.png",
           "w": 199,
-          "h": 45,
+          "h": 44,
           "link": null
         },
         {
           "file": "ask_desk_r0_3.png",
           "w": 194,
-          "h": 45,
+          "h": 44,
           "link": 1
         },
         {
           "file": "ask_desk_r0_4.png",
           "w": 98,
-          "h": 45,
+          "h": 44,
           "link": null
         }
       ]
@@ -78,7 +58,7 @@
     "bottom": {
       "file": "ask_desk_bottom.png",
       "w": 1072,
-      "h": 151
+      "h": 149
     },
     "px": {
       "file": "px_ask.png",
@@ -86,30 +66,130 @@
       "h": 4
     }
   },
+  "button_desk": {
+    "file": "button_desk.png",
+    "w": 1072,
+    "h": 136
+  },
+  "agreed_desk_3": {
+    "top": {
+      "file": "agreed_desk_3_top.png",
+      "w": 1072,
+      "h": 603
+    },
+    "rows": [
+      [
+        {
+          "file": "agreed_desk_3_r0_0.png",
+          "w": 50,
+          "h": 53,
+          "link": null
+        },
+        {
+          "file": "agreed_desk_3_r0_1.png",
+          "w": 218,
+          "h": 53,
+          "link": 0
+        },
+        {
+          "file": "agreed_desk_3_r0_2.png",
+          "w": 804,
+          "h": 53,
+          "link": null
+        }
+      ]
+    ],
+    "width": 1072,
+    "bottom": {
+      "file": "agreed_desk_3_bottom.png",
+      "w": 1072,
+      "h": 42
+    },
+    "px": {
+      "file": "px_agreed.png",
+      "w": 4,
+      "h": 4
+    }
+  },
+  "agreed_desk_1": {
+    "top": {
+      "file": "agreed_desk_1_top.png",
+      "w": 1072,
+      "h": 603
+    },
+    "rows": [
+      [
+        {
+          "file": "agreed_desk_1_r0_0.png",
+          "w": 50,
+          "h": 53,
+          "link": null
+        },
+        {
+          "file": "agreed_desk_1_r0_1.png",
+          "w": 218,
+          "h": 53,
+          "link": 0
+        },
+        {
+          "file": "agreed_desk_1_r0_2.png",
+          "w": 804,
+          "h": 53,
+          "link": null
+        }
+      ]
+    ],
+    "width": 1072,
+    "bottom": {
+      "file": "agreed_desk_1_bottom.png",
+      "w": 1072,
+      "h": 42
+    },
+    "px": {
+      "file": "px_agreed.png",
+      "w": 4,
+      "h": 4
+    }
+  },
+  "moving_desk": {
+    "file": "moving_desk.png",
+    "w": 1072,
+    "h": 264
+  },
+  "header_mob": {
+    "file": "header_mob.png",
+    "w": 780,
+    "h": 328
+  },
+  "steps_mob": {
+    "file": "steps_mob.png",
+    "w": 716,
+    "h": 504
+  },
   "ask_mob": {
     "top": {
       "file": "ask_mob_top.png",
       "w": 716,
-      "h": 304
+      "h": 299
     },
     "rows": [
       [
         {
           "file": "ask_mob_r0_0.png",
           "w": 293,
-          "h": 45,
+          "h": 44,
           "link": null
         },
         {
           "file": "ask_mob_r0_1.png",
           "w": 288,
-          "h": 45,
+          "h": 44,
           "link": 0
         },
         {
           "file": "ask_mob_r0_2.png",
           "w": 135,
-          "h": 45,
+          "h": 44,
           "link": null
         }
       ],
@@ -117,19 +197,19 @@
         {
           "file": "ask_mob_r1_0.png",
           "w": 180,
-          "h": 45,
+          "h": 44,
           "link": null
         },
         {
           "file": "ask_mob_r1_1.png",
           "w": 194,
-          "h": 45,
+          "h": 44,
           "link": 1
         },
         {
           "file": "ask_mob_r1_2.png",
           "w": 342,
-          "h": 45,
+          "h": 44,
           "link": null
         }
       ]
@@ -138,12 +218,102 @@
     "bottom": {
       "file": "ask_mob_bottom.png",
       "w": 716,
-      "h": 151
+      "h": 149
     },
     "px": {
       "file": "px_ask.png",
       "w": 4,
       "h": 4
     }
+  },
+  "agreed_mob_3": {
+    "top": {
+      "file": "agreed_mob_3_top.png",
+      "w": 716,
+      "h": 691
+    },
+    "rows": [
+      [
+        {
+          "file": "agreed_mob_3_r0_0.png",
+          "w": 50,
+          "h": 53,
+          "link": null
+        },
+        {
+          "file": "agreed_mob_3_r0_1.png",
+          "w": 218,
+          "h": 53,
+          "link": 0
+        },
+        {
+          "file": "agreed_mob_3_r0_2.png",
+          "w": 448,
+          "h": 53,
+          "link": null
+        }
+      ]
+    ],
+    "width": 716,
+    "bottom": {
+      "file": "agreed_mob_3_bottom.png",
+      "w": 716,
+      "h": 42
+    },
+    "px": {
+      "file": "px_agreed.png",
+      "w": 4,
+      "h": 4
+    }
+  },
+  "agreed_mob_1": {
+    "top": {
+      "file": "agreed_mob_1_top.png",
+      "w": 716,
+      "h": 647
+    },
+    "rows": [
+      [
+        {
+          "file": "agreed_mob_1_r0_0.png",
+          "w": 50,
+          "h": 53,
+          "link": null
+        },
+        {
+          "file": "agreed_mob_1_r0_1.png",
+          "w": 218,
+          "h": 53,
+          "link": 0
+        },
+        {
+          "file": "agreed_mob_1_r0_2.png",
+          "w": 448,
+          "h": 53,
+          "link": null
+        }
+      ]
+    ],
+    "width": 716,
+    "bottom": {
+      "file": "agreed_mob_1_bottom.png",
+      "w": 716,
+      "h": 42
+    },
+    "px": {
+      "file": "px_agreed.png",
+      "w": 4,
+      "h": 4
+    }
+  },
+  "moving_mob": {
+    "file": "moving_mob.png",
+    "w": 716,
+    "h": 360
+  },
+  "button_mob": {
+    "file": "button_mob.png",
+    "w": 716,
+    "h": 136
   }
 }

@@ -8,11 +8,15 @@ WHITE and BLACK: Figma exports of one sheet holding a 2x copy of every part, onc
 once on a black background. Figma flattens every export onto what lies behind the node, so the
 two are needed to recover exact transparency: the corners come out transparent, never filled with
 the page colour (Notion, "Sådan designer vi mails": no light squares in dark mode).
-LAYOUT: JSON {name: [x, y, width, height]} of each copy on the sheet, in sheet pixels.
+LAYOUT: JSON {name: [x, y, width, height]} of a box around each copy on the sheet, in sheet pixels.
+The copies are 1x clones exported at 2x: a clone scaled up inside Figma switches DM Sans to its
+large optical size, and its titles come out narrower than Figma draws them.
 
-The questions block has two links, Altid Energi's mail and phone number. Its underlines are found
-in the picture, and the lines holding them are cut into slices, so each link is its own picture
-(as n1 cuts its numbers).
+The questions block has two links, Altid Energi's mail and phone number, and "Det har du sagt ja til"
+one, "Læs vilkårene". Their underlines are found in the picture, and the lines holding them are cut
+into slices, so each link is its own picture (as n1 cuts its numbers).
+
+A sheet holds some of the parts; the manifest keeps the parts of earlier sheets.
 """
 import json
 import os
@@ -33,8 +37,12 @@ rgb = np.clip(b / np.where(alpha > 0, alpha, 1)[..., None], 0, 255)
 sheet = np.dstack([rgb, alpha * 255]).round().astype(np.uint8)
 sheet[alpha == 0] = 0
 
+# The empty margin around each copy on the sheet: 8 Figma pixels at 2x.
+MARGIN = 16
 ROUNDED_BOTTOM = {'header_desk', 'header_mob'}
-manifest = {}
+# The parts cut into linked slices, and how many links each has.
+LINKS = {'ask': 2, 'agreed': 1}
+manifest = json.loads(open(MANIFEST).read()) if os.path.exists(MANIFEST) else {}
 
 
 def save(name, a):
@@ -85,7 +93,13 @@ def underlines(a):
 
 
 for name, (x, y, cw, ch) in layout.items():
-    a = sheet[y:y + ch, x:x + cw].copy()
+    a = sheet[round(y):round(y + ch), round(x):round(x + cw)].copy()
+    # Each copy sits in a box with an empty margin of MARGIN sheet pixels around it: the picture is
+    # the copy's own frame, so a centred button keeps its place in the full-width box.
+    assert not a[:MARGIN].any() and not a[-MARGIN:].any() and not a[:, :MARGIN].any() and not a[:, -MARGIN:].any(), \
+        f'{name}: something is drawn in the margin around its box'
+    a = a[MARGIN:-MARGIN, MARGIN:-MARGIN].copy()
+    ch, cw = a.shape[:2]
     if name in ROUNDED_BOTTOM:
         assert a[-1, 0, 3] == 0 and a[-1, -1, 3] == 0, f'{name}: the bottom corners are not transparent'
     elif name != 'qr_desk':
@@ -94,7 +108,8 @@ for name, (x, y, cw, ch) in layout.items():
     black = ((a[..., :3].max(axis=2) < 20) & opaque).sum() / max(opaque.sum(), 1)
     assert black < 0.05, f'{name}: {black:.0%} black, Figma left part of the picture out'
 
-    if not name.startswith('ask_'):
+    kind = name.split('_')[0]
+    if kind not in LINKS:
         manifest[name] = save(name, a)
         continue
 
@@ -109,7 +124,7 @@ for name, (x, y, cw, ch) in layout.items():
             top = bands[-1]['bottom']
         bands.append({'top': top, 'bottom': bottom, 'links': [(max(l - 6, 0), min(r + 6, cw)) for l, r in links]})
     n_links = sum(len(bd['links']) for bd in bands)
-    assert n_links == 2, f'{name}: expected the mail and the phone link, found {n_links}'
+    assert n_links == LINKS[kind], f'{name}: expected {LINKS[kind]} link(s), found {n_links}'
 
     parts = {'top': save(f'{name}_top', a[:bands[0]['top']]), 'rows': [], 'width': cw}
     link_no = 0
@@ -136,9 +151,17 @@ for name, (x, y, cw, ch) in layout.items():
     # heights a fraction of a pixel apart, and a picture is not recoloured by Gmail's dark mode.
     fill = a[bands[0]['top'], 4]
     assert fill[3] == 255
-    parts['px'] = save('px_ask', np.tile(fill, (4, 4, 1)))
+    parts['px'] = save(f'px_{kind}', np.tile(fill, (4, 4, 1)))
     manifest[name] = parts
     print(f'{name}: bands {[(bd["top"], bd["bottom"], bd["links"]) for bd in bands]}')
+
+# The receipt picks "Det har du sagt ja til" by the member's free months, in the pictures' names
+# only: both versions must be cut at the same columns, so one row of slices fits either.
+for screen in ('desk', 'mob'):
+    one, three = manifest.get(f'agreed_{screen}_1'), manifest.get(f'agreed_{screen}_3')
+    if one and three:
+        widths = lambda m: [[c['w'] for c in row] for row in m['rows']]
+        assert widths(one) == widths(three), f'agreed_{screen}: 1 and 3 months are cut at different columns'
 
 with open(MANIFEST, 'w') as f:
     json.dump(manifest, f, indent=2)
