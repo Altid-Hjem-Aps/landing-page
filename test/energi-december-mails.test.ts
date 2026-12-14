@@ -16,21 +16,27 @@ const OWN_BILL = [
   'green_display', 'green_company', 'administration_display', 'administration_company',
   'total_company', 'total_altid', 'times_dearer', 'yearly',
 ]
+const TYPICAL = [...OWN_BILL, 'companies', 'kwh']
 const API_SENDS = {
   'energi-december-gift': COMMON,
   'energi-december-gift-own-bill': OWN_BILL,
+  'energi-december-gift-typical': TYPICAL,
   'energi-december-gift-ends': COMMON,
   'energi-december-gift-ends-own-bill': OWN_BILL,
+  'energi-december-gift-ends-typical': TYPICAL,
 } as const
 type Alias = keyof typeof API_SENDS
 const ALIASES = Object.keys(API_SENDS) as Alias[]
 const AD: Alias[] = ['energi-december-gift', 'energi-december-gift-ends']
 const OWN: Alias[] = ['energi-december-gift-own-bill', 'energi-december-gift-ends-own-bill']
+const TYPICAL_RECEIPT: Alias[] = ['energi-december-gift-typical', 'energi-december-gift-ends-typical']
 const MAIL_OF: Record<Alias, 'ed1' | 'ed2'> = {
   'energi-december-gift': 'ed1',
   'energi-december-gift-own-bill': 'ed1',
+  'energi-december-gift-typical': 'ed1',
   'energi-december-gift-ends': 'ed2',
   'energi-december-gift-ends-own-bill': 'ed2',
+  'energi-december-gift-ends-typical': 'ed2',
 }
 
 async function html(alias: Alias) {
@@ -107,7 +113,7 @@ describe('the Altid Energi December mails', () => {
       'Læser du mailen på computeren? Scan koden med din telefon, så åbner gaven i appen.',
       TERMS,
       'Mange hilsner',
-      'Du får denne mail, fordi du har en konto i Altid Hjem og har sagt ja til nyheder. Afmeld',
+      'Du får denne mail, fordi du har en konto i Altid Hjem og har sagt ja til nyheder om Altid Energi. Afmeld',
       'Bedre råd til hjemmet. Altid.',
       'Altid Hjem ApS · Danmark · altidhjem.dk',
       'Følg os på LinkedIn',
@@ -157,6 +163,26 @@ describe('the Altid Energi December mails', () => {
     expect(page, 'the word bonus, seen or as a variable').not.toMatch(/bonus/i)
   })
 
+  // Variant B: the typical receipt of five companies as Bliv kunde shows it without a yes, its
+  // saving labelled "Typisk", the companies and the use named in the small print, and a button to
+  // the member's own saving in the app. Risks: the typical numbers sold as "jeres egen regning", the
+  // small print without what the average is of, or the button missing.
+  it.each(TYPICAL_RECEIPT)('%s shows the typical receipt, never as the member\'s own bill', async (alias) => {
+    const { html: page } = await html(alias)
+    const seen = text(page)
+
+    for (const line of [
+      'Samme strøm, lavere pris',
+      'Sådan ser regningen typisk ud for et hus.',
+      'PR. ÅR{{{company}}} Altid Energi',
+      'I alt {{{times_dearer}}}x dyrere{{{total_company}}} kr.{{{total_altid}}} kr.',
+      `Typisk sparer I ca.{{{yearly}}} kr. om året + 3 måneders gratis elabonnementDerefter fra 18 kr./md. efter forbrug Se jeres egen besparelse i appen ${MAIL_OF[alias] === 'ed1' ? 'Tilmeld jer senest 31. december' : '31. december kl. 23.59'}`,
+      `${TERMS} Gennemsnit af {{{companies}}} for et hus, ca. {{{kwh}}} kWh om året, med priser fra Strømligning i jeres prisområde.`,
+    ]) expect(seen, line).toContain(line)
+    for (const line of ['jeres egen regning', 'jeres betalinger', SAVING_BUTTON, 'Hvert andet elselskab', '450']) expect(seen, line).not.toContain(line)
+    expect(seen).not.toMatch(STALE)
+  })
+
   // Every mail's Afmeld is the member's own link from the API, and every other link is a counted
   // /m link of that mail or one of our fixed pages; the own bill's saving button is its own link.
   // Risk: an Afmeld to nowhere, or a QR or button counted as an unknown link.
@@ -167,7 +193,7 @@ describe('the Altid Energi December mails', () => {
 
       expect(links.filter((h) => h === '{{{unsubscribe_url}}}')).toHaveLength(1)
       const counted = links.filter((h) => h.startsWith('https://www.altidhjem.dk/m/'))
-      const codes = OWN.includes(alias) ? ['header', 'open', 'qr', 'saving'] : ['header', 'open', 'qr']
+      const codes = AD.includes(alias) ? ['header', 'open', 'qr'] : ['header', 'open', 'qr', 'saving']
       expect(counted.sort()).toEqual(codes.map((code) => `https://www.altidhjem.dk/m/${mail}/${code}`).sort())
       for (const href of counted) {
         const [, , , , m, l] = href.split('/')
