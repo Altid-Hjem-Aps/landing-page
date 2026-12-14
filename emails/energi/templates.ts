@@ -1,6 +1,4 @@
-import React from 'react'
-import { render } from '@react-email/render'
-import { EnergiGiftEmail, EnergiGiftEndsEmail } from './EnergiDecemberEmail'
+import { energiGiftHtml } from './EnergiDecemberEmail'
 import { energiSignupReceiptHtml } from './EnergiSignupEmail'
 
 // The Altid Energi December mails as Resend templates, each mail in three variants: the member's
@@ -21,39 +19,20 @@ const required = (...keys: string[]): Variable[] => keys.map((key) => ({ key, ty
 const FIRST_NAME: Variable = { key: 'first_name', type: 'string', fallbackValue: 'med dig' }
 const COMMON: Variable[] = [FIRST_NAME, ...required('unsubscribe_url')]
 
-/** The member's own bill. Grøn strøm and Administration are left out by the API when the company
- * does not charge them, and their rows are hidden then. */
-const RECEIPT: Variable[] = [
-  ...required(
-    'company',
-    'markup_company', 'markup_strike',
-    'trading_fee_company', 'trading_fee_strike',
-    'payment_fee_company', 'payment_fee_strike',
-    'subscription_company', 'subscription_strike', 'subscription_altid',
-    'green_display', 'administration_display',
-    'total_company', 'total_altid', 'times_dearer',
-    'yearly',
-  ),
-  { key: 'green_company', type: 'string', fallbackValue: '' },
-  { key: 'administration_company', type: 'string', fallbackValue: '' },
-]
-
-/** The typical receipt: the same rows, with "5 elselskaber i snit" as its company, the companies by
- * name and the use it is priced at. */
-const TYPICAL: Variable[] = [...RECEIPT, ...required('companies', 'kwh')]
+/** The bills' receipt is a picture drawn per mail (app/m/receipt): the mail carries only its
+ * token, receipt, and the names its small print gives. The own bill names the member's company;
+ * the typical receipt the companies it is an average of and the use it is priced at. */
+const OWN_BILL: Variable[] = [...COMMON, ...required('receipt', 'company')]
+const TYPICAL: Variable[] = [...COMMON, ...required('receipt', 'companies', 'kwh')]
 
 export type EnergiTemplate = {
   alias: string
   name: string
   subject: string
   variables: Variable[]
-} & MailBody
-
-/** A mail as React, or as HTML built on the h1b template. */
-export type MailBody = { react: React.ReactElement } | { html: string }
-
-/** The HTML Resend stores. */
-export const templateHtml = (body: MailBody) => ('html' in body ? Promise.resolve(body.html) : render(body.react))
+  /** The HTML Resend stores, built on the h1b template. */
+  html: string
+}
 
 export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
   {
@@ -61,42 +40,42 @@ export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
     name: 'Energi december · Mail 1 Julegaven (annoncen)',
     subject: 'Vi har en tidlig julegave til jer',
     variables: COMMON,
-    react: React.createElement(EnergiGiftEmail, { bill: 'ad' }),
+    html: energiGiftHtml('ed1', 'ad'),
   },
   {
     alias: 'energi-december-gift-own-bill',
     name: 'Energi december · Mail 1 Julegaven (egen regning)',
     subject: 'Vi har en tidlig julegave til jer',
-    variables: [...COMMON, ...RECEIPT],
-    react: React.createElement(EnergiGiftEmail, { bill: 'own' }),
+    variables: OWN_BILL,
+    html: energiGiftHtml('ed1', 'own'),
   },
   {
     alias: 'energi-december-gift-typical',
     name: 'Energi december · Mail 1 Julegaven (5 selskaber)',
     subject: 'Vi har en tidlig julegave til jer',
-    variables: [...COMMON, ...TYPICAL],
-    react: React.createElement(EnergiGiftEmail, { bill: 'typical' }),
+    variables: TYPICAL,
+    html: energiGiftHtml('ed1', 'typical'),
   },
   {
     alias: 'energi-december-gift-ends',
     name: 'Energi december · Mail 2 Udløber (annoncen)',
     subject: 'Gaven udløber i morgen',
     variables: COMMON,
-    react: React.createElement(EnergiGiftEndsEmail, { bill: 'ad' }),
+    html: energiGiftHtml('ed2', 'ad'),
   },
   {
     alias: 'energi-december-gift-ends-own-bill',
     name: 'Energi december · Mail 2 Udløber (egen regning)',
     subject: 'Gaven udløber i morgen',
-    variables: [...COMMON, ...RECEIPT],
-    react: React.createElement(EnergiGiftEndsEmail, { bill: 'own' }),
+    variables: OWN_BILL,
+    html: energiGiftHtml('ed2', 'own'),
   },
   {
     alias: 'energi-december-gift-ends-typical',
     name: 'Energi december · Mail 2 Udløber (5 selskaber)',
     subject: 'Gaven udløber i morgen',
-    variables: [...COMMON, ...TYPICAL],
-    react: React.createElement(EnergiGiftEndsEmail, { bill: 'typical' }),
+    variables: TYPICAL,
+    html: energiGiftHtml('ed2', 'typical'),
   },
 ]
 

@@ -1,21 +1,16 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
-import { ENERGI_DECEMBER_TEMPLATES, templateHtml } from '@/emails/energi/templates'
+import { ENERGI_DECEMBER_TEMPLATES } from '@/emails/energi/templates'
 import { resolveMailLink } from '@/lib/mail-links'
 
 // The Altid Energi December mails as the sync script uploads them to Resend. The Hjem API fills
-// them in (services/EnergiCampaignMail.cs in altid-hjem-api); these are the names it sends.
+// them in (services/EnergiCampaignMail.cs in altid-hjem-api); these are the names it sends. The
+// receipt is a picture altidhjem.dk draws per mail (app/m/receipt), so the bills carry its token
+// and only the names their small print gives.
 const COMMON = ['first_name', 'unsubscribe_url']
-const OWN_BILL = [
-  ...COMMON, 'company',
-  'markup_company', 'markup_strike', 'trading_fee_company', 'trading_fee_strike',
-  'payment_fee_company', 'payment_fee_strike',
-  'subscription_company', 'subscription_strike', 'subscription_altid',
-  'green_display', 'green_company', 'administration_display', 'administration_company',
-  'total_company', 'total_altid', 'times_dearer', 'yearly',
-]
-const TYPICAL = [...OWN_BILL, 'companies', 'kwh']
+const OWN_BILL = [...COMMON, 'receipt', 'company']
+const TYPICAL = [...COMMON, 'receipt', 'companies', 'kwh']
 const API_SENDS = {
   'energi-december-gift': COMMON,
   'energi-december-gift-own-bill': OWN_BILL,
@@ -38,19 +33,25 @@ const MAIL_OF: Record<Alias, 'ed1' | 'ed2'> = {
   'energi-december-gift-ends-typical': 'ed2',
 }
 
-async function html(alias: Alias) {
+function html(alias: Alias) {
   const template = ENERGI_DECEMBER_TEMPLATES.find((t) => t.alias === alias)!
-  return { template, html: await templateHtml(template) }
+  return { template, html: template.html }
 }
 
 const placeholders = (page: string) => new Set([...page.matchAll(/\{\{\{(\w+)\}\}\}/g)].map((m) => m[1]))
-/** What a reader sees: the body's text, a line break read as a space. */
+/** What a reader sees: the body's text, a picture read as its alt text, a line break or the end of
+ * a block or cell read as a space. */
 const text = (page: string) =>
-  page.slice(page.indexOf('<body')).replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ')
-/** Where the mail's links go. */
-const hrefs = (page: string) => [...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1])
-/** The site's images the mail shows. */
-const images = (page: string) => [...page.matchAll(/src="https:\/\/www\.altidhjem\.dk\/([^"]+)"/g)].map((m) => m[1])
+  page
+    .slice(page.indexOf('<body'))
+    .replace(/<img [^>]*alt="([^"]*)"[^>]*>/g, ' $1 ')
+    .replace(/<br[^>]*>|<\/(p|td|div)>/g, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ')
+/** Where the mail's links go, each once: h1b's footer links from its desktop and its phone version. */
+const hrefs = (page: string) => [...new Set([...page.matchAll(/<a [^>]*href="([^"]+)"/g)].map((m) => m[1]))]
+/** The site's pictures the mail shows, the per-mail receipt apart. */
+const images = (page: string) =>
+  [...page.matchAll(/(?:src="|url\()https:\/\/www\.altidhjem\.dk\/([^")]+)/g)].map((m) => m[1]).filter((path) => !path.startsWith('m/receipt/'))
+const receipts = (page: string) => [...page.matchAll(/src="(https:\/\/www\.altidhjem\.dk\/m\/receipt\/[^"]+)"/g)].map((m) => m[1])
 
 const TERMS =
   'Tilbuddet gælder nye kunder hos Altid Energi, der tilmelder sig via Altid Hjem senest 31. december 2026 kl. 23.59. ' +
@@ -61,6 +62,10 @@ const AD_SOURCE =
   'Beregnet på tillæg, gebyrer og abonnement ved 4.000 kWh om året på selskabets billigste variable elaftale. ' +
   'Altid Energi: fra 18 kr. om måneden. Selve elprisen er ikke med.'
 const SAVING_BUTTON = 'Se din personlige besparelse i appen'
+const DEADLINE = {
+  ed1: 'Tilmeld jer senest 31. december. Derefter er det 1 gratis måned igen.',
+  ed2: '31. december kl. 23.59. Så slutter tilbuddet. Derefter er det 1 gratis måned igen.',
+}
 /** Figma's old example household and its "Eksempel" marks, and a subscription price but "fra 18 kr.". */
 const STALE = /Norlys|FlexEl|Sofie|Eksempel|et eksempel|(?<!fra )18 kr\./
 
@@ -74,8 +79,8 @@ describe('the Altid Energi December mails', () => {
 
   // Risk: a name used in the template that the API does not send (Resend refuses the mail, or it
   // shows a raw placeholder), or one the API sends that the template does not declare.
-  it.each(ALIASES)('%s uses and declares exactly what the API sends', async (alias) => {
-    const { template, html: page } = await html(alias)
+  it.each(ALIASES)('%s uses and declares exactly what the API sends', (alias) => {
+    const { template, html: page } = html(alias)
 
     expect([...placeholders(page)].sort()).toEqual([...API_SENDS[alias]].sort())
     expect(template.variables.map((v) => v.key).sort()).toEqual([...API_SENDS[alias]].sort())
@@ -83,8 +88,8 @@ describe('the Altid Energi December mails', () => {
 
   // Figma section G, word for word, and the subject and preheader from its notes: what differs
   // between the two mails. Risk: copy that drifts from what Werner signed off on.
-  it.each(AD)('%s says what Figma says for its mail', async (alias) => {
-    const { template, html: page } = await html(alias)
+  it.each(AD)('%s says what Figma says for its mail', (alias) => {
+    const { template, html: page } = html(alias)
     const ed1 = MAIL_OF[alias] === 'ed1'
 
     expect(template.subject).toBe(ed1 ? 'Vi har en tidlig julegave til jer' : 'Gaven udløber i morgen')
@@ -93,18 +98,18 @@ describe('the Altid Energi December mails', () => {
           '3 måneders gratis elabonnement. Tilmeld jer senest 31. december.',
           'I får 3 måneders gratis elabonnement hos Altid Energi, når I tilmelder jer i Altid Hjem senest 31. december.',
           'I får strøm til indkøbspris uden tillæg og gebyrer.',
-          'Tilmeld jer senest 31. december Derefter er det 1 gratis måned igen.',
+          DEADLINE.ed1,
         ]
       : [
           'Tilmeld jer senest 31. december kl. 23.59.',
           'Tilmeld jer Altid Energi i Altid Hjem senest i morgen, så får I 3 måneders gratis elabonnement.',
-          '31. december kl. 23.59 Så slutter tilbuddet. Derefter er det 1 gratis måned igen.',
+          DEADLINE.ed2,
         ]) expect(text(page), line).toContain(line)
   })
 
   // The lines every mail shares, checked once; the link test below shows every mail has them.
-  it('says what Figma says in the lines every mail shares', async () => {
-    const seen = text((await html('energi-december-gift')).html)
+  it('says what Figma says in the lines every mail shares', () => {
+    const seen = text(html('energi-december-gift').html)
 
     for (const line of [
       'Hej {{{first_name}}},',
@@ -119,65 +124,57 @@ describe('the Altid Energi December mails', () => {
     ]) expect(seen, line).toContain(line)
   })
 
-  // Variant B, sent to everyone: the ad's claim with its source right under it, as the mail's own
-  // block and not the ad's picture, and no bill of anyone's. Risks: a receipt with empty numbers to
-  // every member, the ad's claim without its source, or the ad (and its AI line) back in the mail.
-  it.each(AD)('%s shows the ad\'s comparison as its own block with the source, and no bill', async (alias) => {
-    const { html: page } = await html(alias)
+  // The ad's comparison, sent to a member the API has no typical receipt for: the claim with its
+  // source right under it, and no bill of anyone's. Risks: a receipt with empty numbers, the ad's
+  // claim without its source, or the ad (and its AI line) back in the mail.
+  it.each(AD)('%s shows the ad\'s comparison with the source, and no bill', (alias) => {
+    const page = html(alias).html
     const seen = text(page)
-    const mail = MAIL_OF[alias]
 
-    expect(seen).toContain(`${AD_CLAIM} ${AD_SOURCE} ${mail === 'ed1' ? 'Tilmeld jer senest 31. december' : '31. december kl. 23.59'}`)
-    // The small print is the terms alone: the ad's claim and source moved up into the block.
+    expect(seen).toContain(`${AD_CLAIM} ${AD_SOURCE} ${DEADLINE[MAIL_OF[alias]]}`)
+    // The small print is the terms alone: the ad's claim and source are in the block.
     expect(seen.split(TERMS)[1].trimStart()).toMatch(/^Mange hilsner/)
-    expect(images(page).sort()).toEqual(
-      [`email/energi/${mail === 'ed1' ? 'gift' : 'gift-ends'}-header-desk.png`, `email/energi/${mail === 'ed1' ? 'gift' : 'gift-ends'}-header-mob.png`, `email/energi/${mail}-qr.png`, 'email/energi/app-icon.png'].sort(),
-    )
-    for (const line of ['Samme strøm', 'I sparer', 'PR. ÅR', 'Bonus', 'Regningen', 'regning', SAVING_BUTTON, 'AI']) expect(seen, line).not.toContain(line)
+    expect(receipts(page)).toEqual([])
+    for (const line of ['Samme strøm', 'I sparer', 'Regningen', 'regning', SAVING_BUTTON, 'AI']) expect(seen, line).not.toContain(line)
     expect(seen).not.toMatch(STALE)
   })
 
-  // Variant A: the member's own bill, filled in by the API, as the app prints it, the free months as
-  // its last row, and the button to the saving in the app right under it. Risks: the ad's claim on a
-  // member's own numbers, a bill line that names no company, the free months back as a "bonus" band
-  // with an amount, or the button missing or moved off the bill.
-  it.each(OWN)('%s shows the member\'s own bill, and not the ad', async (alias) => {
-    const { html: page } = await html(alias)
+  // The member's own bill: the receipt drawn from this mail's token, desktop and phone, the button
+  // to the saving in the app under it, and the small print naming where the numbers come from.
+  // Risks: a receipt picture of someone else's token or none, the ad's claim on a member's own
+  // numbers, or the button missing or moved off the bill.
+  it.each(OWN)('%s shows the member\'s own bill, and not the ad', (alias) => {
+    const page = html(alias).html
     const seen = text(page)
 
-    for (const line of [
-      'Samme strøm, lavere pris',
-      'Sådan ser jeres egen regning ud hos {{{company}}}. Se hele regningen i appen.',
-      'PR. ÅR{{{company}}} Altid Energi',
-      'Tillæg til spotpris{{{markup_company}}} kr.0 kr.',
-      'Abonnement{{{subscription_company}}} kr.{{{subscription_altid}}} kr.',
-      'Strømmensamme pris',
-      'I alt {{{times_dearer}}}x dyrere{{{total_company}}} kr.{{{total_altid}}} kr.',
-      // The free months are the bill's last row, the same for everyone, with no amount filled in.
-      `I sparer ca.{{{yearly}}} kr. om året + 3 måneders gratis elabonnementDerefter fra 18 kr./md. efter forbrug ${SAVING_BUTTON} ${MAIL_OF[alias] === 'ed1' ? 'Tilmeld jer senest 31. december' : '31. december kl. 23.59'}`,
-      `${TERMS} Regningen er regnet ud fra jeres betalinger til {{{company}}} og priser fra Strømligning.`,
-    ]) expect(seen, line).toContain(line)
+    expect(receipts(page)).toEqual([
+      'https://www.altidhjem.dk/m/receipt/{{{receipt}}}/desk.png',
+      'https://www.altidhjem.dk/m/receipt/{{{receipt}}}/mob.png',
+    ])
+    const bill = 'Samme strøm, lavere pris. Sådan ser jeres egen regning ud hos {{{company}}}. Se hele regningen i appen.'
+    expect(seen).toContain(`${bill} ${bill} ${SAVING_BUTTON} ${SAVING_BUTTON} ${DEADLINE[MAIL_OF[alias]]}`)
+    expect(images(page).filter((path) => path.includes('saving_'))).toEqual(['email/energi/december/v2/saving_own_desk.png', 'email/energi/december/v2/saving_own_mob.png'])
+    expect(seen).toContain(`${TERMS} Regningen er regnet ud fra jeres betalinger til {{{company}}} og priser fra Strømligning.`)
     for (const line of ['Hvert andet elselskab', 'Billedet er lavet med AI', '450']) expect(seen, line).not.toContain(line)
     expect(seen).not.toMatch(STALE)
     expect(page, 'the word bonus, seen or as a variable').not.toMatch(/bonus/i)
   })
 
-  // Variant B: the typical receipt of five companies as Bliv kunde shows it without a yes, its
-  // saving labelled "Typisk", the companies and the use named in the small print, and a button to
-  // the member's own saving in the app. Risks: the typical numbers sold as "jeres egen regning", the
-  // small print without what the average is of, or the button missing.
-  it.each(TYPICAL_RECEIPT)('%s shows the typical receipt, never as the member\'s own bill', async (alias) => {
-    const { html: page } = await html(alias)
+  // The typical receipt of five companies, as Bliv kunde shows it without a yes, the companies and
+  // the use named in the small print, and a button to the member's own saving in the app. Risks:
+  // the typical numbers sold as "jeres egen regning", the small print without what the average is
+  // of, or the button missing.
+  it.each(TYPICAL_RECEIPT)('%s shows the typical receipt, never as the member\'s own bill', (alias) => {
+    const page = html(alias).html
     const seen = text(page)
 
-    for (const line of [
-      'Samme strøm, lavere pris',
-      'Sådan ser regningen typisk ud for et hus.',
-      'PR. ÅR{{{company}}} Altid Energi',
-      'I alt {{{times_dearer}}}x dyrere{{{total_company}}} kr.{{{total_altid}}} kr.',
-      `Typisk sparer I ca.{{{yearly}}} kr. om året + 3 måneders gratis elabonnementDerefter fra 18 kr./md. efter forbrug Se jeres egen besparelse i appen ${MAIL_OF[alias] === 'ed1' ? 'Tilmeld jer senest 31. december' : '31. december kl. 23.59'}`,
-      `${TERMS} Gennemsnit af {{{companies}}} for et hus, ca. {{{kwh}}} kWh om året, med priser fra Strømligning i jeres prisområde.`,
-    ]) expect(seen, line).toContain(line)
+    expect(receipts(page)).toHaveLength(2)
+    const bill = 'Samme strøm, lavere pris. Sådan ser regningen typisk ud for et hus.'
+    const button = 'Se jeres egen besparelse i appen'
+    expect(seen).toContain(`${bill} ${bill} ${button} ${button} ${DEADLINE[MAIL_OF[alias]]}`)
+    // Figma draws only the own bill's button: the typical one is its copy with its own words.
+    expect(images(page).filter((path) => path.includes('saving_'))).toEqual(['email/energi/december/v2/saving_typical_desk.png', 'email/energi/december/v2/saving_typical_mob.png'])
+    expect(seen).toContain(`${TERMS} Gennemsnit af {{{companies}}} for et hus, ca. {{{kwh}}} kWh om året, med priser fra Strømligning i jeres prisområde.`)
     for (const line of ['jeres egen regning', 'jeres betalinger', SAVING_BUTTON, 'Hvert andet elselskab', '450']) expect(seen, line).not.toContain(line)
     expect(seen).not.toMatch(STALE)
   })
@@ -185,10 +182,10 @@ describe('the Altid Energi December mails', () => {
   // Every mail's Afmeld is the member's own link from the API, and every other link is a counted
   // /m link of that mail or one of our fixed pages; the own bill's saving button is its own link.
   // Risk: an Afmeld to nowhere, or a QR or button counted as an unknown link.
-  it('links Afmeld to the member\'s own unsubscribe link, and the rest to counted links of the mail', async () => {
+  it('links Afmeld to the member\'s own unsubscribe link, and the rest to counted links of the mail', () => {
     for (const alias of ALIASES) {
       const mail = MAIL_OF[alias]
-      const links = hrefs((await html(alias)).html)
+      const links = hrefs(html(alias).html)
 
       expect(links.filter((h) => h === '{{{unsubscribe_url}}}')).toHaveLength(1)
       const counted = links.filter((h) => h.startsWith('https://www.altidhjem.dk/m/'))
@@ -205,10 +202,27 @@ describe('the Altid Energi December mails', () => {
     }
   })
 
+  // Gmail's dark mode recolours HTML but never a picture (Notion, "Sådan designer vi mails"). Risk: a
+  // designed block coded in HTML with a colour of its own, which turns dark in Gmail (the blue and
+  // yellow blocks did, 14 Dec 2026). Only h1b's own page and footer may carry a colour.
+  it.each(ALIASES)('%s draws every block as a picture', (alias) => {
+    const page = html(alias).html
+    const body = page.slice(page.indexOf('<body'))
+
+    expect([...body.matchAll(/background-color:[^;"]+|bgcolor="[^"]+"|border-radius:[^;"]+/g)].map((m) => m[0])).toEqual([
+      'bgcolor="#FDFAF4"',
+      'background-color:#FDFAF4',
+      'bgcolor="#FDFAF4"',
+      'background-color:#FDFAF4',
+      'border-radius:32px 32px 0 0',
+      'bgcolor="#163223"',
+    ])
+  })
+
   // Risk: an image the mail points at that was never put on the site.
-  it('only shows images that are on the site', async () => {
+  it('only shows images that are on the site', () => {
     for (const alias of ALIASES) {
-      const shown = images((await html(alias)).html)
+      const shown = images(html(alias).html)
 
       expect(shown.length).toBeGreaterThan(0)
       for (const image of shown) expect(existsSync(join(process.cwd(), 'public', image)), image).toBe(true)
