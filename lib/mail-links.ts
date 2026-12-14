@@ -58,9 +58,10 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // personlige besparelse i appen" button (saving). All go to the store of the phone, where the
 // member, who has the app, can open it. Counted as energi-december.
 // ed3 is the in-app Altid Energi sign-up's mail (ALT-2502, sent by the Hjem API from the templates
-// in emails/energi/): the receipt "Tak for din tilmelding" (both its variants). It has the header
+// in emails/energi/): the receipt "Tak for din tilmelding" (all four variants). It has the header
 // picture (header), its button (open: "Se din tilmelding") and the desktop QR code (qr), which Figma
-// names /m/ed3/qr. All go to the store of the phone. Counted as energi-signup.
+// names /m/ed3/qr. All go to the store of the phone. Counted as energi-signup. The -nps variants'
+// numbers go straight to /anbefal/<n>?t=<token> as n1's do, never through /m/.
 export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1', 'vm1', 'ed1', 'ed2', 'ed3'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
 
