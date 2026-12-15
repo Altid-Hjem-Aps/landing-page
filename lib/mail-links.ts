@@ -136,12 +136,15 @@ const FORSIKRINGSTJEK_LINKS: Readonly<Record<string, LinkOverride>> = {
   tryg: { kind: 'phone' },
 }
 
-/** The Altid Energi December mails' buttons (open, saving) and desktop QR code (qr). One object, so
- * ed1 and ed2 never drift apart. */
+/** The Altid Energi December mails' buttons (open, saving), desktop QR code (qr), and, since every
+ * picture in them is a link (15 Dec 2026), the bill (bill) and the deadline block (deadline). One
+ * object, so ed1, ed2 and ed9 never drift apart. */
 const ENERGI_DECEMBER_LINKS: Readonly<Record<string, LinkOverride>> = {
   open: { kind: 'phone' },
   saving: { kind: 'phone' },
   qr: { kind: 'phone' },
+  bill: { kind: 'phone' },
+  deadline: { kind: 'phone' },
 }
 
 /** The Altid Energi sign-up mail's button (open) and desktop QR code (qr). */

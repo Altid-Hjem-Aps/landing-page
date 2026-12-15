@@ -1,6 +1,9 @@
 // @vitest-environment node
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { GET } from '@/app/m/receipt/[token]/[file]/route'
+import { logoFilesOf } from '@/app/m/receipt/picture'
 
 // The receipt picture of the December mails (/m/receipt/<token>/desk.png and mob.png for mail 1,
 // ny-desk.png and ny-mob.png for mail 9): the route reads the mail's receipt from the Hjem API by
@@ -110,6 +113,14 @@ describe('/m/receipt/<token>/<file>', () => {
     const res = await get(TOKEN, 'desk.png')
     expect(res.status).toBe(404)
     expect(res.headers.get('cache-control')).toBe('no-store')
+  })
+
+  // Risk: a company in the API's average drawn without its logo, so the row shows fewer than the
+  // five companies the receipt names (Modstrøm and Vindstød were missing, 15 Dec 2026).
+  it('draws a logo for each of the five companies the API averages', () => {
+    const files = logoFilesOf('Modstrøm, EWII, Norlys, Andel Energi og Vindstød')
+    expect(files).toHaveLength(5)
+    for (const file of files) expect(existsSync(join(process.cwd(), 'public/email/energi', file)), file).toBe(true)
   })
 
   it('fails when the API fails or breaks the contract, never drawing a wrong receipt', async () => {

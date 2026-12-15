@@ -85,12 +85,14 @@ const pictures = () => (assets ??= { gift: asset('receipt-gift.png'), emblem: as
 
 /** Figma's logos of the companies the typical receipt averages (14455:11441), exported at 4x
  * (79 by 24: at 2x, 40 by 12, the small letters blur together), by the name
- * the Hjem API gives the company. Figma has none for Modstrøm and Vindstød, so the row shows the
- * logos it has; NRGi and Energi Fyn, Figma's other examples, are never in the API's average. */
+ * the Hjem API gives the company. Figma has none for Modstrøm and Vindstød: theirs are Strømligning's
+ * (stromligning.dk/logo), fitted to the same 79 by 24. */
 const LOGO_FILES: Readonly<Record<string, string>> = {
   'andel energi': 'receipt-logos/andel-energi.png',
   norlys: 'receipt-logos/norlys.png',
   ewii: 'receipt-logos/ewii.png',
+  modstrøm: 'receipt-logos/modstrom.png',
+  vindstød: 'receipt-logos/vindstod.png',
 }
 const logos = new Map<string, string>()
 function logoOf(file: string): string {
@@ -116,6 +118,10 @@ function flag(values: Values, key: string, on: string, off: string): boolean {
 
 /** The companies of "A, B, C, D og E" (or one name alone), as the API writes them. */
 const companiesOf = (list: string) => list.split(/, | og /)
+
+/** The logo files of the companies the API names ("Modstrøm, EWII, ... og Vindstød"), in its order;
+ * a company with no logo here gets no circle. */
+export const logoFilesOf = (companies: string) => companiesOf(companies).flatMap((name) => LOGO_FILES[name.toLowerCase()] ?? [])
 
 type Row = { label: string; company: string; struck: boolean; altid: string }
 
@@ -163,7 +169,7 @@ function parse(mail: Mail, bill: Bill, values: Values): Parsed {
     company: need(values, 'company'),
     logos:
       bill === 'typical'
-        ? companiesOf(need(values, 'companies')).flatMap((name) => LOGO_FILES[name.toLowerCase()] ?? [])
+        ? logoFilesOf(need(values, 'companies'))
         : [],
     rows: rowsOf(values),
     totalCompany: need(values, 'total_company'),

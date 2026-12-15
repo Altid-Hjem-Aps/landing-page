@@ -1,0 +1,22 @@
+{
+  "header_ed1_desk": {
+    "file": "header_ed1_desk.gif",
+    "w": 1200,
+    "h": 1034
+  },
+  "header_ed1_mob": {
+    "file": "header_ed1_mob.gif",
+    "w": 780,
+    "h": 680
+  },
+  "header_ed9_desk": {
+    "file": "header_ed9_desk.gif",
+    "w": 1200,
+    "h": 1020
+  },
+  "header_ed9_mob": {
+    "file": "header_ed9_mob.gif",
+    "w": 780,
+    "h": 663
+  }
+}
