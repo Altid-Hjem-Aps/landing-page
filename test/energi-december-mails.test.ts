@@ -196,7 +196,7 @@ describe('the Altid Energi December mails', () => {
     const bill = 'Samme strøm, lavere pris. Her ses et gennemsnit af 5 elselskaber i dit område. Slå spareforslag til i appen, og se din egen besparelse i appen.'
     const button = 'Se din besparelse i appen'
     expect(seen).toContain(`${bill} ${bill} ${button} ${button} ${DEADLINE[mail]}`)
-    expect(seen).toContain(`${TERMS} Gennemsnit af {{{companies}}} for et hus, ca. {{{kwh}}} kWh om året, med priser fra Strømligning i dit prisområde.`)
+    expect(seen).toContain(`${TERMS} *Gennemsnit af {{{companies}}} for et hus, ca. {{{kwh}}} kWh om året, med priser fra Strømligning i dit prisområde.`)
     for (const line of ['din egen regning', 'dine betalinger', AD_CLAIM]) expect(seen, line).not.toContain(line)
   })
 

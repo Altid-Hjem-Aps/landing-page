@@ -299,7 +299,7 @@ function Receipt({ r, k, tilt }: { r: Parsed; k: number; tilt: number }) {
         PR. ÅR
       </Text>
       <Text {...t} center={r.bill === 'typical' ? 117.67 : 117.17} top={36.5} size={7.33} lh={10} weight={700} color={INK}>
-        {r.company}
+        {r.bill === 'typical' ? `${r.company}*` : r.company}
       </Text>
       <img alt="" src={emblem} width={u(17.3)} height={u(17.3)} style={{ position: 'absolute', left: u(189), top: u(15.6) }} />
       <Text {...t} right={207} top={36.5} size={7.33} lh={10} weight={700} color={INK}>

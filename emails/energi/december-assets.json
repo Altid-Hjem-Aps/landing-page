@@ -100,9 +100,9 @@
     "h": 1020
   },
   "header_ed8_mob": {
-    "file": "header_ed8_mob.png",
+    "file": "header_ed8_mob_2.png",
     "w": 780,
-    "h": 663
+    "h": 664
   },
   "open_ed8_desk": {
     "file": "open_ed8_desk.png",
@@ -130,12 +130,12 @@
     "h": 1080
   },
   "switch_ed8_desk": {
-    "file": "switch_ed8_desk.png",
+    "file": "switch_ed8_desk_2.png",
     "w": 1072,
     "h": 680
   },
   "switch_ed8_mob": {
-    "file": "switch_ed8_mob.png",
+    "file": "switch_ed8_mob_2.png",
     "w": 716,
     "h": 976
   },
