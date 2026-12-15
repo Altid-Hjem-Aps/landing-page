@@ -5,7 +5,7 @@
 
 Satori, which draws the picture, takes only static fonts. Figma sets DM Sans's optical size to the
 text's size, so every size the receipt prints gets its own static instance: DM Sans at
-(weight, optical size), and Onest Regular. Each is cut to Latin-1, which holds Danish and the
+(weight, optical size), and Onest Regular and Medium (the button in mail 9's own bill). Each is cut to Latin-1, which holds Danish and the
 companies' names. DMSANS_VARIABLE_TTF: Google Fonts' DM Sans variable font (opsz, wght).
 ONEST_LATIN_WOFF2: the Latin file next/font fetches for Onest (variable, wght).
 The instances are the ones app/m/receipt/fonts.ts names; it refuses to draw with any other.
@@ -41,6 +41,7 @@ for face in SPEC['dmSans']:
     instancer.instantiateVariableFont(font, {'wght': face['weight'], 'opsz': face['opsz']}, inplace=True)
     cut(font, os.path.join(OUT, face['file']))
 
-font = TTFont(ONEST)
-instancer.instantiateVariableFont(font, {'wght': 400}, inplace=True)
-cut(font, os.path.join(OUT, SPEC['onest']['file']))
+for key in ('onest', 'onestMedium'):
+    font = TTFont(ONEST)
+    instancer.instantiateVariableFont(font, {'wght': SPEC[key]['weight']}, inplace=True)
+    cut(font, os.path.join(OUT, SPEC[key]['file']))

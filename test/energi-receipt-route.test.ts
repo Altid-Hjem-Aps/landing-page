@@ -2,10 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
 import { GET } from '@/app/m/receipt/[token]/[file]/route'
 
-// The receipt picture of the December gift mails (/m/receipt/<token>/desk.png and mob.png): the
-// route reads the mail's receipt from the Hjem API by its token and draws it. Risks: a token or
-// file name the mail never sends reaching the API, a token the API does not know drawing anything,
-// an API failure passed off as a picture, or the picture cached so a fix never reaches a mail.
+// The receipt picture of the December mails (/m/receipt/<token>/desk.png and mob.png for mail 1,
+// ny-desk.png and ny-mob.png for mail 9): the route reads the mail's receipt from the Hjem API by
+// its token and draws it. Risks: a token or file name the mail never sends reaching the API, a
+// token the API does not know drawing anything, an API failure passed off as a picture, the picture
+// cached so a fix never reaches a mail, mail 9 drawn as mail 1, and a long company name on the
+// phone running into the receipt.
 
 const TOKEN = 'k3Zb9QxWq0sT2vYn8LmR4pJc6HdF1gAe5uIo7yKtXwE'
 const API = 'https://api.example.test'
@@ -18,6 +20,15 @@ const VALUES = {
   subscription_company: '348', subscription_strike: 'line-through', subscription_altid: '216',
   green_display: 'none', administration_display: 'table-row', administration_company: '49',
   total_company: '817', total_altid: '216', times_dearer: '3,8', yearly: '601',
+}
+
+const TYPICAL = {
+  ...VALUES,
+  company: '5 elselskaber i snit',
+  companies: 'Modstrøm, EWII, Norlys, Andel Energi og Vindstød',
+  kwh: '4.000',
+  administration_display: 'none',
+  green_display: 'table-row', green_company: '120',
 }
 
 const get = (token: string, file: string) =>
@@ -55,8 +66,8 @@ describe('/m/receipt/<token>/<file>', () => {
     expect(desk.status).toBe(200)
     expect(desk.headers.get('content-type')).toBe('image/png')
     expect(desk.headers.get('cache-control')).toContain('immutable')
-    // One optional row (Administration) makes the paper one row taller than Figma's 404.1.
-    expect(await sizeOf(desk)).toEqual({ width: 1072, height: Math.round((404.1 + 23.333) * 2) })
+    // One optional row (Administration) makes the block one row taller than Figma's 404.05.
+    expect(await sizeOf(desk)).toEqual({ width: 1072, height: Math.round((404.05 + 23.333) * 2) })
 
     const [url, init] = api.mock.calls[0]
     expect(url).toBe(`${API}/api/EnergiCampaign/receipt`)
@@ -67,8 +78,26 @@ describe('/m/receipt/<token>/<file>', () => {
     expect((await sizeOf(mob)).width).toBe(716)
   })
 
+  it('draws mail 9 as its own block, not mail 1', async () => {
+    api.mockImplementation(async () => Response.json({ bill: 'own', values: VALUES }))
+    const png = async (file: string) => Buffer.from(await (await get(TOKEN, file)).arrayBuffer())
+
+    const [giftDesk, newYearDesk, newYearMob] = await Promise.all(['desk.png', 'ny-desk.png', 'ny-mob.png'].map(png))
+    expect(newYearDesk.equals(giftDesk)).toBe(false)
+    expect(newYearMob.readUInt32BE(16)).toBe(716)
+  })
+
+  it("grows the phone's block by a line when the text wraps to one more", async () => {
+    const mobHeight = async (company: string) => {
+      api.mockResolvedValueOnce(Response.json({ bill: 'own', values: { ...VALUES, company } }))
+      return (await sizeOf(await get(TOKEN, 'mob.png'))).height
+    }
+    // "Energi Danmark", the longest company the API names, takes the text to a third line.
+    expect((await mobHeight('Energi Danmark')) - (await mobHeight('Norlys'))).toBe(22 * 2)
+  })
+
   it('answers 404 without asking the API for a file or token the mail never sends', async () => {
-    for (const [token, file] of [[TOKEN, 'desk.jpg'], [TOKEN, 'index.png'], ['short', 'desk.png'], [`${TOKEN}=`, 'mob.png']]) {
+    for (const [token, file] of [[TOKEN, 'desk.jpg'], [TOKEN, 'index.png'], [TOKEN, 'constructor'], ['short', 'desk.png'], [`${TOKEN}=`, 'mob.png']]) {
       const res = await get(token, file)
       expect(res.status, `${token}/${file}`).toBe(404)
       expect(res.headers.get('cache-control')).toBe('no-store')
@@ -93,5 +122,10 @@ describe('/m/receipt/<token>/<file>', () => {
     const noSaving = Object.fromEntries(Object.entries(VALUES).filter(([key]) => key !== 'yearly'))
     api.mockResolvedValueOnce(Response.json({ bill: 'own', values: noSaving }))
     await expect(get(TOKEN, 'desk.png')).rejects.toThrow('no yearly')
+
+    // The typical receipt's logos are its companies'.
+    const noCompanies = Object.fromEntries(Object.entries(TYPICAL).filter(([key]) => key !== 'companies'))
+    api.mockResolvedValueOnce(Response.json({ bill: 'typical', values: noCompanies }))
+    await expect(get(TOKEN, 'ny-mob.png')).rejects.toThrow('no companies')
   })
 })

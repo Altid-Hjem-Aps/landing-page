@@ -4,9 +4,10 @@ import spec from './fonts.json'
 
 // The receipt picture's fonts (scripts/build-receipt-fonts.py): static DM Sans instances, one per
 // weight and optical size, since Figma sets DM Sans's optical size to the text's size and Satori
-// draws only static fonts, and Onest Regular.
+// draws only static fonts, and Onest Regular and Medium.
 
 export type Weight = 400 | 700
+type OnestWeight = 400 | 500
 
 const DIR = path.join(process.cwd(), 'app/m/receipt/fonts')
 
@@ -26,12 +27,18 @@ export function dmSans(weight: Weight, size: number): string {
 }
 
 export const ONEST = 'onest-400'
+export const ONEST_MEDIUM = 'onest-500'
 
-type Font = { name: string; data: Buffer; weight: Weight; style: 'normal' }
+type Font = { name: string; data: Buffer; weight: Weight | OnestWeight; style: 'normal' }
 
 function weightOf(n: number): Weight {
-  if (n !== 400 && n !== 700) throw new Error(`receipt: fonts.json has weight ${n}, only 400 and 700 are drawn`)
+  if (n !== 400 && n !== 700) throw new Error(`receipt: fonts.json has DM Sans weight ${n}, only 400 and 700 are drawn`)
   return n
+}
+
+function onestWeightOf(n: number, want: OnestWeight): OnestWeight {
+  if (n !== want) throw new Error(`receipt: fonts.json has Onest weight ${n} where ${want} is drawn`)
+  return want
 }
 
 let loaded: Promise<Font[]> | undefined
@@ -45,7 +52,13 @@ export function receiptFonts(): Promise<Font[]> {
       weight: weightOf(f.weight),
       style: 'normal' as const,
     })),
-    readFile(path.join(DIR, spec.onest.file)).then((data) => ({ name: ONEST, data, weight: weightOf(spec.onest.weight), style: 'normal' as const })),
+    readFile(path.join(DIR, spec.onest.file)).then((data) => ({ name: ONEST, data, weight: onestWeightOf(spec.onest.weight, 400), style: 'normal' as const })),
+    readFile(path.join(DIR, spec.onestMedium.file)).then((data) => ({
+      name: ONEST_MEDIUM,
+      data,
+      weight: onestWeightOf(spec.onestMedium.weight, 500),
+      style: 'normal' as const,
+    })),
   ]).catch((error: unknown) => {
     loaded = undefined
     throw error
