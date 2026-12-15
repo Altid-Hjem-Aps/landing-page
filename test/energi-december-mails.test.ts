@@ -63,11 +63,12 @@ const AD_SOURCE =
   'Altid Energi: fra 18 kr. om måneden. Selve elprisen er ikke med.'
 const SAVING_BUTTON = 'Se din personlige besparelse i appen'
 const DEADLINE = {
-  ed1: 'Tilmeld jer senest 31. december. Derefter er det 1 gratis måned igen.',
-  ed2: '31. december kl. 23.59. Så slutter tilbuddet. Derefter er det 1 gratis måned igen.',
+  ed1: 'Tilmeld jer senest 31. december.',
+  ed2: '31. december kl. 23.59. Så slutter tilbuddet.',
 }
-/** Figma's old example household and its "Eksempel" marks, and a subscription price but "fra 18 kr.". */
-const STALE = /Norlys|FlexEl|Sofie|Eksempel|et eksempel|(?<!fra )18 kr\./
+/** Figma's old example household and its "Eksempel" marks, a subscription price but "fra 18 kr.", and
+ * the 1 free month after the deadline, which the deadline block no longer promises. */
+const STALE = /Norlys|FlexEl|Sofie|Eksempel|et eksempel|(?<!fra )18 kr\.|gratis måned igen/
 
 describe('the Altid Energi December mails', () => {
   // Risk: Resend refuses to create a template whose name is longer than 50 characters, and the

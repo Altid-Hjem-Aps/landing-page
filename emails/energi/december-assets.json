@@ -24,16 +24,6 @@
     "w": 1072,
     "h": 104
   },
-  "deadline_ed1_desk": {
-    "file": "deadline_ed1_desk.png",
-    "w": 1072,
-    "h": 220
-  },
-  "deadline_ed2_desk": {
-    "file": "deadline_ed2_desk.png",
-    "w": 1072,
-    "h": 220
-  },
   "compare_desk": {
     "file": "compare_desk.png",
     "w": 1072,
@@ -54,19 +44,29 @@
     "w": 716,
     "h": 104
   },
-  "deadline_ed1_mob": {
-    "file": "deadline_ed1_mob.png",
-    "w": 716,
-    "h": 272
-  },
-  "deadline_ed2_mob": {
-    "file": "deadline_ed2_mob.png",
-    "w": 716,
-    "h": 264
-  },
   "compare_mob": {
     "file": "compare_mob.png",
     "w": 716,
     "h": 576
+  },
+  "deadline_ed1_desk_v3": {
+    "file": "deadline_ed1_desk_v3.png",
+    "w": 1072,
+    "h": 160
+  },
+  "deadline_ed2_desk_v3": {
+    "file": "deadline_ed2_desk_v3.png",
+    "w": 1072,
+    "h": 220
+  },
+  "deadline_ed1_mob_v3": {
+    "file": "deadline_ed1_mob_v3.png",
+    "w": 716,
+    "h": 212
+  },
+  "deadline_ed2_mob_v3": {
+    "file": "deadline_ed2_mob_v3.png",
+    "w": 716,
+    "h": 220
   }
 }

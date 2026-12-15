@@ -37,14 +37,14 @@ const MAILS: Record<Mail, { title: string; preheader: string; header: string; in
       'I får 3 måneders gratis elabonnement hos Altid Energi, når I tilmelder jer i Altid Hjem senest 31. december.',
       'I får strøm til indkøbspris uden tillæg og gebyrer.',
     ],
-    deadline: 'Tilmeld jer senest 31. december. Derefter er det 1 gratis måned igen.',
+    deadline: 'Tilmeld jer senest 31. december.',
   },
   ed2: {
     title: 'Gaven udløber i morgen',
     preheader: 'Tilmeld jer senest 31. december kl. 23.59.',
     header: 'gift-ends-header',
     intro: ['Tilmeld jer Altid Energi i Altid Hjem senest i morgen, så får I 3 måneders gratis elabonnement.'],
-    deadline: '31. december kl. 23.59. Så slutter tilbuddet. Derefter er det 1 gratis måned igen.',
+    deadline: '31. december kl. 23.59. Så slutter tilbuddet.',
   },
 }
 
@@ -98,8 +98,8 @@ const SAVING = {
   typical: { desk: assets.saving_typical_desk, mob: assets.saving_typical_mob },
 }
 const DEADLINE = {
-  ed1: { desk: assets.deadline_ed1_desk, mob: assets.deadline_ed1_mob },
-  ed2: { desk: assets.deadline_ed2_desk, mob: assets.deadline_ed2_mob },
+  ed1: { desk: assets.deadline_ed1_desk_v3, mob: assets.deadline_ed1_mob_v3 },
+  ed2: { desk: assets.deadline_ed2_desk_v3, mob: assets.deadline_ed2_mob_v3 },
 }
 const QR = { ed1: assets.qr_ed1_desk, ed2: assets.qr_ed2_desk }
 
