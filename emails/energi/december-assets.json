@@ -95,14 +95,14 @@
     "h": 264
   },
   "header_ed8_desk": {
-    "file": "header_ed8_desk.png",
+    "file": "header_ed8_desk_2.png",
     "w": 1200,
     "h": 1020
   },
   "header_ed8_mob": {
-    "file": "header_ed8_mob_2.png",
+    "file": "header_ed8_mob_3.png",
     "w": 780,
-    "h": 664
+    "h": 663
   },
   "open_ed8_desk": {
     "file": "open_ed8_desk.png",
@@ -120,12 +120,12 @@
     "h": 714
   },
   "savings_ed8_desk": {
-    "file": "savings_ed8_desk.png",
+    "file": "savings_ed8_desk_2.png",
     "w": 1072,
     "h": 680
   },
   "savings_ed8_mob": {
-    "file": "savings_ed8_mob.png",
+    "file": "savings_ed8_mob_2.png",
     "w": 716,
     "h": 1080
   },

@@ -280,8 +280,8 @@ describe('the Altid Energi December mails', () => {
   // cannot recolour, so it disappears on its dark page (mail 8's end title, 15 Dec 2026).
   it('writes mail 8\'s end title as text, which dark mode recolours', () => {
     expect(html('energi-december-update-app').html).toContain('>Klar til at prøve det nye?</p>')
-    // Its pictures show an average bill and the free months: the terms and the example's source stand under them.
-    expect(html('energi-december-update-app').html).toContain('Billederne af appen er eksempler. Appens &quot;5 elselskaber i snit&quot; er et gennemsnit af Modstrøm')
+    // Its pictures show Østdanmark's average bill and the free months: the terms and the average's source stand under them.
+    expect(html('energi-december-update-app').html).toContain('*Gennemsnit af Modstrøm, EWII, Norlys, Andel Energi og Vindstød for et hus, ca. 5.000 kWh om året, med priser fra Strømligning i Østdanmark.')
     expect(html('energi-december-update-app').html).toContain('Elabonnementet koster 0 kr. de første 3 måneder')
   })
 
