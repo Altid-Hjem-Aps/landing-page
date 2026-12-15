@@ -157,6 +157,8 @@ type Parsed = {
   logos: string[]
   rows: Row[]
   totalCompany: string
+  /** A named area ("Østdanmark") for a fixed bill drawn for people whose area we don't know, such as the waiting list; members' bills are their own area's. */
+  area?: string
   totalAltid: string
   timesDearer: string
   yearly: string
@@ -176,6 +178,7 @@ function parse(mail: Mail, bill: Bill, values: Values): Parsed {
     totalAltid: need(values, 'total_altid'),
     timesDearer: need(values, 'times_dearer'),
     yearly: need(values, 'yearly'),
+    area: values.area,
   }
 }
 
@@ -466,7 +469,7 @@ const BODY: CSSProperties = { fontFamily: ONEST, fontWeight: 400, color: ON_BLUE
 /** The text beside or over the receipt, as Figma words it for the bill. */
 const bodyOf = (r: Parsed) =>
   r.bill === 'typical'
-    ? 'Her ses et gennemsnit af 5 elselskaber i dit område. Slå spareforslag til i appen, og se din egen besparelse i appen.'
+    ? `Her ses et gennemsnit af 5 elselskaber i ${r.area ?? 'dit område'}. Slå spareforslag til i appen, og se din egen besparelse i appen.`
     : `Sådan ser din egen regning ud hos ${r.company}. Se hele regningen i appen.`
 
 /** The app's "Spareforslag" switch, off, at Figma's `scale` of the desktop's (14455:11447, 224 by
