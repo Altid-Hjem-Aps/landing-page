@@ -108,7 +108,7 @@ const QR_ALT: Record<Mail, string> = {
 
 const RECEIPT_ALT: Record<'own' | 'typical', string> = {
   own: `Samme strøm, lavere pris. Sådan ser din egen regning ud hos ${v('company')}. Se hele regningen i appen.`,
-  typical: 'Samme strøm, lavere pris. Her ses et gennemsnit af 5 elselskaber i dit område. Slå spareforslag til i appen, og se din egen besparelse i appen.',
+  typical: 'Samme strøm, lavere pris. Slå spareforslag til i appen, og se, om du betaler for meget for den samme strøm.',
 }
 
 const SAVING_ALT: Record<'own' | 'typical', string> = {

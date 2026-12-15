@@ -193,7 +193,7 @@ describe('the Altid Energi December mails', () => {
     const mail = MAIL_OF[alias] as 'ed1' | 'ed9'
 
     expect(receipts(page)).toHaveLength(2)
-    const bill = 'Samme strøm, lavere pris. Her ses et gennemsnit af 5 elselskaber i dit område. Slå spareforslag til i appen, og se din egen besparelse i appen.'
+    const bill = 'Samme strøm, lavere pris. Slå spareforslag til i appen, og se, om du betaler for meget for den samme strøm.'
     const button = 'Se din besparelse i appen'
     expect(seen).toContain(`${bill} ${bill} ${button} ${button} ${DEADLINE[mail]}`)
     expect(seen).toContain(`${TERMS} *Gennemsnit af {{{companies}}} for et hus, ca. {{{kwh}}} kWh om året, med priser fra Strømligning i dit prisområde.`)
