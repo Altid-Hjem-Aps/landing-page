@@ -63,10 +63,14 @@ const GIFT_MAILS: Record<GiftMail, { subject: string; preheader: string; header:
 }
 
 const HEADER: Record<Mail, Pair> = {
-  // Mail 1's gift tips and mail 9's phones slide in: GIFs whose first frame is the still Figma
-  // header, the only frame Outlook on a computer shows (scripts/build-energi-header-gifs.py).
-  ed1: { desk: gifs.header_ed1_desk, mob: gifs.header_ed1_mob },
+  ed1: { desk: assets.header_ed1_desk, mob: assets.header_ed1_mob },
   ed8: { desk: assets.header_ed8_desk, mob: assets.header_ed8_mob },
+  ed9: { desk: assets.header_ed9_desk, mob: assets.header_ed9_mob },
+}
+/** Mail 1's gift tips in a loop and mail 9's phones slide up once (scripts/build-energi-header-gifs.py).
+ * Outlook on a computer shows only a GIF's first frame, so it gets the still header above. */
+const ANIMATED: Partial<Record<Mail, Pair>> = {
+  ed1: { desk: gifs.header_ed1_desk, mob: gifs.header_ed1_mob },
   ed9: { desk: gifs.header_ed9_desk, mob: gifs.header_ed9_mob },
 }
 const OPEN: Record<Mail, Pair> = {
@@ -158,11 +162,27 @@ function bill(mail: GiftMail, which: Bill) {
 
 const SMALL = `<p style="${FONT}font-size:13px;font-weight:400;line-height:1.5;color:#6F6A61;margin:0;text-align:center;">`
 
-const headerRow = (mail: Mail, alt: string) =>
-  `<tr><td style="padding:0;font-size:0;line-height:0;">${linked(
-    deskMob(img(IMG, HEADER[mail].desk, alt), img(IMG, HEADER[mail].mob, alt, false)),
-    link(mail, 'header'),
-  )}</td></tr>`
+/** A GIF has no soft edges, so its rounded bottom corners are jagged. A CSS rounding a little larger
+ * than the GIF's own corner (45 px on the computer, 28.5 px at 390 px wide, 31.4 px at 430) cuts
+ * them smooth (Notion, "Sådan designer vi mails"). */
+/** The GIFs' own folder: a test mail showed the first ones, and Gmail keeps a picture by its address. */
+const GIF_IMG = `${SITE}/email/energi/december/v4`
+const GIF_CORNER = { desk: 'border-radius:0 0 46px 46px;', mob: 'border-radius:0 0 32px 32px;' }
+
+function gif(p: Picture, alt: string, screen: 'desk' | 'mob') {
+  const maxW = screen === 'desk' ? `max-width:${p.w / 2}px;` : ''
+  return `<img src="${GIF_IMG}/${p.file}" alt="${escapeHtml(alt)}" width="${p.w / 2}" style="display:block;width:100%;${maxW}height:auto;border:0;${GIF_CORNER[screen]}" />`
+}
+
+function headerRow(mail: Mail, alt: string) {
+  const still = HEADER[mail]
+  const moving = ANIMATED[mail]
+  const desk = moving
+    ? `<!--[if mso]>${img(IMG, still.desk, alt)}<![endif]--><!--[if !mso]><!-->${gif(moving.desk, alt, 'desk')}<!--<![endif]-->`
+    : img(IMG, still.desk, alt)
+  const mob = moving ? gif(moving.mob, alt, 'mob') : img(IMG, still.mob, alt, false)
+  return `<tr><td style="padding:0;font-size:0;line-height:0;">${linked(deskMob(desk, mob), link(mail, 'header'))}</td></tr>`
+}
 
 /** The desktop QR code, which a phone's media query hides. */
 const qr = (mail: Mail, picture: Picture, space: string) =>
@@ -222,7 +242,7 @@ const FEATURES: { code: string; pair: Pair; alt: string }[] = [
   {
     code: 'expenses',
     pair: { desk: assets.expenses_ed8_desk, mob: assets.expenses_ed8_mob },
-    alt: 'Få pengene tilbage for dine udlæg. Har du lagt ud for vennerne? Økonomi samler dine udlæg og viser, hvem der mangler at betale dig tilbage.',
+    alt: 'Har du lagt ud for vennerne? Appen samler nu dine udlæg og viser, hvem der mangler at betale dig tilbage.',
   },
 ]
 

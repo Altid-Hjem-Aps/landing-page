@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it, expect } from 'vitest'
 import { ENERGI_DECEMBER_TEMPLATES } from '@/emails/energi/templates'
@@ -111,7 +111,7 @@ describe('the Altid Energi December mails', () => {
           'Opdater Altid Hjem',
           'Se din personlige besparelse i appen.',
           'Skift elselskab med et swipe.',
-          'Få pengene tilbage for dine udlæg.',
+          'Har du lagt ud for vennerne? Appen samler nu dine udlæg og viser, hvem der mangler at betale dig tilbage.',
           'Klar til at prøve det nye?',
         ],
         ed9: [
@@ -235,14 +235,35 @@ describe('the Altid Energi December mails', () => {
     const page = html(alias).html
     const body = page.slice(page.indexOf('<body'))
 
+    // The animated headers' CSS rounding is not a colour (see below).
+    const gifCorners = MAIL_OF[alias] === 'ed8' ? [] : ['border-radius:0 0 46px 46px', 'border-radius:0 0 32px 32px']
     expect([...body.matchAll(/background-color:[^;"]+|bgcolor="[^"]+"|border-radius:[^;"]+/g)].map((m) => m[0])).toEqual([
       'bgcolor="#FDFAF4"',
       'background-color:#FDFAF4',
       'bgcolor="#FDFAF4"',
       'background-color:#FDFAF4',
+      ...gifCorners,
       'border-radius:32px 32px 0 0',
       'bgcolor="#163223"',
     ])
+  })
+
+  // A GIF has no soft edges: its corners are jagged unless CSS rounds them (Notion, "Sådan designer
+  // vi mails"), and Outlook on a computer shows only frame 1, which in mail 9 has no phones. Risks:
+  // jagged corners, Outlook showing an empty header, the phones looping, the gift standing still.
+  it.each(['energi-december-gift', 'energi-december-new-year'] as Alias[])('%s rounds its GIF header and gives Outlook the still one', (alias) => {
+    const page = html(alias).html
+    const mail = MAIL_OF[alias]
+    expect(page).toContain(`<!--[if mso]><img src="https://www.altidhjem.dk/email/energi/december/v3/header_${mail}_desk.png"`)
+    expect(page).toMatch(new RegExp(`header_${mail}_desk\\.gif"[^>]*border-radius:0 0 46px 46px`))
+    expect(page).toMatch(new RegExp(`header_${mail}_mob\\.gif"[^>]*border-radius:0 0 32px 32px`))
+  })
+
+  it('loops the gift and plays the phones once', () => {
+    // A GIF repeats only with a NETSCAPE2.0 loop block; without one it stops on its last frame.
+    const loops = (file: string) => readFileSync(join(process.cwd(), 'public/email/energi/december/v4', file)).includes('NETSCAPE2.0')
+    expect(['header_ed1_desk.gif', 'header_ed1_mob.gif'].map(loops)).toEqual([true, true])
+    expect(['header_ed9_desk.gif', 'header_ed9_mob.gif'].map(loops)).toEqual([false, false])
   })
 
   // Every picture is a link to the store of the phone (Notion, "Sådan designer vi mails"). Risk: a
