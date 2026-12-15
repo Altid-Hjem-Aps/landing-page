@@ -116,11 +116,10 @@ const SAVING_ALT: Record<'own' | 'typical', string> = {
   typical: 'Se din besparelse i appen',
 }
 
-/** Mail 8's pictures show the app's average bill with fixed example numbers: the small print says
- * so, and what the average is in the app. */
+/** Mail 8's pictures show one fixed average bill, Østdanmark's as the API priced it on 15 Dec 2026,
+ * the same numbers as the waiting list's mail 1; the asterisk in them points here. */
 const UPDATE_EXAMPLE =
-  ' Billederne af appen er eksempler. Appens "5 elselskaber i snit" er et gennemsnit af Modstrøm, EWII, Norlys, Andel Energi og Vindstød ' +
-  'for et hus med ca. 5.000 kWh om året, med priser fra Strømligning i dit prisområde.'
+  ' *Gennemsnit af Modstrøm, EWII, Norlys, Andel Energi og Vindstød for et hus, ca. 5.000 kWh om året, med priser fra Strømligning i Østdanmark.'
 
 /** Under the terms: where the bill's numbers come from. */
 const SOURCE: Record<Bill, string> = {
