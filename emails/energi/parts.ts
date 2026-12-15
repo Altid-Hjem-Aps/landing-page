@@ -10,7 +10,7 @@ export const v = (key: string) => `{{{${key}}}}`
 export const SITE = 'https://www.altidhjem.dk'
 
 /** The mail's code in its counted links, /m/<mail>/<link> (lib/mail-links.ts). */
-export type MailCode = 'ed1' | 'ed2' | 'ed3'
+export type MailCode = 'ed1' | 'ed2' | 'ed3' | 'ed8' | 'ed9'
 
 export const link = (mail: MailCode, code: string) => `${SITE}/m/${mail}/${code}`
 

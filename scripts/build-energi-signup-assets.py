@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """The pictures of the Altid Energi mails, from Figma's mail frames on page 13081:2 of "Altid Hjem
 UX": the sign-up receipt (mail ed3, desktop 13097:691, phone 13097:880) into signup/v2, and the
-fixed blocks of the December gift mails (ed1 13442:453 and 13442:457, ed2 13443:683 and 13443:687)
-into december/v2. The December receipt is drawn per member by altidhjem.dk (app/m/receipt).
+fixed blocks of the December mails into december/v3: mail 1 (ed1, desktop 13097:2 and 14401:797,
+phone 13097:219 and 14401:925), mail 8 "Opdater appen" (ed8, 14418:2 and 14418:498) and mail 9 "Lad op
+til nytår" (ed9, 14386:1231, 14401:1070, 14386:1401 and 14401:1225). A header's bottom corners are
+rounded, its top ones square. The December receipt is drawn per member by altidhjem.dk (app/m/receipt).
 
     python3 -I scripts/build-energi-signup-assets.py WHITE BLACK LAYOUT OUT MANIFEST
 
@@ -102,7 +104,7 @@ for name, (x, y, cw, ch) in layout.items():
         f'{name}: something is drawn in the margin around its box'
     a = a[MARGIN:-MARGIN, MARGIN:-MARGIN].copy()
     ch, cw = a.shape[:2]
-    if name in ROUNDED_BOTTOM:
+    if name in ROUNDED_BOTTOM or name.startswith('header_'):
         assert a[-1, 0, 3] == 0 and a[-1, -1, 3] == 0, f'{name}: the bottom corners are not transparent'
     elif not name.startswith('qr_'):
         assert all(a[yy, xx, 3] == 0 for yy, xx in [(0, 0), (0, -1), (-1, 0), (-1, -1)]), f'{name}: a corner is not transparent'

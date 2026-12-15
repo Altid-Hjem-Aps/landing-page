@@ -1,16 +1,26 @@
 {
-  "open_desk": {
-    "file": "open_desk.png",
+  "header_ed1_desk": {
+    "file": "header_ed1_desk.png",
+    "w": 1200,
+    "h": 1034
+  },
+  "header_ed1_mob": {
+    "file": "header_ed1_mob.png",
+    "w": 780,
+    "h": 680
+  },
+  "open_ed1_desk": {
+    "file": "open_ed1_desk.png",
     "w": 1072,
+    "h": 136
+  },
+  "open_ed1_mob": {
+    "file": "open_ed1_mob.png",
+    "w": 716,
     "h": 136
   },
   "qr_ed1_desk": {
     "file": "qr_ed1_desk.png",
-    "w": 1072,
-    "h": 692
-  },
-  "qr_ed2_desk": {
-    "file": "qr_ed2_desk.png",
     "w": 1072,
     "h": 692
   },
@@ -19,24 +29,14 @@
     "w": 1072,
     "h": 104
   },
-  "saving_typical_desk": {
-    "file": "saving_typical_desk.png",
-    "w": 1072,
-    "h": 104
-  },
-  "compare_desk": {
-    "file": "compare_desk.png",
-    "w": 1072,
-    "h": 484
-  },
-  "open_mob": {
-    "file": "open_mob.png",
-    "w": 716,
-    "h": 136
-  },
   "saving_own_mob": {
     "file": "saving_own_mob.png",
     "w": 716,
+    "h": 104
+  },
+  "saving_typical_desk": {
+    "file": "saving_typical_desk.png",
+    "w": 1072,
     "h": 104
   },
   "saving_typical_mob": {
@@ -44,29 +44,139 @@
     "w": 716,
     "h": 104
   },
+  "deadline_ed1_desk": {
+    "file": "deadline_ed1_desk.png",
+    "w": 1072,
+    "h": 212
+  },
+  "deadline_ed1_mob": {
+    "file": "deadline_ed1_mob.png",
+    "w": 716,
+    "h": 212
+  },
+  "header_ed9_desk": {
+    "file": "header_ed9_desk.png",
+    "w": 1200,
+    "h": 1020
+  },
+  "header_ed9_mob": {
+    "file": "header_ed9_mob.png",
+    "w": 780,
+    "h": 663
+  },
+  "open_ed9_desk": {
+    "file": "open_ed9_desk.png",
+    "w": 1072,
+    "h": 136
+  },
+  "open_ed9_mob": {
+    "file": "open_ed9_mob.png",
+    "w": 716,
+    "h": 136
+  },
+  "qr_ed9_desk": {
+    "file": "qr_ed9_desk.png",
+    "w": 1072,
+    "h": 692
+  },
+  "offer_ed9_mob": {
+    "file": "offer_ed9_mob.png",
+    "w": 716,
+    "h": 104
+  },
+  "deadline_ed9_desk": {
+    "file": "deadline_ed9_desk.png",
+    "w": 1072,
+    "h": 220
+  },
+  "deadline_ed9_mob": {
+    "file": "deadline_ed9_mob.png",
+    "w": 716,
+    "h": 264
+  },
+  "header_ed8_desk": {
+    "file": "header_ed8_desk.png",
+    "w": 1200,
+    "h": 1020
+  },
+  "header_ed8_mob": {
+    "file": "header_ed8_mob.png",
+    "w": 780,
+    "h": 663
+  },
+  "open_ed8_desk": {
+    "file": "open_ed8_desk.png",
+    "w": 1072,
+    "h": 136
+  },
+  "open_ed8_mob": {
+    "file": "open_ed8_mob.png",
+    "w": 716,
+    "h": 136
+  },
+  "qr_ed8_desk": {
+    "file": "qr_ed8_desk.png",
+    "w": 1072,
+    "h": 714
+  },
+  "savings_ed8_desk": {
+    "file": "savings_ed8_desk.png",
+    "w": 1072,
+    "h": 680
+  },
+  "savings_ed8_mob": {
+    "file": "savings_ed8_mob.png",
+    "w": 716,
+    "h": 1080
+  },
+  "switch_ed8_desk": {
+    "file": "switch_ed8_desk.png",
+    "w": 1072,
+    "h": 680
+  },
+  "switch_ed8_mob": {
+    "file": "switch_ed8_mob.png",
+    "w": 716,
+    "h": 976
+  },
+  "expenses_ed8_desk": {
+    "file": "expenses_ed8_desk.png",
+    "w": 1072,
+    "h": 680
+  },
+  "expenses_ed8_mob": {
+    "file": "expenses_ed8_mob.png",
+    "w": 716,
+    "h": 1032
+  },
+  "endtitle_ed8_desk": {
+    "file": "endtitle_ed8_desk.png",
+    "w": 599,
+    "h": 49
+  },
+  "end_ed8_desk": {
+    "file": "end_ed8_desk.png",
+    "w": 1072,
+    "h": 104
+  },
+  "end_ed8_mob": {
+    "file": "end_ed8_mob.png",
+    "w": 716,
+    "h": 104
+  },
+  "qr_ed8_end_desk": {
+    "file": "qr_ed8_end_desk.png",
+    "w": 1072,
+    "h": 714
+  },
+  "compare_desk": {
+    "file": "compare_desk.png",
+    "w": 1072,
+    "h": 484
+  },
   "compare_mob": {
     "file": "compare_mob.png",
     "w": 716,
     "h": 576
-  },
-  "deadline_ed1_desk_v3": {
-    "file": "deadline_ed1_desk_v3.png",
-    "w": 1072,
-    "h": 160
-  },
-  "deadline_ed2_desk_v3": {
-    "file": "deadline_ed2_desk_v3.png",
-    "w": 1072,
-    "h": 220
-  },
-  "deadline_ed1_mob_v3": {
-    "file": "deadline_ed1_mob_v3.png",
-    "w": 716,
-    "h": 212
-  },
-  "deadline_ed2_mob_v3": {
-    "file": "deadline_ed2_mob_v3.png",
-    "w": 716,
-    "h": 220
   }
 }

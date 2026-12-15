@@ -64,10 +64,24 @@
       "weight": 400,
       "opsz": 11.2,
       "file": "dm-sans-400-opsz11_2.ttf"
+    },
+    {
+      "weight": 700,
+      "opsz": 12.8,
+      "file": "dm-sans-700-opsz12_8.ttf"
+    },
+    {
+      "weight": 700,
+      "opsz": 17,
+      "file": "dm-sans-700-opsz17.ttf"
     }
   ],
   "onest": {
     "weight": 400,
     "file": "onest-400.ttf"
+  },
+  "onestMedium": {
+    "weight": 500,
+    "file": "onest-500.ttf"
   }
 }

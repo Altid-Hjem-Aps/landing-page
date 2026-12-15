@@ -62,7 +62,14 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // picture (header), its button (open: "Se din tilmelding") and the desktop QR code (qr), which Figma
 // names /m/ed3/qr. All go to the store of the phone. Counted as energi-signup. The -nps variants'
 // numbers go straight to /anbefal/<n>?t=<token> as n1's do, never through /m/.
-export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1', 'vm1', 'ed1', 'ed2', 'ed3'] as const
+// ed8 and ed9 are the Altid Energi December campaign's mails of the final design (15 Dec 2026): ed8
+// "Ny version af Altid Hjem" (mail 8, on day 0 to a member whose app cannot open the gift) and ed9
+// "Start 2027 med 3 gratis måneder" (mail 9, 29 December). ed2 is no longer sent. ed8 has its
+// button (open), the three feature blocks (saving, switch, expenses), the end button (end) and two
+// desktop QR codes (qr); ed9 has ed1's links and "Se tilbuddet i appen" by the own bill (offer). All
+// go to the store of the phone, where the member can update or open the app. Counted as
+// energi-december.
+export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1', 'vm1', 'ed1', 'ed2', 'ed3', 'ed8', 'ed9'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
 
 export type Store = 'appstore' | 'play'
@@ -212,6 +219,17 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
   // The Altid Energi sign-up mails: the button under the intro (open) and the desktop QR code (qr),
   // to the store of the phone.
   ed3: ENERGI_SIGNUP_LINKS,
+  // Mail 8 "Opdater appen": every button, block and QR code to the store of the phone.
+  ed8: {
+    open: { kind: 'phone' },
+    qr: { kind: 'phone' },
+    saving: { kind: 'phone' },
+    switch: { kind: 'phone' },
+    expenses: { kind: 'phone' },
+    end: { kind: 'phone' },
+  },
+  // Mail 9 "Lad op til nytår": mail 1's links and the own bill's "Se tilbuddet i appen" (offer).
+  ed9: { ...ENERGI_DECEMBER_LINKS, offer: { kind: 'phone' } },
 }
 
 /**
@@ -313,6 +331,8 @@ const CAMPAIGN_OF_MAIL: Readonly<Partial<Record<MailCode, string>>> = {
   ed1: 'energi-december',
   ed2: 'energi-december',
   ed3: 'energi-signup',
+  ed8: 'energi-december',
+  ed9: 'energi-december',
 }
 
 function mailCampaign(mail: string): string {

@@ -1,14 +1,16 @@
-import { energiGiftHtml } from './EnergiDecemberEmail'
+import { UPDATE_SUBJECT, energiGiftHtml, energiUpdateHtml } from './EnergiDecemberEmail'
 import { energiSignupReceiptHtml } from './EnergiSignupEmail'
 
-// The Altid Energi December mails as Resend templates, each mail in three variants: the member's
-// own bill (to a member whose own saving is at least 100 kr. a year, worked out from their
-// payments), the typical receipt of five companies (to everyone else) and the ad's comparison (to a
-// member the API has no typical receipt for). The Hjem API names each alias in its config
+// The Altid Energi December mails as Resend templates. Mail 1 (day 0) and mail 9 (29 December) each
+// in three variants: the member's own bill (to a member whose own saving is at least 100 kr. a year,
+// worked out from their payments), the typical receipt of five companies (to everyone else) and the
+// ad's comparison (to a member the API has no typical receipt for). Mail 8 goes on day 0 instead of
+// mail 1 to a member whose app cannot open the gift. The Hjem API names each alias in its config
 // (EnergiCampaign:GiftMailTemplate, GiftMailOwnBillTemplate, GiftMailTypicalTemplate,
-// ReminderTemplate, ReminderOwnBillTemplate, ReminderTypicalTemplate) and sends the variables below
-// (services/EnergiCampaignMail.cs in altid-hjem-api): the two lists are one contract, and a name
-// changed on one side only makes Resend refuse the mail.
+// GiftMailUpdateTemplate, NewYearMailTemplate, NewYearMailOwnBillTemplate,
+// NewYearMailTypicalTemplate) and sends the variables below (services/EnergiCampaignMail.cs in
+// altid-hjem-api): the two lists are one contract, and a name changed on one side only makes Resend
+// refuse the mail.
 
 type Variable = { key: string; type: 'string'; fallbackValue?: string }
 
@@ -34,49 +36,17 @@ export type EnergiTemplate = {
   html: string
 }
 
+const GIFT_SUBJECT = 'Vi har en tidlig julegave til dig'
+const NEW_YEAR_SUBJECT = 'Start 2027 med 3 gratis måneder'
+
 export const ENERGI_DECEMBER_TEMPLATES: EnergiTemplate[] = [
-  {
-    alias: 'energi-december-gift',
-    name: 'Energi december · Mail 1 Julegaven (annoncen)',
-    subject: 'Vi har en tidlig julegave til jer',
-    variables: COMMON,
-    html: energiGiftHtml('ed1', 'ad'),
-  },
-  {
-    alias: 'energi-december-gift-own-bill',
-    name: 'Energi december · Mail 1 Julegaven (egen regning)',
-    subject: 'Vi har en tidlig julegave til jer',
-    variables: OWN_BILL,
-    html: energiGiftHtml('ed1', 'own'),
-  },
-  {
-    alias: 'energi-december-gift-typical',
-    name: 'Energi december · Mail 1 Julegaven (5 selskaber)',
-    subject: 'Vi har en tidlig julegave til jer',
-    variables: TYPICAL,
-    html: energiGiftHtml('ed1', 'typical'),
-  },
-  {
-    alias: 'energi-december-gift-ends',
-    name: 'Energi december · Mail 2 Udløber (annoncen)',
-    subject: 'Gaven udløber i morgen',
-    variables: COMMON,
-    html: energiGiftHtml('ed2', 'ad'),
-  },
-  {
-    alias: 'energi-december-gift-ends-own-bill',
-    name: 'Energi december · Mail 2 Udløber (egen regning)',
-    subject: 'Gaven udløber i morgen',
-    variables: OWN_BILL,
-    html: energiGiftHtml('ed2', 'own'),
-  },
-  {
-    alias: 'energi-december-gift-ends-typical',
-    name: 'Energi december · Mail 2 Udløber (5 selskaber)',
-    subject: 'Gaven udløber i morgen',
-    variables: TYPICAL,
-    html: energiGiftHtml('ed2', 'typical'),
-  },
+  { alias: 'energi-december-gift', name: 'Energi december · Mail 1 Julegaven (annoncen)', subject: GIFT_SUBJECT, variables: COMMON, html: energiGiftHtml('ed1', 'ad') },
+  { alias: 'energi-december-gift-own-bill', name: 'Energi december · Mail 1 Julegaven (egen regning)', subject: GIFT_SUBJECT, variables: OWN_BILL, html: energiGiftHtml('ed1', 'own') },
+  { alias: 'energi-december-gift-typical', name: 'Energi december · Mail 1 Julegaven (5 selskaber)', subject: GIFT_SUBJECT, variables: TYPICAL, html: energiGiftHtml('ed1', 'typical') },
+  { alias: 'energi-december-update-app', name: 'Energi december · Mail 8 Opdater appen', subject: UPDATE_SUBJECT, variables: COMMON, html: energiUpdateHtml() },
+  { alias: 'energi-december-new-year', name: 'Energi december · Mail 9 Nytår (annoncen)', subject: NEW_YEAR_SUBJECT, variables: COMMON, html: energiGiftHtml('ed9', 'ad') },
+  { alias: 'energi-december-new-year-own-bill', name: 'Energi december · Mail 9 Nytår (egen regning)', subject: NEW_YEAR_SUBJECT, variables: OWN_BILL, html: energiGiftHtml('ed9', 'own') },
+  { alias: 'energi-december-new-year-typical', name: 'Energi december · Mail 9 Nytår (5 selskaber)', subject: NEW_YEAR_SUBJECT, variables: TYPICAL, html: energiGiftHtml('ed9', 'typical') },
 ]
 
 // The in-app Altid Energi sign-up's mails as Resend templates (ALT-2502): mail 3, the receipt right
