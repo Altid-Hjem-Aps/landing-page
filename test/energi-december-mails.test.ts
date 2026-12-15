@@ -280,6 +280,9 @@ describe('the Altid Energi December mails', () => {
   // cannot recolour, so it disappears on its dark page (mail 8's end title, 15 Dec 2026).
   it('writes mail 8\'s end title as text, which dark mode recolours', () => {
     expect(html('energi-december-update-app').html).toContain('>Klar til at prøve det nye?</p>')
+    // Its pictures show an average bill and the free months: the terms and the example's source stand under them.
+    expect(html('energi-december-update-app').html).toContain('Billederne af appen er eksempler. Appens &quot;5 elselskaber i snit&quot; er et gennemsnit af Modstrøm')
+    expect(html('energi-december-update-app').html).toContain('Elabonnementet koster 0 kr. de første 3 måneder')
   })
 
   // Risk: an image the mail points at that was never put on the site.

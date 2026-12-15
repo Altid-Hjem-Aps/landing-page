@@ -116,6 +116,12 @@ const SAVING_ALT: Record<'own' | 'typical', string> = {
   typical: 'Se din besparelse i appen',
 }
 
+/** Mail 8's pictures show the app's average bill with fixed example numbers: the small print says
+ * so, and what the average is in the app. */
+const UPDATE_EXAMPLE =
+  ' Billederne af appen er eksempler. Appens "5 elselskaber i snit" er et gennemsnit af Modstrøm, EWII, Norlys, Andel Energi og Vindstød ' +
+  'for et hus med ca. 5.000 kWh om året, med priser fra Strømligning i dit prisområde.'
+
 /** Under the terms: where the bill's numbers come from. */
 const SOURCE: Record<Bill, string> = {
   own: ` Regningen er regnet ud fra dine betalinger til ${v('company')} og priser fra Strømligning.`,
@@ -272,7 +278,8 @@ export function energiUpdateHtml() {
       SPACE_24 +
       linked(pair({ desk: assets.end_ed8_desk, mob: assets.end_ed8_mob }, update), link('ed8', 'end')) +
       qr('ed8', assets.qr_ed8_end_desk, SPACE_24) +
-      '</td></tr>',
+      GAP +
+      `${SMALL}${escapeHtml(TERMS + UPDATE_EXAMPLE)}</p></td></tr>`,
     signOff,
   ]
   return h1bPage({ title: UPDATE_SUBJECT, preheader: UPDATE_PREHEADER, rows })
