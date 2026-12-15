@@ -119,7 +119,7 @@ const SAVING_ALT: Record<'own' | 'typical', string> = {
 /** Under the terms: where the bill's numbers come from. */
 const SOURCE: Record<Bill, string> = {
   own: ` Regningen er regnet ud fra dine betalinger til ${v('company')} og priser fra Strømligning.`,
-  typical: ` Gennemsnit af ${v('companies')} for et hus, ca. ${v('kwh')} kWh om året, med priser fra Strømligning i dit prisområde.`,
+  typical: ` *Gennemsnit af ${v('companies')} for et hus, ca. ${v('kwh')} kWh om året, med priser fra Strømligning i dit prisområde.`,
   ad: '',
 }
 
@@ -237,7 +237,7 @@ const FEATURES: { code: string; pair: Pair; alt: string }[] = [
   {
     code: 'switch',
     pair: { desk: assets.switch_ed8_desk, mob: assets.switch_ed8_mob },
-    alt: 'Skift elselskab med et swipe. Nu kan du tilmelde dig Altid Energi direkte i appen. Du skal ikke ud på en anden side.',
+    alt: 'Skift elselskab med et swipe. Nu kan du tilmelde dig Altid Energi direkte i appen.',
   },
   {
     code: 'expenses',
