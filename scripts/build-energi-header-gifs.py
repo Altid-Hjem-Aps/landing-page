@@ -1,8 +1,9 @@
 """The animated headers of the December mails: mail 1's gift tips (Figma 13560:502: 0, -4, 4, -2
-degrees from its bottom, then still) and mail 9's three phones sink and slide back in, one after the
-other. Frame 1 is the still Figma header, the only frame Outlook on a computer shows.
+degrees from its bottom, then still) and mail 9's three phones slide up one after the other, once, and stay.
+The gift's frame 1 is the still Figma header; Outlook on a computer gets the still PNG header instead.
 
-    python3 -I scripts/build-energi-header-gifs.py LAYER_DIR public/email/energi/december/v3 OUT_DIR
+    python3 -I scripts/build-energi-header-gifs.py LAYER_DIR public/email/energi/december/v3 public/email/energi/december/v4
+    gifsicle -O3 --batch public/email/energi/december/v4/*.gif
 
 LAYER_DIR holds Figma exports at 2x of each header with the moving layers hidden (gift-desk-bg,
 gift-mob-bg, ny-desk-bg, ny-mob-bg) and of each moving layer alone in a frame the header's size:
@@ -39,7 +40,18 @@ def unmatte(name):
 
 
 def mask_of(header):
-    return Image.open(f'{V3}/{header}.png').split()[3]
+    # The still header's bottom row is half transparent where Figma's frame ends on a half pixel;
+    # a GIF has no half transparency, so that row would drop out and leave a line. Keep it whole.
+    a = np.asarray(Image.open(f'{V3}/{header}.png').split()[3]).copy()
+    a[-1] = a[-2]
+    return Image.fromarray(a)
+
+
+def background(name):
+    # Figma blends the export's last row with its grey canvas: a light line under the header.
+    b = np.asarray(Image.open(f'{L}/{name}-bg.png').convert('RGBA')).copy()
+    b[-2:] = b[-3]
+    return Image.fromarray(b)
 
 
 def frame(bg, layers, mask):
@@ -56,7 +68,7 @@ def shift(im, dx, dy):
     return out
 
 
-def to_gif(frames, durations, path, loop=0):
+def to_gif(frames, durations, path, loop):
     # One palette for every frame, from the frames together, so colours do not flicker.
     w, h = frames[0].size
     strip = Image.new('RGB', (w, h * min(len(frames), 4)))
@@ -75,8 +87,10 @@ def to_gif(frames, durations, path, loop=0):
         g = Image.fromarray(arr, mode='P') if False else Image.frombytes('P', (arr.shape[1], arr.shape[0]), arr.tobytes())
         g.putpalette(p)
         out.append(g)
-    out[0].save(path, save_all=True, append_images=out[1:], duration=durations, loop=loop,
-                transparency=255, disposal=1, optimize=False)
+    # loop 0 repeats forever; None writes no loop block, so the GIF plays once and stays on its last frame.
+    extra = {} if loop is None else {'loop': loop}
+    out[0].save(path, save_all=True, append_images=out[1:], duration=durations,
+                transparency=255, disposal=1, optimize=False, **extra)
 
 
 def ease_out(t):
@@ -88,7 +102,7 @@ def ease_in(t):
 
 
 def gift(size, pivot):
-    bg = Image.open(f'{L}/gift-{size}-bg.png').convert('RGBA')
+    bg = background(f'gift-{size}')
     g = unmatte(f'gift-{size}-gift')
     mask = mask_of(f'header_ed1_{size}')
     px, py = pivot
@@ -99,11 +113,11 @@ def gift(size, pivot):
         r = g.rotate(angle, resample=Image.BICUBIC, center=(px, py))
         c = bg.copy(); c.alpha_composite(r); c.putalpha(mask)
         frames.append(c); durs.append(d)
-    to_gif(frames, durs, f'{OUT}/header_ed1_{size}.gif')
+    to_gif(frames, durs, f'{OUT}/header_ed1_{size}.gif', loop=0)
 
 
 def phones(size):
-    bg = Image.open(f'{L}/ny-{size}-bg.png').convert('RGBA')
+    bg = background(f'ny-{size}')
     mask = mask_of(f'header_ed9_{size}')
     lay = {k: unmatte(f'ny-{size}-{k}') for k in ['left', 'right', 'center']}
     h = bg.size[1]
@@ -118,12 +132,9 @@ def phones(size):
             c.alpha_composite(shift(lay[k], 0, offsets[k]))
         c.putalpha(mask)
         return c
-    frames.append(at({k: 0 for k in lay})); durs.append(2600)
-    # Out: all three sink together.
-    for t in [0.33, 0.66, 1.0]:
-        frames.append(at({k: drop[k] * ease_in(t) for k in lay})); durs.append(step)
-    durs[-1] = 200
-    # In: one after the other, easing out.
+    # Plays once, as the n1 hero: the phones start below the header and slide up one after the
+    # other, then it stays on the Figma pose. Outlook, which shows only frame 1, gets the still PNG.
+    frames.append(at(drop)); durs.append(400)
     total = 140 + 520
     for ms in range(step, total + step, step):
         off = {}
@@ -131,7 +142,8 @@ def phones(size):
             t = min(1, max(0, (ms - delay) / 520))
             off[k] = drop[k] * (1 - ease_out(t))
         frames.append(at(off)); durs.append(step)
-    to_gif(frames, durs, f'{OUT}/header_ed9_{size}.gif')
+    durs[-1] = 60000
+    to_gif(frames, durs, f'{OUT}/header_ed9_{size}.gif', loop=None)
 
 
 # Pivot: the gift's bottom centre in Figma (gift bounds x 175..425, bottom 482.77 at 600 wide; mob 113..277, bottom 315.8), times 2.

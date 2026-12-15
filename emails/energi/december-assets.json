@@ -140,14 +140,14 @@
     "h": 976
   },
   "expenses_ed8_desk": {
-    "file": "expenses_ed8_desk.png",
+    "file": "expenses_ed8_desk_2.png",
     "w": 1072,
     "h": 680
   },
   "expenses_ed8_mob": {
-    "file": "expenses_ed8_mob.png",
+    "file": "expenses_ed8_mob_2.png",
     "w": 716,
-    "h": 1032
+    "h": 932
   },
   "end_ed8_desk": {
     "file": "end_ed8_desk.png",
