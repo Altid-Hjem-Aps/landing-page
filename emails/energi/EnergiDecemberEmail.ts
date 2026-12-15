@@ -1,5 +1,6 @@
 import { escapeHtml, h1bPage } from '../h1b'
 import assets from './december-assets.json'
+import gifs from './december-gifs.json'
 import { FONT, GAP, P, SITE, deskMob, img, link, linked, v, type Picture } from './parts'
 
 // The Altid Energi December campaign's mails to members (Figma file cY3J3j3vgOdvNXOGZRWy6G, page
@@ -62,9 +63,11 @@ const GIFT_MAILS: Record<GiftMail, { subject: string; preheader: string; header:
 }
 
 const HEADER: Record<Mail, Pair> = {
-  ed1: { desk: assets.header_ed1_desk, mob: assets.header_ed1_mob },
+  // Mail 1's gift tips and mail 9's phones slide in: GIFs whose first frame is the still Figma
+  // header, the only frame Outlook on a computer shows (scripts/build-energi-header-gifs.py).
+  ed1: { desk: gifs.header_ed1_desk, mob: gifs.header_ed1_mob },
   ed8: { desk: assets.header_ed8_desk, mob: assets.header_ed8_mob },
-  ed9: { desk: assets.header_ed9_desk, mob: assets.header_ed9_mob },
+  ed9: { desk: gifs.header_ed9_desk, mob: gifs.header_ed9_mob },
 }
 const OPEN: Record<Mail, Pair> = {
   ed1: { desk: assets.open_ed1_desk, mob: assets.open_ed1_mob },
@@ -132,19 +135,25 @@ function receipt(mail: GiftMail, bill: 'own' | 'typical', screen: 'desk' | 'mob'
 /** A block's desktop and phone pictures. */
 const pair = ({ desk, mob }: Pair, alt: string) => deskMob(img(IMG, desk, alt), img(IMG, mob, alt, false))
 
-/** The bill's blocks. Mail 9's own bill draws "Se tilbuddet i appen" inside the desktop receipt, so
- * that picture is the button, and the phone gets it as a button under the receipt; every other bill
- * has the button to the saving in the app under it. The ad's comparison has no button. */
+/** The bill's blocks, every picture a link to the store of the phone. Mail 9's own bill draws "Se
+ * tilbuddet i appen" inside the desktop receipt, so that picture is the button, and the phone gets
+ * it as a button under the receipt; every other bill has the button to the saving in the app under
+ * it. The ad's comparison has no button. */
 function bill(mail: GiftMail, which: Bill) {
-  if (which === 'ad') return pair({ desk: assets.compare_desk, mob: assets.compare_mob }, COMPARE_ALT)
+  const billLink = link(mail, 'bill')
+  if (which === 'ad') return linked(pair({ desk: assets.compare_desk, mob: assets.compare_mob }, COMPARE_ALT), billLink)
   if (mail === 'ed9' && which === 'own') {
     const offer = link(mail, 'offer')
     return deskMob(
       linked(receipt(mail, which, 'desk'), offer),
-      receipt(mail, which, 'mob') + GAP + linked(img(IMG, assets.offer_ed9_mob, GIFT_MAILS.ed9.open, false), offer),
+      linked(receipt(mail, which, 'mob'), billLink) + GAP + linked(img(IMG, assets.offer_ed9_mob, GIFT_MAILS.ed9.open, false), offer),
     )
   }
-  return deskMob(receipt(mail, which, 'desk'), receipt(mail, which, 'mob')) + GAP + linked(pair(SAVING[which], SAVING_ALT[which]), link(mail, 'saving'))
+  return (
+    linked(deskMob(receipt(mail, which, 'desk'), receipt(mail, which, 'mob')), billLink) +
+    GAP +
+    linked(pair(SAVING[which], SAVING_ALT[which]), link(mail, 'saving'))
+  )
 }
 
 const SMALL = `<p style="${FONT}font-size:13px;font-weight:400;line-height:1.5;color:#6F6A61;margin:0;text-align:center;">`
@@ -161,6 +170,8 @@ const qr = (mail: Mail, picture: Picture, space: string) =>
 
 const greeting = `${P}${escapeHtml(`Hej ${v('first_name')},`)}</p>${GAP}`
 const PARAGRAPH_GAP = '<div style="height:26px;line-height:26px;font-size:26px;">&nbsp;</div>'
+/** Figma's end title: DM Sans Bold 26, line height 115%, centred. */
+const TITLE = "font-family:'DM Sans','Helvetica Neue',Arial,sans-serif;font-size:26px;font-weight:700;line-height:1.15;color:#163223;margin:0;text-align:center;"
 const SPACE_24 = '<div style="height:24px;line-height:24px;font-size:24px;">&nbsp;</div>'
 
 /** The sign-off. Every mail here markets Altid Energi, so it goes only with a yes to news and says
@@ -185,7 +196,7 @@ export function energiGiftHtml(mail: GiftMail, which: Bill) {
     `<tr><td class="pad" style="padding:32px 32px 0 32px;">` +
       bill(mail, which) +
       GAP +
-      pair(DEADLINE[mail], m.deadline) +
+      linked(pair(DEADLINE[mail], m.deadline), link(mail, 'deadline')) +
       GAP +
       `${SMALL}${escapeHtml(TERMS + SOURCE[which])}</p></td></tr>`,
     signOff,
@@ -234,9 +245,10 @@ export function energiUpdateHtml() {
     `<tr><td class="pad" style="padding:32px 32px 0 32px;">` +
       FEATURES.map((f) => linked(pair(f.pair, f.alt), link('ed8', f.code))).join(GAP) +
       '</td></tr>',
-    // The title is a picture as wide as its words, centred.
+    // The title is text, not a picture: it stands on the page, not in a block, and a picture of
+    // dark letters on a transparent ground disappears in a mail app's dark mode, which recolours text.
     `<tr><td class="pad" style="padding:48px 32px 0 32px;">` +
-      `<table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center"><tr><td>${img(IMG, assets.endtitle_ed8_desk, 'Klar til at prøve det nye?')}</td></tr></table>` +
+      linked(`<p style="${TITLE}">Klar til at prøve det nye?</p>`, link('ed8', 'end')) +
       SPACE_24 +
       linked(pair({ desk: assets.end_ed8_desk, mob: assets.end_ed8_mob }, update), link('ed8', 'end')) +
       qr('ed8', assets.qr_ed8_end_desk, SPACE_24) +

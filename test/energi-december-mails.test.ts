@@ -213,10 +213,10 @@ describe('the Altid Energi December mails', () => {
       mail === 'ed8'
         ? ['header', 'open', 'qr', 'saving', 'switch', 'expenses', 'end']
         : AD.includes(alias)
-          ? ['header', 'open', 'qr']
+          ? ['header', 'open', 'qr', 'bill', 'deadline']
           : mail === 'ed9' && OWN.includes(alias)
-            ? ['header', 'open', 'qr', 'offer']
-            : ['header', 'open', 'qr', 'saving']
+            ? ['header', 'open', 'qr', 'offer', 'bill', 'deadline']
+            : ['header', 'open', 'qr', 'saving', 'bill', 'deadline']
     expect(counted.sort()).toEqual(codes.map((code) => `https://www.altidhjem.dk/m/${mail}/${code}`).sort())
     for (const href of counted) {
       const [, , , , m, l] = href.split('/')
@@ -243,6 +243,22 @@ describe('the Altid Energi December mails', () => {
       'border-radius:32px 32px 0 0',
       'bgcolor="#163223"',
     ])
+  })
+
+  // Every picture is a link to the store of the phone (Notion, "Sådan designer vi mails"). Risk: a
+  // block a member taps that does nothing, as the bill and the deadline did (15 Dec 2026).
+  it.each(ALIASES)('%s links every picture', (alias) => {
+    const page = html(alias).html
+    const unlinked = page.replace(/<a [^>]*>[\s\S]*?<\/a>/g, '')
+    // h1b's shared footer is cut in slices round its own two links; the slices are no content.
+    const pictures = [...unlinked.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1])
+    expect(pictures.filter((src) => !src.includes('/email/launch/footer/'))).toEqual([])
+  })
+
+  // Risk: a title drawn as dark letters on a transparent picture, which a mail app's dark mode
+  // cannot recolour, so it disappears on its dark page (mail 8's end title, 15 Dec 2026).
+  it('writes mail 8\'s end title as text, which dark mode recolours', () => {
+    expect(html('energi-december-update-app').html).toContain('>Klar til at prøve det nye?</p>')
   })
 
   // Risk: an image the mail points at that was never put on the site.
