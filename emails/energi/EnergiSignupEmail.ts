@@ -47,7 +47,7 @@ const bgOf = (base: string, file: string) => `background-image:url(${base}/${fil
 
 const HEADER_ALT = 'Altid Hjem. Tak for din tilmelding'
 const STEPS_ALT =
-  'Det sker der nu. Godkend aftalen: Find mailen fra Altid Energi og godkend. Så er du kunde. ' +
+  'Det sker der nu. Godkend aftalen: Mailen fra Altid Energi kommer om mindst 2 hverdage. ' +
   'Strømmen skifter: Altid Energi klarer skiftet. Vi skriver til dig, når det sker.'
 const QUESTIONS_ALT =
   'Spørgsmål til elregning, forbrug eller opladning. Vores venner hos Altid Energi hjælper dig bedst med spørgsmål om din elregning, ' +

@@ -93,10 +93,10 @@ describe('the Altid Energi sign-up mails', () => {
       'Læser du mailen på computeren? Scan koden med din telefon, så kan du se din tilmelding i appen.',
       'Det har du sagt ja til. Elabonnement {{{free_period}}}: 0 kr. Elabonnement derefter: fra 18 kr. om måneden. ' +
         'Strøm: Indkøbspris. Betales med: Betalingsservice. Gebyr: 0 kr. Læs vilkårene',
-      'Det sker der nu. Godkend aftalen: Find mailen fra Altid Energi og godkend. Så er du kunde. ' +
+      'Det sker der nu. Godkend aftalen: Mailen fra Altid Energi kommer om mindst 2 hverdage. ' +
         'Strømmen skifter: Altid Energi klarer skiftet. Vi skriver til dig, når det sker.',
     ]) expect(seen, line).toContain(line)
-    expect(seen).not.toMatch(/Betales fra|konto|Sofie|Norlys|MitID|Fortryder du|ordrebekræftelse/i)
+    expect(seen).not.toMatch(/Betales fra|konto|Sofie|Norlys|MitID|Fortryder du|ordrebekræftelse|Find mailen/i)
   })
 
   // The receipt's last block is n1's question in the -nps variants, and nothing in the others.
