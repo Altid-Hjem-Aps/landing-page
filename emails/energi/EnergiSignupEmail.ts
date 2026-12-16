@@ -7,13 +7,14 @@ import { FONT as F, GAP, P, SITE, deskMob, img, link, linked, v, type Picture } 
 // section G "Mails og notifikationer"): mail 3, the receipt right after the swipe (desktop
 // 13097:691, phone 13097:880). Our sign-up reaches Altid Energi without MitID, so the member still
 // has to approve the agreement in a mail from Altid Energi (elleveringsbekendtgørelsen § 3: MitID or
-// a signature). The receipt says "godkend" without naming MitID or a day, since we see neither how
-// nor when Altid Energi asks. Mail 4, the MitID reminder, is left out. The receipt has a second
-// variant for a member who moves: the same receipt with B7b's reminder to cancel the old company
-// (Figma 13563:613), which section G does not draw as a mail. Each has a variant that ends with the
-// NPS question of news mail n1, for a member the Hjem API may ask it. The Hjem API picks the
-// variant by the sign-up's situation and the member's consent, and sends them through Resend with
-// the variables in ./templates.ts; nothing here sends anything.
+// a signature). The receipt says "godkend" without naming MitID, since we do not see how Altid
+// Energi asks, and that the mail takes at least 2 working days, as Altid Energi says it does. Mail
+// 4, the MitID reminder, is left out. The receipt has a second variant for a member who moves: the
+// same receipt with B7b's reminder to cancel the old company (Figma 13563:613), which section G
+// does not draw as a mail. Each has a variant that ends with the NPS question of news mail n1, for
+// a member the Hjem API may ask it. The Hjem API picks the variant by the sign-up's situation and
+// the member's consent, and sends them through Resend with the variables in ./templates.ts; nothing
+// here sends anything.
 //
 // Built as Notion's "Sådan designer vi mails (Figma til indbakke)" says: on the h1b template, and
 // every block a picture from Figma at 2x with transparent corners
@@ -118,7 +119,7 @@ function breaker(key: 'desk' | 'mob') {
 export type Situation = 'switching' | 'movingIn'
 
 export const RECEIPT_TITLE = 'Tak for din tilmelding til Altid Energi'
-export const RECEIPT_PREHEADER = 'Husk at godkende aftalen i mailen fra Altid Energi.'
+export const RECEIPT_PREHEADER = 'Mailen, hvor du godkender aftalen, kommer om mindst 2 hverdage.'
 
 /** Mail 3 "Tak for din tilmelding", right after the swipe, as the HTML Resend stores. A member who
  * moves also gets B7b's reminder that Altid Energi does not cancel the old company, first among
@@ -132,7 +133,7 @@ export function energiSignupReceiptHtml({ situation, nps }: { situation: Situati
       link('ed3', 'header'),
     )}</td></tr>`,
     `<tr><td class="pad" style="padding:32px 32px 0 32px;">${P}${escapeHtml(`Hej ${v('first_name')},`)}</p>${GAP}` +
-      `${P}Vi sender din tilmelding til Altid Energi. Altid Energi sender dig en mail, hvor du godkender aftalen.</p>${GAP}` +
+      `${P}Vi sender din tilmelding til Altid Energi. Altid Energi sender dig en mail, hvor du godkender aftalen. Der går mindst 2&nbsp;hverdage.</p>${GAP}` +
       linked(deskMob(img(IMG, assets.button_desk, 'Se din tilmelding'), img(IMG, assets.button_mob, 'Se din tilmelding', false)), link('ed3', 'open')) +
       `<div class="qr" align="center">${GAP}${linked(img(IMG, assets.qr_desk, qrAlt), link('ed3', 'qr'))}</div></td></tr>`,
     `<tr><td class="pad" style="padding:32px 32px 0 32px;">` +
