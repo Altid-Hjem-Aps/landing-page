@@ -51,6 +51,9 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // (del) instead of the question. Counted as venteliste-dec.
 // vm1 goes to those on the same waitlists who said yes to news about Altid Mad only, so it has
 // food blocks and nothing else. Counted as venteliste-dec too.
+// vl2 is the relaunch mail of 21 Dec 2026 to the people on the same waitlists who still have no
+// account: the app is open, and Altid Energi's December offer. Its header and its eight blocks each
+// have their own link. Counted as venteliste-genstart.
 // ed1 and ed2 are the Altid Energi December campaign's mails to members (sent by the Hjem API from
 // the templates in emails/energi/): ed1 "Vi har en tidlig julegave til jer", ed2 "Gaven udløber i
 // morgen". Each has the header picture (header), the "Åbn gaven" button (open), the desktop QR
@@ -69,7 +72,7 @@ export const MAIL_LINK_EVENT = 'Launch Mail Link Clicked'
 // desktop QR codes (qr); ed9 has ed1's links and "Se tilbuddet i appen" by the own bill (offer). All
 // go to the store of the phone, where the member can update or open the app. Counted as
 // energi-december.
-export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1', 'vm1', 'ed1', 'ed2', 'ed3', 'ed8', 'ed9'] as const
+export const MAIL_CODES = ['a1a', 'a1c', 'a1b', 'a1d', 'a1f', 'm0', 'm2h', 'm2m', 'm3', 'invite', 'm2f', 'li-werner', 'h1a', 'h1b', 'af1', 'af2', 'n1', 'n1t', 'vl1', 'vm1', 'vl2', 'ed1', 'ed2', 'ed3', 'ed8', 'ed9'] as const
 export type MailCode = (typeof MAIL_CODES)[number]
 
 export type Store = 'appstore' | 'play'
@@ -215,6 +218,21 @@ export const MAIL_LINK_OVERRIDES: Readonly<Partial<Record<MailCode, Readonly<Rec
     mad: { kind: 'phone' },
     end: { kind: 'phone' },
   },
+  // The waitlist relaunch mail: the button under the intro (open), the desktop QR code (qr), one link
+  // per block and the end button (end), all to the store of the phone.
+  vl2: {
+    open: { kind: 'phone' },
+    qr: { kind: 'phone' },
+    saving: { kind: 'phone' },
+    tryg: { kind: 'phone' },
+    budget: { kind: 'phone' },
+    expenses: { kind: 'phone' },
+    mad: { kind: 'phone' },
+    indkob: { kind: 'phone' },
+    energi: { kind: 'phone' },
+    goal: { kind: 'phone' },
+    end: { kind: 'phone' },
+  },
   // The Altid Energi December mails: "Åbn gaven" (open), "Se din personlige besparelse i appen"
   // (saving) and the desktop QR code (qr), to the store of the phone.
   ed1: ENERGI_DECEMBER_LINKS,
@@ -317,7 +335,8 @@ export function storeUrl(store: Store, mail: string, link: string): string {
  * are `alt605`, and so is an unknown code (as before). A code of a later
  * campaign gets one line here: the hard launch, the Forsikring waitlist
  * mails of AF-142 (forsikringstjek-igen, the same name as their Resend tag),
- * the NPS mails (nps), the waitlist mails of Dec 2026 (venteliste-dec), the Altid Energi
+ * the NPS mails (nps), the waitlist mails of Dec 2026 (venteliste-dec), the relaunch mail
+ * (venteliste-genstart), the Altid Energi
  * December mails (energi-december, the same name as their Resend tag) and the Altid Energi sign-up
  * mails (energi-signup).
  */
@@ -331,6 +350,7 @@ const CAMPAIGN_OF_MAIL: Readonly<Partial<Record<MailCode, string>>> = {
   n1t: 'nps',
   vl1: 'venteliste-dec',
   vm1: 'venteliste-dec',
+  vl2: 'venteliste-genstart',
   ed1: 'energi-december',
   ed2: 'energi-december',
   ed3: 'energi-signup',
