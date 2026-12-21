@@ -401,6 +401,20 @@ describe('/m/<mail>/<link>', () => {
     }
   })
 
+  it('sends the relaunch mail\'s links to the store of the phone with its own campaign, counted apart as venteliste-genstart', async () => {
+    const links = ['header', 'open', 'qr', 'saving', 'tryg', 'budget', 'expenses', 'mad', 'indkob', 'energi', 'goal', 'end']
+    for (const link of links) {
+      const iphone = await get('vl2', link, IPHONE)
+      expect(iphone.headers.get('x-altid-mail-link'), link).toBe('valid')
+      expect(iphone.headers.get('location'), link).toBe(appStore('vl2'))
+    }
+    expect((await get('vl2', 'goal', ANDROID)).headers.get('location')).toBe(play('vl2', 'goal'))
+    expect(tracked.map((t) => [t.props.campaign, t.props.mail_link, t.props.store])).toEqual([
+      ...links.map((link) => ['venteliste-genstart', `vl2/${link}`, 'appstore']),
+      ['venteliste-genstart', 'vl2/goal', 'play'],
+    ])
+  })
+
   it('keeps each NPS mail\'s links to that mail: n1 has no bedom or del, n1t none of n1\'s blocks', async () => {
     for (const link of ['bedom', 'del']) {
       expect((await get('n1', link, IPHONE)).headers.get('x-altid-mail-link'), `n1/${link}`).toBe('invalid')
